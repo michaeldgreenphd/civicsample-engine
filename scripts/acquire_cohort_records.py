@@ -38,7 +38,7 @@ Safety and provenance invariants:
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
 import io
@@ -73,6 +73,7 @@ MAX_BATCH_SIZE: Final[int] = 100
 MAX_ATTEMPTS: Final[int] = 5
 RETRY_STATUSES: Final[frozenset[int]] = frozenset({429, 500, 502, 503, 504})
 GIT_COMMIT_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{40}\Z", re.ASCII)
+HEX64_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{64}\Z", re.ASCII)
 
 PRODUCER_PATHS: Final[tuple[str, ...]] = (
     "scripts/acquire_cohort_records.py",
@@ -351,27 +352,202 @@ def _validate_output_path(path: Path, forbidden_inputs: Sequence[Path], label: s
     return path
 
 
-def _write_atomic_nofollow(path: Path, data: bytes) -> None:
-    if os.path.islink(path):
-        raise CohortAcquisitionError(f"refusing to write through symlink: {path.name}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if os.path.islink(path.parent):
-        raise CohortAcquisitionError(f"refusing symlinked parent directory for {path.name}")
-    tmp = path.with_name(f".{path.name}.part-{os.getpid()}")
-    if os.path.lexists(tmp):
-        if os.path.islink(tmp):
-            raise CohortAcquisitionError(f"refusing symlinked staging file {tmp.name}")
-        tmp.unlink()
+def _write_staged_outputs(outputs: Sequence[tuple[Path, bytes]]) -> None:
+    """Stage and fsync all output files before replacing any destination, rolling back on swap error."""
+    resolved_dests = {dest.resolve() for dest, _ in outputs}
+    if len(resolved_dests) != len(outputs):
+        raise CohortAcquisitionError("refusing duplicate output destination paths")
+    pid = os.getpid()
+    staged: list[tuple[Path, Path]] = []
+    backups: list[tuple[Path, Path]] = []
+    replaced: list[Path] = []
     try:
-        tmp.write_bytes(data)
-        os.replace(tmp, path)
-    except BaseException:
-        if tmp.exists():
-            try:
+        for idx, (dest, data) in enumerate(outputs):
+            if os.path.islink(dest):
+                raise CohortAcquisitionError(f"refusing to write through symlink: {dest.name}")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if os.path.islink(dest.parent):
+                raise CohortAcquisitionError(f"refusing symlinked parent directory for {dest.name}")
+            tmp = dest.with_name(f".{dest.name}.part-{pid}-{idx}")
+            if os.path.lexists(tmp):
+                if os.path.islink(tmp):
+                    raise CohortAcquisitionError(f"refusing symlinked staging file {tmp.name}")
                 tmp.unlink()
-            except OSError:
-                pass
+            staged.append((tmp, dest))
+            with open(tmp, "wb") as fh:
+                fh.write(data)
+                fh.flush()
+                os.fsync(fh.fileno())
+
+        for idx, (_tmp, dest) in enumerate(staged):
+            if os.path.lexists(dest):
+                if os.path.islink(dest):
+                    raise CohortAcquisitionError(f"refusing to replace symlink: {dest.name}")
+                bak = dest.with_name(f".{dest.name}.bak-{pid}-{idx}")
+                if os.path.lexists(bak):
+                    if os.path.islink(bak):
+                        raise CohortAcquisitionError(f"refusing symlinked backup path {bak.name}")
+                    bak.unlink()
+                os.replace(dest, bak)
+                backups.append((bak, dest))
+
+        for tmp, dest in staged:
+            os.replace(tmp, dest)
+            replaced.append(dest)
+    except BaseException:
+        for tmp, _dest in staged:
+            if os.path.lexists(tmp) and not os.path.islink(tmp):
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+        for dest in replaced:
+            if os.path.lexists(dest) and not os.path.islink(dest):
+                try:
+                    dest.unlink()
+                except OSError:
+                    pass
+        for bak, dest in reversed(backups):
+            if os.path.lexists(bak) and not os.path.islink(bak):
+                try:
+                    os.replace(bak, dest)
+                except OSError:
+                    pass
         raise
+    else:
+        for bak, _dest in backups:
+            if os.path.lexists(bak) and not os.path.islink(bak):
+                try:
+                    bak.unlink()
+                except OSError:
+                    pass
+
+
+def _validate_utc_instant(value: Any, label: str) -> datetime:
+    """Require an ISO-8601 date-time string with explicit UTC offset ('Z' or '+00:00')."""
+    if (
+        not isinstance(value, str)
+        or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)\Z", value)
+    ):
+        raise CohortAcquisitionError(f"{label} must be an ISO-8601 UTC timestamp ending Z or +00:00")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise CohortAcquisitionError(f"{label} is not a valid calendar timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() != timedelta(0):
+        raise CohortAcquisitionError(f"{label} must carry UTC offset 0")
+    return parsed
+
+
+EXPECTED_ARCHIVE_META_KEYS: Final[frozenset[str]] = frozenset(
+    {
+        "schema",
+        "source",
+        "archive",
+        "retrieved_started_at",
+        "retrieved_finished_at",
+        "ctgov_version_before",
+        "ctgov_version_after",
+        "min_delay_sec",
+        "batch_size",
+        "input_requested_ids_sha256",
+        "archived_ids_sha256",
+        "n_records_archived",
+        "bytes_uncompressed",
+        "bytes_compressed",
+        "sha256_uncompressed",
+        "sha256_compressed",
+        "holdouts",
+        "producer",
+    }
+)
+
+
+def _validate_archive_meta_contract(
+    meta: Any,
+    *,
+    archive_name: str,
+    holdout_index: HX.HoldoutIndex,
+) -> dict[str, Any]:
+    """Validate the full `.meta.json` sidecar schema and provenance contract."""
+    if not isinstance(meta, dict) or meta.get("schema") != ARCHIVE_SCHEMA:
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: unsupported or malformed archive metadata")
+    if set(meta) != EXPECTED_ARCHIVE_META_KEYS:
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: unexpected or missing metadata keys")
+    if meta.get("source") != "ClinicalTrials.gov API v2 (/api/v2/studies)":
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid 'source'")
+    if meta.get("archive") != archive_name:
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: 'archive' does not match filename")
+
+    started_dt = _validate_utc_instant(
+        meta.get("retrieved_started_at"), f"{archive_name}.meta.json retrieved_started_at"
+    )
+    finished_dt = _validate_utc_instant(
+        meta.get("retrieved_finished_at"), f"{archive_name}.meta.json retrieved_finished_at"
+    )
+    if finished_dt < started_dt:
+        raise CohortAcquisitionError(
+            f"{archive_name}.meta.json: retrieved_finished_at precedes retrieved_started_at"
+        )
+
+    for vkey in ("ctgov_version_before", "ctgov_version_after"):
+        vobj = meta.get(vkey)
+        if not isinstance(vobj, dict) or set(vobj) != {"apiVersion", "dataTimestamp"}:
+            raise CohortAcquisitionError(f"{archive_name}.meta.json: malformed {vkey}")
+        if not all(isinstance(vobj.get(k), str) and vobj[k].strip() for k in ("apiVersion", "dataTimestamp")):
+            raise CohortAcquisitionError(f"{archive_name}.meta.json: empty {vkey} fields")
+    if meta["ctgov_version_before"]["dataTimestamp"] != meta["ctgov_version_after"]["dataTimestamp"]:
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: mismatched version dataTimestamp")
+
+    delay = meta.get("min_delay_sec")
+    if isinstance(delay, bool) or not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay < MIN_FLOOR_DELAY_SEC:
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid min_delay_sec")
+    bsize = meta.get("batch_size")
+    if isinstance(bsize, bool) or not isinstance(bsize, int) or not (1 <= bsize <= MAX_BATCH_SIZE):
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid batch_size")
+
+    for int_key in ("n_records_archived", "bytes_uncompressed", "bytes_compressed"):
+        val = meta.get(int_key)
+        if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+            raise CohortAcquisitionError(f"{archive_name}.meta.json: {int_key} must be a positive int")
+
+    for sha_key in (
+        "input_requested_ids_sha256",
+        "archived_ids_sha256",
+        "sha256_uncompressed",
+        "sha256_compressed",
+    ):
+        sval = meta.get(sha_key)
+        if not isinstance(sval, str) or not HEX64_RE.match(sval):
+            raise CohortAcquisitionError(f"{archive_name}.meta.json: {sha_key} must be 64 lowercase hex")
+
+    holdouts_meta = meta.get("holdouts")
+    expected_holdouts = holdout_report_block(holdout_index)
+    if not isinstance(holdouts_meta, dict) or holdouts_meta.get("index_sha256") != holdout_index.sha256:
+        raise HX.HoldoutIndexError(
+            f"{archive_name}.meta.json: archive was built under a different --holdout-index sha256"
+        )
+    if holdouts_meta.get("rules_version") != HX.RULES_VERSION:
+        raise HX.HoldoutIndexError(f"{archive_name}.meta.json: archive holdouts.rules_version mismatch")
+    if holdouts_meta != expected_holdouts:
+        raise HX.HoldoutIndexError(f"{archive_name}.meta.json: holdouts block does not match --holdout-index")
+
+    prod = meta.get("producer")
+    if (
+        not isinstance(prod, dict)
+        or set(prod) != {"repository", "pipeline_commit", "uncommitted_changes"}
+        or prod.get("repository") != "civicsample-engine"
+    ):
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: malformed producer metadata")
+    pcommit = prod.get("pipeline_commit")
+    pdirty = prod.get("uncommitted_changes")
+    if (pcommit is None) != (pdirty is None):
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: inconsistent producer commit/dirty state")
+    if pcommit is not None and (not isinstance(pcommit, str) or not GIT_COMMIT_RE.match(pcommit)):
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid producer.pipeline_commit")
+    if pdirty is not None and type(pdirty) is not bool:
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid producer.uncommitted_changes")
+    return meta
 
 
 def fetch_cohort_studies(
@@ -542,7 +718,6 @@ def fetch_cohort_studies(
     if not ordered_studies:
         raise CohortAcquisitionError("Zero non-holdout studies remain after alias holdout filtering")
 
-    effective_requested = sorted(set(ordered_requested) - alias_holdout_drops)
     acq_info: dict[str, Any] = {
         "retrieved_started_at": started_at,
         "retrieved_finished_at": finished_at,
@@ -550,8 +725,8 @@ def fetch_cohort_studies(
         "ctgov_version_after": ver_after,
         "min_delay_sec": float(min_delay_sec),
         "batch_size": batch_size,
-        "n_requested_non_holdout": len(effective_requested),
-        "requested_ids_sha256": _sha256_bytes("\n".join(effective_requested).encode("utf-8")),
+        "input_requested_ids_sha256": _sha256_bytes("\n".join(ordered_requested).encode("utf-8")),
+        "archived_ids_sha256": _sha256_bytes("\n".join(sorted(by_nct)).encode("utf-8")),
     }
     return ordered_studies, acq_info
 
@@ -584,8 +759,9 @@ def write_frozen_archive(
     holdout_index: HX.HoldoutIndex,
     producer: Mapping[str, Any],
     forbidden_inputs: Sequence[Path],
+    extra_outputs: Sequence[tuple[Path, bytes]] = (),
 ) -> dict[str, Any]:
-    """Write deterministic `.jsonl.gz` and `.meta.json`, verifying zero holdout mentions."""
+    """Write deterministic `.jsonl.gz` and `.meta.json` (plus any co-staged outputs) atomically."""
     _validate_output_path(archive_path, forbidden_inputs, "--out-archive")
     meta_path = archive_path.with_name(archive_path.name + ".meta.json")
     _validate_output_path(meta_path, forbidden_inputs, "archive .meta.json")
@@ -605,6 +781,7 @@ def write_frozen_archive(
         "holdouts": holdout_report_block(holdout_index),
         "producer": dict(producer),
     }
+    _validate_archive_meta_contract(meta, archive_name=archive_path.name, holdout_index=holdout_index)
     meta_bytes = (json.dumps(meta, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     if HX.count_holdout_mentions(raw_bytes, holdout_index.ids) != 0:
@@ -612,8 +789,7 @@ def write_frozen_archive(
     if HX.count_holdout_mentions(meta_bytes, holdout_index.ids) != 0:
         raise HX.HoldoutIndexError("Archive metadata mentions an in_audit holdout trial; refusing write")
 
-    _write_atomic_nofollow(archive_path, gz_bytes)
-    _write_atomic_nofollow(meta_path, meta_bytes)
+    _write_staged_outputs([(archive_path, gz_bytes), (meta_path, meta_bytes), *extra_outputs])
     return meta
 
 
@@ -623,38 +799,33 @@ def load_frozen_archive(
     exclusion: HX.HoldoutExclusion,
     expected_nct_ids: Sequence[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Verify `.jsonl.gz` against its `.meta.json` sidecar and filter/refuse any holdout."""
+    """Verify `.jsonl.gz` against its full `.meta.json` contract and filter/refuse any holdout."""
     meta_path = archive_path.with_name(archive_path.name + ".meta.json")
     if not archive_path.is_file():
         raise CohortAcquisitionError(f"{archive_path.name}: archive file does not exist")
     if not meta_path.is_file():
         raise CohortAcquisitionError(f"{meta_path.name}: metadata sidecar does not exist")
 
-    meta = loads_strict_json(meta_path.read_text(encoding="utf-8"), meta_path.name)
-    if not isinstance(meta, dict) or meta.get("schema") != ARCHIVE_SCHEMA:
-        raise CohortAcquisitionError(f"{meta_path.name}: unsupported or malformed archive metadata")
-
-    holdouts_meta = meta.get("holdouts")
-    if not isinstance(holdouts_meta, dict) or holdouts_meta.get("index_sha256") != exclusion.index.sha256:
-        raise HX.HoldoutIndexError(
-            f"{meta_path.name}: archive was built under a different --holdout-index sha256"
-        )
-    if holdouts_meta.get("rules_version") != HX.RULES_VERSION:
-        raise HX.HoldoutIndexError(f"{meta_path.name}: archive holdouts.rules_version mismatch")
+    raw_meta = loads_strict_json(meta_path.read_text(encoding="utf-8"), meta_path.name)
+    meta = _validate_archive_meta_contract(
+        raw_meta,
+        archive_name=archive_path.name,
+        holdout_index=exclusion.index,
+    )
 
     gz_bytes = archive_path.read_bytes()
-    if _sha256_bytes(gz_bytes) != meta.get("sha256_compressed"):
-        raise CohortAcquisitionError(f"{archive_path.name}: compressed sha256 mismatch")
+    if len(gz_bytes) != meta["bytes_compressed"] or _sha256_bytes(gz_bytes) != meta["sha256_compressed"]:
+        raise CohortAcquisitionError(f"{archive_path.name}: compressed bytes/sha256 mismatch")
     try:
         raw_bytes = gzip.decompress(gz_bytes)
     except OSError as exc:
         raise CohortAcquisitionError(f"{archive_path.name}: invalid gzip stream ({type(exc).__name__})") from None
-    if _sha256_bytes(raw_bytes) != meta.get("sha256_uncompressed"):
-        raise CohortAcquisitionError(f"{archive_path.name}: uncompressed sha256 mismatch")
+    if len(raw_bytes) != meta["bytes_uncompressed"] or _sha256_bytes(raw_bytes) != meta["sha256_uncompressed"]:
+        raise CohortAcquisitionError(f"{archive_path.name}: uncompressed bytes/sha256 mismatch")
 
     studies_by_id: dict[str, dict[str, Any]] = {}
     raw_lines = [ln for ln in raw_bytes.decode("utf-8").splitlines() if ln.strip()]
-    if len(raw_lines) != meta.get("n_records_archived"):
+    if len(raw_lines) != meta["n_records_archived"]:
         raise CohortAcquisitionError(f"{archive_path.name}: record count does not match metadata")
 
     for idx, ln in enumerate(raw_lines):
@@ -673,14 +844,28 @@ def load_frozen_archive(
             raise CohortAcquisitionError(f"{archive_path.name}: duplicate study at line {idx + 1}")
         studies_by_id[tid] = st
 
+    if _sha256_bytes("\n".join(sorted(studies_by_id)).encode("utf-8")) != meta["archived_ids_sha256"]:
+        raise CohortAcquisitionError(f"{archive_path.name}: archived NCT ID set does not match metadata")
+
     if expected_nct_ids is not None:
-        wanted = set(expected_nct_ids)
-        missing = wanted - set(studies_by_id)
-        if missing:
-            raise CohortAcquisitionError(
-                f"{archive_path.name}: missing {len(missing)} requested trial(s) from archive"
-            )
-        selected = [studies_by_id[k] for k in sorted(wanted)]
+        wanted_sorted = sorted(set(expected_nct_ids))
+        wanted_set = set(wanted_sorted)
+        wanted_sha = _sha256_bytes("\n".join(wanted_sorted).encode("utf-8"))
+        if wanted_sha == meta["input_requested_ids_sha256"]:
+            # Exact input cohort that produced this archive: any requested IDs absent from
+            # studies_by_id were dropped during fetch because CT.gov exposed a holdout in nctIdAliases.
+            if not set(studies_by_id).issubset(wanted_set):
+                raise CohortAcquisitionError(
+                    f"{archive_path.name}: archived study set is not a subset of input cohort"
+                )
+            selected = [studies_by_id[k] for k in sorted(studies_by_id)]
+        else:
+            missing = wanted_set - set(studies_by_id)
+            if missing:
+                raise CohortAcquisitionError(
+                    f"{archive_path.name}: missing {len(missing)} requested trial(s) from archive"
+                )
+            selected = [studies_by_id[k] for k in wanted_sorted]
     else:
         selected = [studies_by_id[k] for k in sorted(studies_by_id)]
     return selected, meta
@@ -920,6 +1105,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 exclusion=exclusion,
                 expected_nct_ids=target_ids,
             )
+            if args.out_manifest is not None:
+                manifest = build_cohort_manifest(
+                    studies,
+                    holdout_index=holdout_idx,
+                    extracted_at=str(meta["retrieved_finished_at"]),
+                    pipeline_commit=prod["pipeline_commit"],
+                    cohort_slug=args.cohort_slug,
+                    explicit_cohorts_by_nct=explicit_cohorts,
+                    require_primary_outcomes=not args.allow_zero_primary_outcomes,
+                )
+                manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+                _write_staged_outputs([(args.out_manifest, manifest_bytes)])
         else:
             assert args.out_archive is not None
             studies, acq_info = fetch_cohort_studies(
@@ -928,6 +1125,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 min_delay_sec=delay,
                 batch_size=batch_size,
             )
+            co_staged: list[tuple[Path, bytes]] = []
+            if args.out_manifest is not None:
+                manifest = build_cohort_manifest(
+                    studies,
+                    holdout_index=holdout_idx,
+                    extracted_at=str(acq_info["retrieved_finished_at"]),
+                    pipeline_commit=prod["pipeline_commit"],
+                    cohort_slug=args.cohort_slug,
+                    explicit_cohorts_by_nct=explicit_cohorts,
+                    require_primary_outcomes=not args.allow_zero_primary_outcomes,
+                )
+                co_staged.append((args.out_manifest, (json.dumps(manifest, indent=2) + "\n").encode("utf-8")))
             meta = write_frozen_archive(
                 studies,
                 archive_path=args.out_archive,
@@ -935,20 +1144,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 holdout_index=holdout_idx,
                 producer=prod,
                 forbidden_inputs=input_paths,
+                extra_outputs=co_staged,
             )
-
-        if args.out_manifest is not None:
-            manifest = build_cohort_manifest(
-                studies,
-                holdout_index=holdout_idx,
-                extracted_at=str(meta["retrieved_finished_at"]),
-                pipeline_commit=prod["pipeline_commit"],
-                cohort_slug=args.cohort_slug,
-                explicit_cohorts_by_nct=explicit_cohorts,
-                require_primary_outcomes=not args.allow_zero_primary_outcomes,
-            )
-            manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
-            _write_atomic_nofollow(args.out_manifest, manifest_bytes)
 
         print(
             f"acquired_or_verified={len(studies)} holdouts={holdout_idx.n_holdouts} excluded "

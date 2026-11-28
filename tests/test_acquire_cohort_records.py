@@ -273,6 +273,167 @@ def test_returned_study_matching_holdout_via_nct_id_aliases_is_dropped(
     ]
     assert archived == [T1]
 
+    # Codex #4727240804 regression: reusing the archive offline with the SAME input ids.txt
+    # (which included T3 before alias-holdout drop) must succeed and reproduce manifest byte-for-byte.
+    monkeypatch.setattr(
+        ACR,
+        "fetch_cohort_studies",
+        lambda *a, **kw: pytest.fail("network called during offline --archive reuse"),
+    )
+    out_manifest_reused = tmp_path / "manifest_reused.json"
+    assert (
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--archive",
+                str(out_arch),
+                "--out-manifest",
+                str(out_manifest_reused),
+            ]
+        )
+        == 0
+    )
+    assert out_manifest.read_bytes() == out_manifest_reused.read_bytes()
+
+
+def test_load_frozen_archive_validates_complete_sidecar_provenance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transport, _ = _mock_ctgov_transport({T1: _fictional_study(T1)})
+    orig_fetch = ACR.fetch_cohort_studies
+    monkeypatch.setattr(
+        ACR,
+        "fetch_cohort_studies",
+        lambda ids, **kw: orig_fetch(ids, get_fn=transport, sleep_fn=lambda _: None, **kw),
+    )
+    nct_list = tmp_path / "ids.txt"
+    nct_list.write_text(f"{T1}\n", encoding="utf-8")
+    arch = tmp_path / "records.jsonl.gz"
+    assert (
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--out-archive",
+                str(arch),
+            ]
+        )
+        == 0
+    )
+    meta_path = arch.with_name(arch.name + ".meta.json")
+    good_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+
+    for bad_patch in (
+        {"retrieved_finished_at": "2026-11-28"},  # bare date without UTC time
+        {"retrieved_finished_at": None},  # missing timestamp
+        {"ctgov_version_after": {"apiVersion": "2.0.5", "dataTimestamp": "2026-11-29T00:00:00"}},
+        {"producer": {"repository": "other"}},
+    ):
+        meta_path.write_text(json.dumps({**good_meta, **bad_patch}), encoding="utf-8")
+        out_m = tmp_path / "bad_manifest.json"
+        assert (
+            ACR.main(
+                [
+                    "--nct-list",
+                    str(nct_list),
+                    "--holdout-index",
+                    str(HOLDOUT_FIXTURE),
+                    "--archive",
+                    str(arch),
+                    "--out-manifest",
+                    str(out_m),
+                ]
+            )
+            == 1
+        )
+        assert not out_m.exists()
+
+
+def test_staging_failure_preserves_existing_archive_and_sidecar_pair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transport1, _ = _mock_ctgov_transport({T1: _fictional_study(T1)})
+    orig_fetch = ACR.fetch_cohort_studies
+    monkeypatch.setattr(
+        ACR,
+        "fetch_cohort_studies",
+        lambda ids, **kw: orig_fetch(ids, get_fn=transport1, sleep_fn=lambda _: None, **kw),
+    )
+    nct_list = tmp_path / "ids.txt"
+    nct_list.write_text(f"{T1}\n", encoding="utf-8")
+    arch = tmp_path / "records.jsonl.gz"
+    meta_path = arch.with_name(arch.name + ".meta.json")
+
+    assert (
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--out-archive",
+                str(arch),
+            ]
+        )
+        == 0
+    )
+    orig_arch_bytes = arch.read_bytes()
+    orig_meta_bytes = meta_path.read_bytes()
+
+    # Simulate an OS failure when syncing the second staged file (.meta.json.part):
+    # the pre-existing valid (archive, sidecar) pair must remain intact and verifiable.
+    fsync_calls = [0]
+    real_fsync = ACR.os.fsync
+
+    def _failing_second_fsync(fd: int) -> None:
+        fsync_calls[0] += 1
+        if fsync_calls[0] == 2:
+            raise OSError("simulated disk full during sidecar staging")
+        real_fsync(fd)
+
+    transport2, _ = _mock_ctgov_transport({T1: _fictional_study(T1), T2: _fictional_study(T2)})
+    monkeypatch.setattr(
+        ACR,
+        "fetch_cohort_studies",
+        lambda ids, **kw: orig_fetch(ids, get_fn=transport2, sleep_fn=lambda _: None, **kw),
+    )
+    monkeypatch.setattr(ACR.os, "fsync", _failing_second_fsync)
+    nct_list_2 = tmp_path / "ids2.txt"
+    nct_list_2.write_text(f"{T1}\n{T2}\n", encoding="utf-8")
+
+    with pytest.raises(OSError, match="simulated disk full"):
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list_2),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--out-archive",
+                str(arch),
+            ]
+        )
+    assert arch.read_bytes() == orig_arch_bytes
+    assert meta_path.read_bytes() == orig_meta_bytes
+    assert sorted(p.name for p in tmp_path.iterdir() if ".part-" in p.name or ".bak-" in p.name) == []
+    assert (
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--archive",
+                str(arch),
+            ]
+        )
+        == 0
+    )
+
 
 def test_refuses_torn_ctgov_data_timestamp_writing_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
