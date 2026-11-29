@@ -81,6 +81,7 @@ PRODUCER_PATHS: Final[tuple[str, ...]] = (
     "src/holdout_guard.py",
     "src/document_indexer.py",
     "src/outcomes_layout.py",
+    "src/citation_verifier.py",
 )
 
 
@@ -204,6 +205,24 @@ def producer_info(root: Path = ROOT) -> dict[str, Any]:
         "pipeline_commit": commit,
         "uncommitted_changes": dirty,
     }
+
+
+def require_clean_producer(prod: Mapping[str, Any]) -> str:
+    """Require a resolved 40-hex commit and zero uncommitted edits across PRODUCER_PATHS."""
+    if prod.get("repository") != "civicsample-engine":
+        raise CohortAcquisitionError("invalid producer repository metadata")
+    dirty = prod.get("uncommitted_changes")
+    commit = prod.get("pipeline_commit")
+    if dirty is True:
+        raise CohortAcquisitionError(
+            "producing files in PRODUCER_PATHS have uncommitted changes; commit before acquiring "
+            "records or writing a cohort manifest"
+        )
+    if dirty is not False or not isinstance(commit, str) or not GIT_COMMIT_RE.match(commit):
+        raise CohortAcquisitionError(
+            "producer pipeline_commit could not be resolved from a clean git checkout"
+        )
+    return commit
 
 
 def load_target_nct_ids(
@@ -541,12 +560,12 @@ def _validate_archive_meta_contract(
         raise CohortAcquisitionError(f"{archive_name}.meta.json: malformed producer metadata")
     pcommit = prod.get("pipeline_commit")
     pdirty = prod.get("uncommitted_changes")
-    if (pcommit is None) != (pdirty is None):
-        raise CohortAcquisitionError(f"{archive_name}.meta.json: inconsistent producer commit/dirty state")
-    if pcommit is not None and (not isinstance(pcommit, str) or not GIT_COMMIT_RE.match(pcommit)):
-        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid producer.pipeline_commit")
-    if pdirty is not None and type(pdirty) is not bool:
-        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid producer.uncommitted_changes")
+    if not isinstance(pcommit, str) or not GIT_COMMIT_RE.match(pcommit):
+        raise CohortAcquisitionError(f"{archive_name}.meta.json: invalid or missing producer.pipeline_commit")
+    if pdirty is not False:
+        raise CohortAcquisitionError(
+            f"{archive_name}.meta.json: producer.uncommitted_changes must be false (clean commit required)"
+        )
     return meta
 
 
@@ -876,12 +895,16 @@ def build_cohort_manifest(
     *,
     holdout_index: HX.HoldoutIndex,
     extracted_at: str,
-    pipeline_commit: str | None,
+    pipeline_commit: str,
     cohort_slug: str | None = None,
     explicit_cohorts_by_nct: Mapping[str, Sequence[str]] | None = None,
     require_primary_outcomes: bool = True,
 ) -> dict[str, Any]:
     """Build an M1/M3/M4-compatible cohort manifest with holdout stubs copied from ``holdout_index``."""
+    if not isinstance(pipeline_commit, str) or not GIT_COMMIT_RE.match(pipeline_commit):
+        raise CohortAcquisitionError(
+            "build_cohort_manifest requires a resolved 40-hex pipeline_commit from a clean checkout"
+        )
     if cohort_slug is not None and not M3.COHORT_RE.fullmatch(cohort_slug):
         raise CohortAcquisitionError(
             f"--cohort-slug must match {M3.COHORT_RE.pattern}"
@@ -969,14 +992,12 @@ def build_cohort_manifest(
         rows.append({"nct_id": hid, "in_audit": True})
 
     # Top-level keys stay strictly inside M3's --cohort-manifest header allowlist.
-    manifest: dict[str, Any] = {
+    return {
         "schema_version": 1,
         "extracted_at": extracted_at,
+        "pipeline_commit": pipeline_commit,
         "rows": rows,
     }
-    if pipeline_commit is not None:
-        manifest["pipeline_commit"] = pipeline_commit
-    return manifest
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1098,6 +1119,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             exclusion=exclusion,
         )
         prod = producer_info()
+        clean_commit: str | None = None
+        if args.out_archive is not None or args.out_manifest is not None:
+            clean_commit = require_clean_producer(prod)
 
         if args.archive is not None:
             studies, meta = load_frozen_archive(
@@ -1106,11 +1130,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 expected_nct_ids=target_ids,
             )
             if args.out_manifest is not None:
+                assert clean_commit is not None
                 manifest = build_cohort_manifest(
                     studies,
                     holdout_index=holdout_idx,
                     extracted_at=str(meta["retrieved_finished_at"]),
-                    pipeline_commit=prod["pipeline_commit"],
+                    pipeline_commit=clean_commit,
                     cohort_slug=args.cohort_slug,
                     explicit_cohorts_by_nct=explicit_cohorts,
                     require_primary_outcomes=not args.allow_zero_primary_outcomes,
@@ -1119,6 +1144,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _write_staged_outputs([(args.out_manifest, manifest_bytes)])
         else:
             assert args.out_archive is not None
+            assert clean_commit is not None
             studies, acq_info = fetch_cohort_studies(
                 target_ids,
                 exclusion=exclusion,
@@ -1131,7 +1157,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     studies,
                     holdout_index=holdout_idx,
                     extracted_at=str(acq_info["retrieved_finished_at"]),
-                    pipeline_commit=prod["pipeline_commit"],
+                    pipeline_commit=clean_commit,
                     cohort_slug=args.cohort_slug,
                     explicit_cohorts_by_nct=explicit_cohorts,
                     require_primary_outcomes=not args.allow_zero_primary_outcomes,

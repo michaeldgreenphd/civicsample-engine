@@ -11,6 +11,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 from typing import Any
 
@@ -28,6 +29,21 @@ from src import holdout_exclusion as HX  # noqa: E402
 HOLDOUT_FIXTURE = ROOT / "tests" / "fixtures" / "holdout_index" / "index.json"
 H1, H2 = "NCT99777701", "NCT99777702"
 T1, T2, T3 = "NCT99777703", "NCT99777704", "NCT99777705"
+CLEAN_TEST_COMMIT = "0123456789abcdef0123456789abcdef01234567"
+ORIG_PRODUCER_INFO = ACR.producer_info
+
+
+@pytest.fixture(autouse=True)
+def _default_clean_producer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        ACR,
+        "producer_info",
+        lambda root=ACR.ROOT: {
+            "repository": "civicsample-engine",
+            "pipeline_commit": CLEAN_TEST_COMMIT,
+            "uncommitted_changes": False,
+        },
+    )
 
 
 @dataclass
@@ -202,6 +218,8 @@ def test_drops_holdouts_before_any_request_and_reports_only_index_total(
     assert "excluded_from_universe" not in json.dumps(meta)
 
     # Verify generated cohort_manifest.json is accepted by both M4 load_index_rows and M3 build_outcomes_shards
+    manifest_obj = json.loads(out_manifest.read_text(encoding="utf-8"))
+    assert manifest_obj["pipeline_commit"] == CLEAN_TEST_COMMIT
     m4_rows = M4_CLI.load_index_rows(out_manifest)
     assert [r["nct_id"] for r in m4_rows if r["in_audit"] is False] == [T1, T2]
     assert [r for r in m4_rows if r["in_audit"] is True] == [
@@ -219,6 +237,8 @@ def test_drops_holdouts_before_any_request_and_reports_only_index_total(
                 "census_5k_v1",
                 "--trials",
                 str(out_arch),
+                "--pipeline-commit",
+                CLEAN_TEST_COMMIT,
                 "--out-dir",
                 str(bundle_dir),
             ]
@@ -332,7 +352,9 @@ def test_load_frozen_archive_validates_complete_sidecar_provenance(
         {"retrieved_finished_at": "2026-11-28"},  # bare date without UTC time
         {"retrieved_finished_at": None},  # missing timestamp
         {"ctgov_version_after": {"apiVersion": "2.0.5", "dataTimestamp": "2026-11-29T00:00:00"}},
-        {"producer": {"repository": "other"}},
+        {"producer": {"repository": "other", "pipeline_commit": CLEAN_TEST_COMMIT, "uncommitted_changes": False}},
+        {"producer": {"repository": "civicsample-engine", "pipeline_commit": CLEAN_TEST_COMMIT, "uncommitted_changes": True}},
+        {"producer": {"repository": "civicsample-engine", "pipeline_commit": None, "uncommitted_changes": None}},
     ):
         meta_path.write_text(json.dumps({**good_meta, **bad_patch}), encoding="utf-8")
         out_m = tmp_path / "bad_manifest.json"
@@ -604,3 +626,100 @@ def test_refuses_missing_holdout_index_or_repeated_json_keys(tmp_path: Path) -> 
         == 1
     )
     assert not out_arch.exists()
+
+
+def test_refuses_dirty_or_unresolvable_producer_before_network_or_manifest_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # 1. Verify real producer_info() detects clean vs dirty PRODUCER_PATHS in an isolated git repo.
+    repo = tmp_path / "mini_repo"
+    (repo / "scripts").mkdir(parents=True)
+    (repo / "src").mkdir(parents=True)
+    for rel in ACR.PRODUCER_PATHS:
+        p = repo / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("# clean\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "initial"], cwd=repo, check=True)
+
+    clean_info = ORIG_PRODUCER_INFO(repo)
+    assert clean_info["uncommitted_changes"] is False
+    assert isinstance(clean_info["pipeline_commit"], str) and len(clean_info["pipeline_commit"]) == 40
+
+    (repo / "scripts" / "acquire_cohort_records.py").write_text("# modified\n", encoding="utf-8")
+    dirty_info = ORIG_PRODUCER_INFO(repo)
+    assert dirty_info["pipeline_commit"] == clean_info["pipeline_commit"]
+    assert dirty_info["uncommitted_changes"] is True
+
+    # 2. First build a clean archive, then switch producer_info to dirty/unresolvable and verify refusal.
+    transport, calls = _mock_ctgov_transport({T1: _fictional_study(T1)})
+    orig_fetch = ACR.fetch_cohort_studies
+    monkeypatch.setattr(
+        ACR,
+        "fetch_cohort_studies",
+        lambda ids, **kw: orig_fetch(ids, get_fn=transport, sleep_fn=lambda _: None, **kw),
+    )
+    nct_list = tmp_path / "ids.txt"
+    nct_list.write_text(f"{T1}\n", encoding="utf-8")
+    clean_arch = tmp_path / "clean.jsonl.gz"
+    assert (
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--out-archive",
+                str(clean_arch),
+            ]
+        )
+        == 0
+    )
+
+    calls.clear()
+    for bad_prod in (
+        dirty_info,
+        {"repository": "civicsample-engine", "pipeline_commit": None, "uncommitted_changes": None},
+    ):
+        monkeypatch.setattr(ACR, "producer_info", lambda root=ACR.ROOT, _p=bad_prod: dict(_p))
+        dirty_arch = tmp_path / "dirty.jsonl.gz"
+        dirty_manifest = tmp_path / "dirty_manifest.json"
+        assert (
+            ACR.main(
+                [
+                    "--nct-list",
+                    str(nct_list),
+                    "--holdout-index",
+                    str(HOLDOUT_FIXTURE),
+                    "--out-archive",
+                    str(dirty_arch),
+                    "--out-manifest",
+                    str(dirty_manifest),
+                ]
+            )
+            == 1
+        )
+        assert calls == []  # refused BEFORE any CT.gov request
+        assert not dirty_arch.exists()
+        assert not dirty_manifest.exists()
+
+        assert (
+            ACR.main(
+                [
+                    "--nct-list",
+                    str(nct_list),
+                    "--holdout-index",
+                    str(HOLDOUT_FIXTURE),
+                    "--archive",
+                    str(clean_arch),
+                    "--out-manifest",
+                    str(dirty_manifest),
+                ]
+            )
+            == 1
+        )
+        assert not dirty_manifest.exists()
+        assert "refused:" in capsys.readouterr().err
