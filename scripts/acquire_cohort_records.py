@@ -825,14 +825,25 @@ def load_frozen_archive(
     if not meta_path.is_file():
         raise CohortAcquisitionError(f"{meta_path.name}: metadata sidecar does not exist")
 
-    raw_meta = loads_strict_json(meta_path.read_text(encoding="utf-8"), meta_path.name)
+    try:
+        meta_text = meta_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise CohortAcquisitionError(
+            f"{meta_path.name}: cannot read metadata sidecar ({type(exc).__name__})"
+        ) from None
+    raw_meta = loads_strict_json(meta_text, meta_path.name)
     meta = _validate_archive_meta_contract(
         raw_meta,
         archive_name=archive_path.name,
         holdout_index=exclusion.index,
     )
 
-    gz_bytes = archive_path.read_bytes()
+    try:
+        gz_bytes = archive_path.read_bytes()
+    except OSError as exc:
+        raise CohortAcquisitionError(
+            f"{archive_path.name}: cannot read archive ({type(exc).__name__})"
+        ) from None
     if len(gz_bytes) != meta["bytes_compressed"] or _sha256_bytes(gz_bytes) != meta["sha256_compressed"]:
         raise CohortAcquisitionError(f"{archive_path.name}: compressed bytes/sha256 mismatch")
     try:
@@ -842,8 +853,12 @@ def load_frozen_archive(
     if len(raw_bytes) != meta["bytes_uncompressed"] or _sha256_bytes(raw_bytes) != meta["sha256_uncompressed"]:
         raise CohortAcquisitionError(f"{archive_path.name}: uncompressed bytes/sha256 mismatch")
 
+    try:
+        decoded_jsonl = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise CohortAcquisitionError(f"{archive_path.name}: invalid UTF-8 in archive stream") from exc
     studies_by_id: dict[str, dict[str, Any]] = {}
-    raw_lines = [ln for ln in raw_bytes.decode("utf-8").splitlines() if ln.strip()]
+    raw_lines = [ln for ln in decoded_jsonl.splitlines() if ln.strip()]
     if len(raw_lines) != meta["n_records_archived"]:
         raise CohortAcquisitionError(f"{archive_path.name}: record count does not match metadata")
 
@@ -1095,6 +1110,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         for p in (args.holdout_index, args.sample, args.nct_list, args.archive)
         if p is not None
     ]
+    if args.archive is not None:
+        resolved_arch = args.archive.resolve()
+        input_paths.extend(
+            [
+                args.archive.with_name(args.archive.name + ".meta.json"),
+                resolved_arch.with_name(resolved_arch.name + ".meta.json"),
+            ]
+        )
     try:
         if args.out_archive is not None:
             _validate_output_path(args.out_archive, input_paths, "--out-archive")

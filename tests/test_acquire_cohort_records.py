@@ -552,6 +552,27 @@ def test_offline_archive_reuse_is_byte_identical_and_refuses_tampering(
     )
     assert m1_path.read_bytes() == m2_path.read_bytes()
 
+    # Codex #4731882289 regression: --out-manifest pointing at the input archive's .meta.json
+    # sidecar must be refused before reading or overwriting the sidecar.
+    arch_meta_path = arch.with_name(arch.name + ".meta.json")
+    orig_sidecar_bytes = arch_meta_path.read_bytes()
+    assert (
+        ACR.main(
+            [
+                "--nct-list",
+                str(nct_list),
+                "--holdout-index",
+                str(HOLDOUT_FIXTURE),
+                "--archive",
+                str(arch),
+                "--out-manifest",
+                str(arch_meta_path),
+            ]
+        )
+        == 1
+    )
+    assert arch_meta_path.read_bytes() == orig_sidecar_bytes
+
     # Tamper with --holdout-index -> refused
     other_idx = tmp_path / "other_index.json"
     other_idx.write_text(
