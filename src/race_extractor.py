@@ -155,8 +155,12 @@ RACE_MAPPINGS = {
 # the decision does not cover: "Multiple/Other" (4 trials), "Multiple/Refused",
 # "Multiple/Other/Unknown", "Multiple/other/declined", "Child - Mixed/Multiple",
 # "Caregiver - Mixed/Multiple" and the misspelling "Mutiple" (2 trials). Those
-# rows pool more than one answer or need their own reading; this rule leaves
-# every one of them exactly as it was. Only race-titled tables reach this
+# rows pool more than one answer or need their own reading; this rule keeps
+# the category and count of every one of them. One thing about them does
+# change: the table-level pooled-label check reads each fragment through
+# _map_race_label, and its fragment "multiple" now names a race, so a row such
+# as "Multiple/Other" or "Other or multiple" is flagged pooled_race_label (and
+# "Multiple/Other" loses slash_normalized). Only race-titled tables reach this
 # mapping at all (is_race_table).
 #
 # Effect on the published records of 2026-11-22 (site commit 27626d5, pipeline
@@ -165,8 +169,23 @@ RACE_MAPPINGS = {
 # in 18, "multiple" 1 in 1), 8,635 participants. Those rows now count as more
 # than one race. Checked label by label, old code against new, over the 4,677
 # distinct race labels those records hold: these three labels change and no
-# other. Not measured: the matching fall in unknown_inferred and any change to
-# table selection, which need a re-extraction of the full records.
+# other.
+#
+# Measured by re-extraction (2026-12-06): the registry records of every trial
+# whose baseline tables hold a title that cleans to "multiple" (738 trials with
+# either this label or "Prefer not to answer"), re-fetched and run through the
+# published code (aa14a2d), the base of this change and this change. 735 of the
+# 736 in the 2026-11-22 records reproduce their published race and ethnicity
+# blocks exactly. On those 735, this change: moves 556 rows in 546 trials
+# (8,634 participants) to more_than_one_race; lowers unknown_inferred by 9,647
+# and raises unknown_ethnicity_only by 1,110 (8 trials where the remaining
+# shortfall is now exactly the ethnicity rows: shortfall_is_ethnicity_rows);
+# lowers asian by 4 in NCT05960097, where the table now adds up and the Asian
+# breakdown rule (_asian_breakdown_rows) leaves out "Japanese Origin" 4 as
+# counted again inside "Asian" 64; and, by letting a combined table add up,
+# moves 1,365 participants in 4 trials from unknown to not Hispanic in the
+# ethnicity block (ethnicity_extractor, "Race rows of a combined
+# classification"). No trial's reported status changes.
 _BARE_MULTIPLE = "multiple"
 
 # ── Which baseline measures are race tables ─────────────────────────────────

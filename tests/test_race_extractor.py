@@ -4248,6 +4248,17 @@ def test_the_multiple_rule_reads_the_whole_label_only(label: str, category: str)
     assert rx._map_race_label(label)["omb_category"] == category
 
 
+def test_a_pooled_multiple_row_keeps_its_count_and_category_and_is_flagged_pooled() -> None:
+    """"Multiple/Other" pools two answers: it stays other with its 4, and the
+    table is now flagged pooled_race_label, because its fragment "multiple"
+    names a race (block comment 'The bare label "Multiple"')."""
+    table = _class_table("Race/Ethnicity, Customized", [("White", 30), ("Black", 6), ("Multiple/Other", 4)])
+    race = extract_race_data(_study("NCT99950003", [SEX_TABLE, table], 40))
+    assert _nonzero(race) == {"white": 30, "black_african_american": 6, "other": 4}
+    assert "pooled_race_label" in race["flags"]
+    assert race["quarantined_labels"] == []
+
+
 def test_a_multiple_row_is_counted_and_not_balanced_to_unknown() -> None:
     """A customized race table posting White 30, Black 6, Multiple 4 of 40
     participants. Before the rule the Multiple row was quarantined and its 4
