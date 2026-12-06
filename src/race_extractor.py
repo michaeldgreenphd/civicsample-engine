@@ -3486,10 +3486,10 @@ def _split_combined_label(label: str) -> Optional[Tuple[str, str]]:
 # Answer" 1 in 1).
 # Those rows move from other to unknown_not_reported (unknown_explicit).
 # Checked label by label, old code against new, over the 4,677 distinct race
-# labels those records hold: these spellings change and no other. Not
-# measured: effects that need a re-extraction of the full records (table
-# selection, and the ethnicity block where it reads the race table's unknown
-# rows through combined_classification).
+# labels those records hold: these spellings change and no other. The
+# ethnicity block, which compares its unknown count with the race table's
+# through combined_classification, is kept as it was before this rule (block
+# comment "A 'Prefer not to answer' row in the combined check").
 _PREFER_NOT_TO_ANSWER = "prefer not to answer"
 
 
@@ -5892,6 +5892,12 @@ def combined_classification(study: dict) -> Optional[Dict]:
         reading, but its participants are Hispanic, not outside the Hispanic
         row. A label that negates it ("Non-Hispanic White") or names no
         ethnicity ("White") stays in.
+
+    A row read as unknown by the whole-label rule for "Prefer not to answer"
+    is reported here where it stood before that rule: in race_rows, not in
+    race_rows_named (its label names a non-response, which _UNKNOWN_TERM_RX
+    finds), and not in unknown_rows (block comment "A 'Prefer not to answer'
+    row in the combined check" below).
     """
     race, counted = _extract_race(study)
     if "shortfall_is_ethnicity_rows" not in race["flags"] or len(counted) != 1:
@@ -5900,10 +5906,44 @@ def combined_classification(study: dict) -> Optional[Dict]:
     race_cats = [c for c in table["categories"] if c["omb_category"] != "unknown_not_reported"]
     named = [c for c in race_cats
              if not _UNKNOWN_TERM_RX.search(c["original"]) and not _states_ethnicity(c["original"])]
+    not_answered = sum(c["count"] for c in table["categories"] if _read_as_prefer_not_to_answer(c))
     return {"index": table["index"], "title": table["title"],
-            "race_rows": sum(c["count"] for c in race_cats),
+            "race_rows": sum(c["count"] for c in race_cats) + not_answered,
             "race_rows_named": sum(c["count"] for c in named),
-            "ethnicity_rows": race["unknown_ethnicity_only"], "unknown_rows": race["unknown_explicit"]}
+            "ethnicity_rows": race["unknown_ethnicity_only"],
+            "unknown_rows": race["unknown_explicit"] - not_answered}
+
+
+# ── A "Prefer not to answer" row in the combined check ────────────────────
+#
+# The ethnicity extractor counts the race rows of an exact combined
+# classification as not Hispanic only when its own unknown count equals
+# unknown_rows above, and the baseline population minus its Hispanic and
+# unknown counts equals race_rows (ethnicity_extractor._race_rows_not_hispanic).
+# That vocabulary does not read the label "Prefer not to answer": the row is
+# dropped as unread and its participants reach unknown ethnicity through
+# denominator balancing, not through the row. Before the race rule for the
+# label (block comment 'The label "Prefer not to answer"'), the row was race
+# "other": in race_rows, out of race_rows_named, and the two readings agreed.
+# Under the rule it moved to unknown_rows, the ethnicity block's unknown count
+# no longer equalled it, and the check switched off for the whole table.
+#
+# Measured on the 738 re-fetched records holding a candidate label (PR #132
+# comment of 2026-12-06): in 7 trials the race rows' 861 participants lost
+# their not-Hispanic count and went to unknown. This summary therefore keeps
+# the rule's rows where they stood before it. The race block still counts
+# them as explicit unknowns; only the figures the ethnicity check compares
+# are as before, so the ethnicity block is as it was before the race rule.
+#
+# Left as they are: other rows the race extractor reads as unknown and this
+# vocabulary does not ("Race: Unknown", say). Counting those in the check
+# would change trials the race rule does not touch, which is a separate
+# decision and is not measured.
+def _read_as_prefer_not_to_answer(category: Dict) -> bool:
+    """True when the whole-label rule for "Prefer not to answer" read this
+    counted row as unknown (_map_race_label; block comment above)."""
+    return (category["omb_category"] == "unknown_not_reported"
+            and (category.get("original") or "").casefold() == _PREFER_NOT_TO_ANSWER)
 
 
 # Words that put a row's participants, or some of them, among the unknown.
