@@ -161,6 +161,8 @@ Study 35 asserts its race totals and that every grouped row is flagged
 asian_pacific_grouped (EXPECTED_GROUPED).
 Study 37 asserts its race totals, that no row is quarantined and the rows
 flagged negated_race (EXPECTED_NEGATED).
+Study 40 asserts that a bare "Multiple" row counts as more than one race while
+pooled "Multiple/..." rows stay other (EXPECTED_BARE_MULTIPLE).
 Study 38 asserts its race totals and each row's wording_source
 (EXPECTED_WORDING). Every study asserts that each of its race rows carries a
 wording_source, one of race_extractor.WORDING_SOURCES.
@@ -1259,6 +1261,33 @@ MOCK_NCT99000158 = _make_study(
     total_participants=100,
 )
 
+# ---------- NCT99000160 (fictional): the bare label "Multiple" ----------
+# 100 participants (race_extractor, 'The bare label "Multiple"'). Before, the
+# "MULTIPLE" row was quarantined as not race and its 8 participants were
+# balanced to unknown; here it is more than one race. "Multiple/Other" pools
+# two answers and stays other, as before.
+MOCK_NCT99000160 = _make_study(
+    "NCT99000160",
+    "NCT99000160 - bare Multiple label (fictional mock)",
+    [
+        _make_measure("Race/Ethnicity, Customized", [
+            _make_class("", [
+                _make_category("White", 70),
+                _make_category("Black", 18),
+                _make_category("MULTIPLE", 8),
+                _make_category("Multiple/Other", 4),
+            ])
+        ]),
+    ],
+    total_participants=100,
+)
+
+EXPECTED_BARE_MULTIPLE = {
+    "NCT99000160": {"omb": {"white": 70, "black_african_american": 18,
+                            "more_than_one_race": 8, "other": 4},
+                    "quarantined": [], "unknown_inferred": 0},
+}
+
 # ---------- NCT99000159 (fictional): the subcategory of a slash reading ----------
 # 100 participants (race_extractor, "The subcategory of a slash reading").
 # Before, a slash label took its first fragment's subcategory: "African/
@@ -1644,6 +1673,15 @@ def validate_study(study: dict, nct_id: str) -> None:
         quarantined = [q["original"] for q in race["quarantined_labels"]]
         assert quarantined == expected["quarantined"], f"{nct_id} quarantined: {quarantined}"
         print(f"\n  {nct_id}: Black-only wordings read as Black — OK")
+    if nct_id in EXPECTED_BARE_MULTIPLE:
+        expected = EXPECTED_BARE_MULTIPLE[nct_id]
+        nonzero = {k: v for k, v in race["omb_totals"].items() if v}
+        assert nonzero == expected["omb"], f"{nct_id} race omb_totals: {nonzero}"
+        quarantined = [q["original"] for q in race["quarantined_labels"]]
+        assert quarantined == expected["quarantined"], f"{nct_id} quarantined: {quarantined}"
+        assert race["unknown_inferred"] == expected["unknown_inferred"], \
+            f"{nct_id} unknown_inferred: {race['unknown_inferred']}"
+        print(f"\n  {nct_id}: a bare Multiple row is more than one race — OK")
     if nct_id in EXPECTED_GROUPED:
         expected = EXPECTED_GROUPED[nct_id]
         nonzero = {k: v for k, v in race["omb_totals"].items() if v}
@@ -1743,6 +1781,7 @@ def main() -> None:
         (STUDY_NCT07465926, "NCT07465926"),
         (MOCK_NCT99000158, "NCT99000158"),
         (MOCK_NCT99000159, "NCT99000159"),
+        (MOCK_NCT99000160, "NCT99000160"),
     ]
     for study, nct_id in studies:
         validate_study(study, nct_id)

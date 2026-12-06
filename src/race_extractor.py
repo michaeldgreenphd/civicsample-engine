@@ -135,6 +135,40 @@ RACE_MAPPINGS = {
     "Missing": ("unknown_not_reported", None),
 }
 
+# ── The bare label "Multiple" ───────────────────────────────────────────────
+#
+# Method. A race-table row whose whole label, cleaned (clean_demographic_label)
+# and compared without regard to case, is the single word "multiple" counts as
+# more than one race, at high confidence. Investigator decision, 2026-12-05:
+# in a race table the row means more than one race, as the RACE_MAPPINGS keys
+# "Multiple races" and "Mixed" already do.
+#
+# Why. The label matched nothing, and because it holds none of the words in
+# _PLAUSIBLE_RACE_KEYWORDS it was quarantined as "not a race label"
+# (_should_quarantine): its participants were left out of the race block and,
+# where the table was balanced against the trial's denominator, reappeared as
+# unknown (unknown_inferred).
+#
+# Why a whole-label rule and not a RACE_MAPPINGS key. A key is also a target
+# of the fuzzy match and of the slash-fragment reading (_slash_fragment_mapping).
+# Tried as a key against the published records below, it also moved pooled rows
+# the decision does not cover: "Multiple/Other" (4 trials), "Multiple/Refused",
+# "Multiple/Other/Unknown", "Multiple/other/declined", "Child - Mixed/Multiple",
+# "Caregiver - Mixed/Multiple" and the misspelling "Mutiple" (2 trials). Those
+# rows pool more than one answer or need their own reading; this rule leaves
+# every one of them exactly as it was. Only race-titled tables reach this
+# mapping at all (is_race_table).
+#
+# Effect on the published records of 2026-11-22 (site commit 27626d5, pipeline
+# aa14a2d), counted from the quarantined rows those records list: 557 rows in
+# 547 trials carry the label ("Multiple" 538 rows in 528 trials, "MULTIPLE" 18
+# in 18, "multiple" 1 in 1), 8,635 participants. Those rows now count as more
+# than one race. Checked label by label, old code against new, over the 4,677
+# distinct race labels those records hold: these three labels change and no
+# other. Not measured: the matching fall in unknown_inferred and any change to
+# table selection, which need a re-extraction of the full records.
+_BARE_MULTIPLE = "multiple"
+
 # ── Which baseline measures are race tables ─────────────────────────────────
 #
 # Method. A measure is a race table when its title contains the WORD race,
@@ -2989,6 +3023,16 @@ def map_race_category(label: str, fuzzy_threshold: int = 85, *,
     # that ClinicalTrials.gov "Customized" tables append to labels
     label_clean = clean_demographic_label(label)
     flags = []
+
+    # The bare word "Multiple" (block comment 'The bare label "Multiple"').
+    if label_clean.casefold() == _BARE_MULTIPLE:
+        return {
+            "omb_category": "more_than_one_race",
+            "subcategory": None,
+            "confidence": "high",
+            "original": label_clean,
+            "flags": flags
+        }
 
     # Exact match
     if label_clean in RACE_MAPPINGS:
