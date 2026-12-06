@@ -5941,9 +5941,25 @@ def combined_classification(study: dict) -> Optional[Dict]:
 # decision and is not measured.
 def _read_as_prefer_not_to_answer(category: Dict) -> bool:
     """True when the whole-label rule for "Prefer not to answer" read this
-    counted row as unknown (_map_race_label; block comment above)."""
-    return (category["omb_category"] == "unknown_not_reported"
-            and (category.get("original") or "").casefold() == _PREFER_NOT_TO_ANSWER)
+    counted row as unknown (_map_race_label; block comment above).
+
+    The rule reads the text a row path hands to _map_race_label, which is not
+    always the row's "original": a race-by-sex or race-by-group row records
+    the whole posted label as original and the text read as race_part, and a
+    leading ethnicity or race dimension name ("Race: Prefer not to answer")
+    is removed before the rule reads the rest, while original keeps it
+    (_map_table_rows, _map_plain_row). The same text is rebuilt here: the
+    race part where there is one, then the two dimension names removed in
+    that order. A row whose text is the label and that reads as unknown was
+    read by this rule, since no other rule maps the label."""
+    if category["omb_category"] != "unknown_not_reported":
+        return False
+    text = category.get("race_part") or category.get("original") or ""
+    for strip in (_strip_ethnicity_dimension, _strip_race_dimension):
+        stripped = strip(text)
+        if stripped is not None:
+            text = stripped
+    return clean_demographic_label(text).casefold() == _PREFER_NOT_TO_ANSWER
 
 
 # Words that put a row's participants, or some of them, among the unknown.

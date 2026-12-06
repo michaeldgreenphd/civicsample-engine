@@ -321,6 +321,10 @@ def test_american_hispanic_now_agrees_between_the_two_readings() -> None:
 @pytest.mark.parametrize("rows, participants, unknown", [
     ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Prefer not to answer", 3)], 58, 3),
     ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Unknown", 2), ("Prefer Not to Answer", 3)], 60, 5),
+    # The rule reads the label after the race dimension name is removed,
+    # while the row's original keeps the posted label (a review finding).
+    ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Race: Prefer not to answer", 3)], 58, 3),
+    ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Race - Prefer Not to Answer", 3)], 58, 3),
 ])
 def test_a_prefer_not_to_answer_row_leaves_the_race_rows_not_hispanic(
         rows: list[tuple[str, int]], participants: int, unknown: int) -> None:
