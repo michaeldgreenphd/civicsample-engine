@@ -135,42 +135,6 @@ RACE_MAPPINGS = {
     "Missing": ("unknown_not_reported", None),
 }
 
-# ── The label "Prefer not to answer" ────────────────────────────────────────
-#
-# Method. A race-table row whose whole label, cleaned (clean_demographic_label)
-# and compared without regard to case, is "prefer not to answer" counts as
-# unknown or not reported, at high confidence. It is an EXPLICIT unknown: the
-# registrant recorded that the participant gave no answer, so the row adds to
-# unknown_explicit, not to unknown_inferred. Investigator decision, 2026-12-05.
-#
-# Why. The label matched nothing. Because it holds the words "prefer not"
-# (_PLAUSIBLE_RACE_KEYWORDS) it was not quarantined either: it was counted in
-# the race category "other" at low confidence, which reports a non-response as
-# a race.
-#
-# Why a whole-label rule and not a RACE_MAPPINGS key. A key is also a target
-# of the fuzzy match and of the slash-fragment reading, and would draw in
-# labels the decision does not name. This rule reads one label only. Left as
-# they were, for a separate decision: "Prefer not to say" (17 trials in the
-# records below), "Prefer not to disclose" (5), "Declined to answer" (16),
-# "Prefer not to answer or missing" (2), "Prefer not to answer/Don't know" (1)
-# and the "not collected" family ("Not Permitted" 83, "Not collected per local
-# regulations" 21), which may describe a measure that was never collected rather
-# than a participant's non-response.
-#
-# Effect on the published records of 2026-11-22 (site commit 27626d5, pipeline
-# aa14a2d), counted from the race rows those records list: 62 rows in 55
-# trials, 938 participants ("Prefer not to answer" 55 rows in 49 trials,
-# "Prefer Not to Answer" 4 in 3, "Prefer Not To Answer" 2 in 2, "Prefer not to
-# Answer" 1 in 1).
-# Those rows move from other to unknown_not_reported (unknown_explicit).
-# Checked label by label, old code against new, over the 4,677 distinct race
-# labels those records hold: these spellings change and no other. Not
-# measured: effects that need a re-extraction of the full records (table
-# selection, and the ethnicity block where it reads the race table's unknown
-# rows through combined_classification).
-_PREFER_NOT_TO_ANSWER = "prefer not to answer"
-
 # ── Which baseline measures are race tables ─────────────────────────────────
 #
 # Method. A measure is a race table when its title contains the WORD race,
@@ -3026,16 +2990,6 @@ def map_race_category(label: str, fuzzy_threshold: int = 85, *,
     label_clean = clean_demographic_label(label)
     flags = []
 
-    # "Prefer not to answer" (block comment 'The label "Prefer not to answer"').
-    if label_clean.casefold() == _PREFER_NOT_TO_ANSWER:
-        return {
-            "omb_category": "unknown_not_reported",
-            "subcategory": None,
-            "confidence": "high",
-            "original": label_clean,
-            "flags": flags
-        }
-
     # Exact match
     if label_clean in RACE_MAPPINGS:
         omb, subcat = RACE_MAPPINGS[label_clean]
@@ -3057,6 +3011,17 @@ def map_race_category(label: str, fuzzy_threshold: int = 85, *,
                 "original": label_clean,
                 "flags": flags
             }
+
+    # "Prefer not to answer", read here because no RACE_MAPPINGS key holds it
+    # (block comment 'The label "Prefer not to answer"').
+    if label_clean.casefold() == _PREFER_NOT_TO_ANSWER:
+        return {
+            "omb_category": "unknown_not_reported",
+            "subcategory": None,
+            "confidence": "high",
+            "original": label_clean,
+            "flags": flags
+        }
 
     # A label negating a race (block comment "Negated race labels") is not
     # read as that race by any rule below.
@@ -3490,6 +3455,43 @@ def _split_combined_label(label: str) -> Optional[Tuple[str, str]]:
             best_frag = frag
 
     return (best_frag, ", ".join(eth_frags))
+
+# ── The label "Prefer not to answer" ────────────────────────────────────────
+#
+# Method. A race-table row whose whole label, cleaned (clean_demographic_label)
+# and compared without regard to case, is "prefer not to answer" counts as
+# unknown or not reported, at high confidence. It is an EXPLICIT unknown: the
+# registrant recorded that the participant gave no answer, so the row adds to
+# unknown_explicit, not to unknown_inferred. Investigator decision, 2026-12-05.
+#
+# Why. The label matched nothing. Because it holds the words "prefer not"
+# (_PLAUSIBLE_RACE_KEYWORDS) it was not quarantined either: it was counted in
+# the race category "other" at low confidence, which reports a non-response as
+# a race.
+#
+# Why a whole-label rule and not a RACE_MAPPINGS key. A key is also a target
+# of the fuzzy match and of the slash-fragment reading, and would draw in
+# labels the decision does not name. This rule reads one label only. Left as
+# they were, for a separate decision: "Prefer not to say" (17 trials in the
+# records below), "Prefer not to disclose" (5), "Declined to answer" (16),
+# "Prefer not to answer or missing" (2), "Prefer not to answer/Don't know" (1)
+# and the "not collected" family ("Not Permitted" 83, "Not collected per local
+# regulations" 21), which may describe a measure that was never collected rather
+# than a participant's non-response.
+#
+# Effect on the published records of 2026-11-22 (site commit 27626d5, pipeline
+# aa14a2d), counted from the race rows those records list: 62 rows in 55
+# trials, 938 participants ("Prefer not to answer" 55 rows in 49 trials,
+# "Prefer Not to Answer" 4 in 3, "Prefer Not To Answer" 2 in 2, "Prefer not to
+# Answer" 1 in 1).
+# Those rows move from other to unknown_not_reported (unknown_explicit).
+# Checked label by label, old code against new, over the 4,677 distinct race
+# labels those records hold: these spellings change and no other. Not
+# measured: effects that need a re-extraction of the full records (table
+# selection, and the ethnicity block where it reads the race table's unknown
+# rows through combined_classification).
+_PREFER_NOT_TO_ANSWER = "prefer not to answer"
+
 
 def _should_quarantine(mapping: Dict) -> bool:
     """Return True if an unmapped label is irrelevant to race and should be quarantined.
