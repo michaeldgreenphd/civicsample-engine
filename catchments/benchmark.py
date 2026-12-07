@@ -248,6 +248,18 @@ def _compute_geography_sensitivity(
     }
 
 
+def trial_vintage(record: Mapping[str, Any]) -> int | None:
+    """The ACS 5-year vintage ``benchmark_multisite_trial`` uses for ``record``.
+
+    Read from the normalized record, so an extracted release record (top-level ``start_date``)
+    and a raw API v2 record (dates under ``protocolSection.statusModule``) give the same answer.
+    ``None`` when the record has no usable date. A caller that loads ACS tables per vintage
+    uses this to load only the vintages its trials need."""
+    _, exact_midpoint = trials.enrolment_midpoint(_normalize_trial_record(record))
+    vintage = trials.assign_window(exact_midpoint)["vintage"]
+    return vintage if isinstance(vintage, int) else None
+
+
 def benchmark_multisite_trial(
     record: Mapping[str, Any],
     levels_by_name: Mapping[str, acs.Level] | Mapping[int, Mapping[str, acs.Level]] | None,

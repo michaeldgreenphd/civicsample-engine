@@ -20,9 +20,9 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from catchments import METHOD_VERSION, SCHEMA_VERSION
-from catchments.benchmark import benchmark_multisite_trial, pool_multisite_cohort
+from catchments.benchmark import benchmark_multisite_trial, pool_multisite_cohort, trial_vintage
 from catchments.footprint import FOOTPRINT_TIERS, classify_footprint
-from census import acs, geography, trials
+from census import acs, geography
 
 _SYNTHETIC_ID_RX = re.compile(r"^NCT" + r"99\d{6}$")
 
@@ -136,7 +136,11 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
     mode_group.add_argument(
         "--census-cache",
         type=Path,
-        help="Path to cached ACS 5-year tables and cartographic boundary files (see census/README.md)",
+        help=(
+            "Census benchmark cache as scripts/build_census_benchmarks.py writes it (default "
+            "build/census_cache): ACS 5-year tables in <cache>/acs, cartographic boundary files in "
+            "<cache>/boundaries (see census/README.md)"
+        ),
     )
     parser.add_argument("--floor", type=int, default=50, help="Minimum qualifying trials for pooled cohort display")
     parser.add_argument("--resamples", type=int, default=2000, help="Bootstrap resamples over trials")
@@ -221,7 +225,26 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
         cache_dir = args.census_cache
         if not cache_dir.is_dir():
             raise SystemExit(f"census cache directory not found: {cache_dir}")
-        vintages = sorted({hi for _, hi in trials.WINDOWS})
+        # The layout scripts/build_census_benchmarks.py writes (default build/census_cache/):
+        # ACS tables under <cache>/acs and cartographic boundary files under <cache>/boundaries.
+        acs_dir, boundaries_dir = cache_dir / "acs", cache_dir / "boundaries"
+        for sub in (acs_dir, boundaries_dir):
+            if not sub.is_dir():
+                raise SystemExit(
+                    f"census cache subdirectory not found: {sub} (expected the layout "
+                    "scripts/build_census_benchmarks.py writes: <cache>/acs and <cache>/boundaries)"
+                )
+        benchmarked = [
+            rec
+            for rec in kept_records
+            if classify_footprint(rec)["footprint_tier"]
+            in ("multi_site_us_only", "mixed_us_and_international", "single_us_facility")
+        ]
+        # Each trial's vintage is read from the normalized record that benchmark_multisite_trial
+        # reads (trial_vintage), so raw API v2 records, whose dates sit under
+        # protocolSection.statusModule, get theirs. Only those vintages are loaded: a cache built
+        # for a cohort holds the windows its trials fall in, not necessarily every window.
+        vintages = sorted({v for v in (trial_vintage(rec) for rec in benchmarked) if v is not None})
         levels_by_vintage: dict[int, dict[str, acs.Level]] = {}
         resolvers_by_vintage: dict[int, geography.Resolver] = {}
         all_zips = {
@@ -232,21 +255,14 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
         }
         for v in vintages:
             v_levels = acs.LEVELS_BY_VINTAGE.get(v, tuple(acs.LEVELS))
-            levels_by_vintage[v] = {lv: acs.load(v, lv, cache_dir) for lv in v_levels}
+            levels_by_vintage[v] = {lv: acs.load(v, lv, acs_dir) for lv in v_levels}
             zcta_pub = set(levels_by_vintage[v]["zcta"].index) if "zcta" in levels_by_vintage[v] else None
-            resolvers_by_vintage[v] = geography.Resolver(v, cache_dir, all_zips, zcta_pub)
+            resolvers_by_vintage[v] = geography.Resolver(v, boundaries_dir, all_zips, zcta_pub)
 
-        for rec in kept_records:
-            fp_tier = classify_footprint(rec)["footprint_tier"]
-            if fp_tier not in ("multi_site_us_only", "mixed_us_and_international", "single_us_facility"):
-                continue
-            _, exact_mid = trials.enrolment_midpoint(rec)
-            win = trials.assign_window(exact_mid)
-            v = win.get("vintage")
-            lv_map = levels_by_vintage.get(v, {}) if isinstance(v, int) else {}
-            res_v = resolvers_by_vintage.get(v) if isinstance(v, int) else None
-            tb = benchmark_multisite_trial(rec, lv_map, res_v)
-            trial_benchmarks.append(tb)
+        # benchmark_multisite_trial takes the vintage-keyed maps and selects the record's own
+        # vintage from them; a trial with no usable date gets none and is reported as such there.
+        for rec in benchmarked:
+            trial_benchmarks.append(benchmark_multisite_trial(rec, levels_by_vintage, resolvers_by_vintage))
 
         cohort_summary = {
             dim: pool_multisite_cohort(
