@@ -1560,9 +1560,11 @@ def _extract_group_cell_value(
         arm_vals: list[float] = []
         arm_slack = 0.0
         any_present = False
+        any_unavailable = False
         converted_any = False
         for gid in group_sel.selected_group_ids:
             if gid not in by_gid or by_gid[gid] is None:
+                any_unavailable = True
                 continue
             any_present = True
             v = by_gid[gid]
@@ -1581,7 +1583,11 @@ def _extract_group_cell_value(
                 converted_any = True
             else:
                 arm_vals.append(v)
-        if not any_present:
+        # A pooled cell is a count only when every selected arm posts one. With one arm "NA" the
+        # sum of the others is a subtotal, not the row's count: the row is unavailable, and the
+        # caller's completeness rule decides whether the table still stands (arms 0 and NA at
+        # ">= 65" are not zero participants aged 65 and over).
+        if not any_present or any_unavailable:
             return None, True, False, None, 0.0
         return float(sum(arm_vals)), True, converted_any, None, arm_slack
 

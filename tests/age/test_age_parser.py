@@ -768,3 +768,23 @@ def test_an_unavailable_bracket_is_accepted_when_a_total_attests_completeness() 
     assert complete.n_total_parsed == 80.0 and complete.uninformative_reason is None
     short = ap.parse_trial([_brackets_with_unavailable_senior_count("100")])
     assert short.n_total_parsed is None and short.uninformative_reason == "incomplete_categorical_brackets"
+
+
+def _two_arm_brackets(senior_arm_b: str) -> dict:
+    def row(title: str, a: str, b: str) -> dict:
+        return {"title": title, "measurements": [{"groupId": "BG000", "value": a}, {"groupId": "BG001", "value": b}]}
+    return {"title": "Age, Categorical", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+            "classes": [{"categories": [row("<65 years", "40", "40"), row(">=65 years", "0", senior_arm_b)]}]}
+
+
+_TWO_ARMS = [{"id": "BG000", "title": "Drug X 10 mg"}, {"id": "BG001", "title": "Placebo"}]
+
+
+def test_a_pooled_bracket_with_an_unavailable_arm_is_not_a_count() -> None:
+    """Summed arms with no Total: ">=65 = 0, NA" is a subtotal, not zero participants aged 65+."""
+    p = ap.parse_trial([_two_arm_brackets("NA")], baseline_groups=_TWO_ARMS)
+    assert p.n_total_parsed is None
+    assert p.uninformative_reason == "incomplete_categorical_brackets"
+    # Every arm posted: the pooled counts stand, as before.
+    q = ap.parse_trial([_two_arm_brackets("5")], baseline_groups=_TWO_ARMS)
+    assert q.n_total_parsed == 85.0 and [b.count for b in q.parsed_brackets] == [80.0, 5.0]
