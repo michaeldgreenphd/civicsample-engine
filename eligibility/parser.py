@@ -396,6 +396,31 @@ def _effective_segment_section_kind(segment_text: str, base_section_kind: str) -
     return "inclusion"
 
 
+# Allowance rules keyed on a treatment state ("on stable ART", "treated and stable"). In an
+# exclusion clause that state alone is not a permission: "HIV infection on stable ART is not
+# permitted" excludes controlled HIV. These rules match there only with a permission or exception
+# cue and no explicit refusal. The pregnancy, Gilbert's, skin/in-situ malignancy and language
+# allowances carry their own exception wording and are not affected.
+_STATE_KEYED_ALLOWANCE_RULES = frozenset(
+    {"hiv_conditional_allowance", "hbv_hcv_conditional_allowance", "cns_conditional_allowance",
+     "psych_conditional_allowance"}
+)
+_EXTRA_PERMISSION_CUE_RX = re.compile(r"\b(?:other\s+than|with\s+the\s+exception\s+of|ok(?:ay)?)\b", re.IGNORECASE)
+_REFUSED_PERMISSION_RX = re.compile(
+    r"\b(?:not|never)\s+(?:be\s+)?(?:permitted|allowed|acceptable|eligible)\b|\bregardless\s+of\b|"
+    r"\beven\s+(?:if|when|with|those)\b",
+    re.IGNORECASE,
+)
+
+
+def _exclusion_allowance_has_permission(full_clause_text: str) -> bool:
+    """Whether an exclusion clause states a permission for a treatment-state allowance."""
+    if _REFUSED_PERMISSION_RX.search(full_clause_text):
+        return False
+    return bool(COMPILED_MODIFIERS["general_exception_cue"].search(full_clause_text)
+                or _EXTRA_PERMISSION_CUE_RX.search(full_clause_text))
+
+
 def _rule_matches_segment(crule: CompiledRule, full_clause_text: str, segment_text: str, effective_section: str) -> bool:
     """Evaluate one compiled rule against a clause segment, enforcing guards and local negation."""
     if effective_section not in crule.spec.applicable_sections:
@@ -411,6 +436,12 @@ def _rule_matches_segment(crule: CompiledRule, full_clause_text: str, segment_te
         prefix = re.split(r"[.;]", prefix_raw)[-1]
         if COMPILED_MODIFIERS["local_negation_prefix"].search(prefix):
             return False
+    if (
+        crule.spec.rule_id in _STATE_KEYED_ALLOWANCE_RULES
+        and effective_section == "exclusion"
+        and not _exclusion_allowance_has_permission(full_clause_text)
+    ):
+        return False
     # Guard against Gilbert's syndrome exclusions being misclassified as a Gilbert's allowance.
     if crule.spec.rule_id == "hepatic_gilberts_allowance":
         if not is_gilberts_allowance_in_clause(full_clause_text, effective_section):
@@ -791,6 +822,72 @@ def _infer_condition_type(
     return None
 
 
+def _bound_direction(key: str) -> str | None:
+    """'upper' for a threshold that bounds eligible values from above (the tightest is the
+    smallest: *_max*), 'lower' for one that bounds them from below (the tightest is the largest:
+    *_min*, and a malignancy lookback, where more years exclude more), None otherwise."""
+    if "_max" in key:
+        return "upper"
+    if "_min" in key or key == "lookback_years":
+        return "lower"
+    return None
+
+
+def _intersect_thresholds(spans: list[EvidenceSpan]) -> dict[str, Any]:
+    """Combine the thresholds of spans that apply to the same participants: the tightest bound of
+    each numeric threshold, any of each flag, the union of languages, the last of anything else.
+    The result does not depend on the order of the clauses."""
+    out: dict[str, Any] = {}
+    for sp in spans:
+        for k, v in sp.extracted_thresholds.items():
+            direction = _bound_direction(k)
+            if k not in out:
+                out[k] = list(v) if k == "languages" else v
+            elif k == "languages":
+                out[k] = out[k] + [lang for lang in v if lang not in out[k]]
+            elif isinstance(v, bool) or isinstance(out[k], bool):
+                out[k] = bool(out[k]) or bool(v)
+            elif direction == "upper" and isinstance(v, (int, float)):
+                out[k] = min(out[k], v)
+            elif direction == "lower" and isinstance(v, (int, float)):
+                out[k] = max(out[k], v)
+            else:
+                out[k] = v
+    return out
+
+
+def _merge_thresholds(spans: list[EvidenceSpan], is_multi_cohort: bool, cohort_labels: frozenset[str]) -> dict[str, Any]:
+    """A domain's thresholds for the study. Within one population the bounds intersect. In a
+    multi-cohort protocol with cohort-specific evidence, each cohort (every detected cohort, with or
+    without its own evidence) takes the global bounds and its own; across cohorts a numeric bound
+    holds study-wide only when every cohort has it, at its least restrictive value."""
+    global_spans = [sp for sp in spans if not (is_multi_cohort and sp.cohort_label)]
+    by_cohort: dict[str, list[EvidenceSpan]] = {}
+    for sp in spans:
+        if is_multi_cohort and sp.cohort_label:
+            by_cohort.setdefault(sp.cohort_label.lower(), []).append(sp)
+    if not by_cohort:
+        return _intersect_thresholds(spans)
+    for label in cohort_labels:
+        by_cohort.setdefault(label.lower(), [])
+    per_cohort = [_intersect_thresholds(global_spans + own) for own in by_cohort.values()]
+    out: dict[str, Any] = {}
+    for k in {k for c in per_cohort for k in c}:
+        values = [c[k] for c in per_cohort if k in c]
+        direction = _bound_direction(k)
+        if k == "languages":
+            out[k] = [lang for c in per_cohort for lang in c.get(k, [])]
+            out[k] = list(dict.fromkeys(out[k]))
+        elif all(isinstance(v, bool) for v in values):
+            out[k] = any(values)
+        elif direction is not None and all(isinstance(v, (int, float)) for v in values):
+            if len(values) == len(per_cohort):          # a cohort without the bound is unbounded
+                out[k] = max(values) if direction == "upper" else min(values)
+        else:
+            out[k] = values[-1]
+    return out
+
+
 def _resolve_domain_assessment(
     domain: str,
     spans: list[EvidenceSpan],
@@ -810,17 +907,7 @@ def _resolve_domain_assessment(
             evidence=(),
         )
 
-    merged_thresholds: dict[str, Any] = {}
-    for sp in spans:
-        for k, v in sp.extracted_thresholds.items():
-            if k == "languages" and k in merged_thresholds:
-                existing = list(merged_thresholds[k])
-                for lang in v:
-                    if lang not in existing:
-                        existing.append(lang)
-                merged_thresholds[k] = existing
-            else:
-                merged_thresholds[k] = v
+    merged_thresholds = _merge_thresholds(spans, is_multi_cohort, cohort_labels)
 
     has_gilberts = bool(merged_thresholds.get("has_gilberts_exception", False))
     has_skin_insitu = bool(merged_thresholds.get("has_skin_or_insitu_exception", False))

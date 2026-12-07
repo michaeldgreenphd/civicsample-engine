@@ -1877,16 +1877,24 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 out["target_ecog_min"] = at_least
             if at_most is not None:
                 out["ecog_max_allowed"] = at_most
-        m_kps = COMPILED_THRESHOLDS["karnofsky_score"].search(clause_text)
-        if m_kps:
-            kv = _finite_float(m_kps.group("val"))
-            if kv is not None:
-                out["karnofsky_min_pct"] = kv
-        m_lan = COMPILED_THRESHOLDS["lansky_score"].search(clause_text)
-        if m_lan:
-            lv = _finite_float(m_lan.group("val"))
-            if lv is not None:
-                out["lansky_min_pct"] = lv
+        # Karnofsky and Lansky run the other way from ECOG: a higher score is better function. The
+        # comparator and the section decide the direction, as for ECOG: inclusion ">= 70" (or a
+        # bare "70") and exclusion "< 70" set a minimum; inclusion "<= 60" and exclusion ">= 60"
+        # bound the eligible scores from above, kept as target_*_max_pct (a poor-performance target).
+        for key, name in (("karnofsky_score", "karnofsky"), ("lansky_score", "lansky")):
+            m_score = COMPILED_THRESHOLDS[key].search(clause_text)
+            if not m_score:
+                continue
+            sv = _finite_float(m_score.group("val"))
+            if sv is None:
+                continue
+            op = re.sub(r"\s+", " ", (m_score.group("op") or "").strip().lower())
+            upper_op = op in ("<=", "≤", "<", "less than", "below")
+            lower_op = op in (">=", "≥", ">", "at least")
+            if (section_kind == "inclusion" and upper_op) or (section_kind == "exclusion" and lower_op):
+                out[f"target_{name}_max_pct"] = sv
+            else:
+                out[f"{name}_min_pct"] = sv
         return out
 
     if domain == "prior_malignancy":

@@ -827,3 +827,49 @@ def test_ecog_thresholds_keep_the_comparator_direction(section: str, spec: str, 
     from eligibility.vocabulary import extract_domain_thresholds
 
     assert extract_domain_thresholds("performance_status", spec, section) == expected
+
+
+# ---------------------------------------------------------------------------
+# Review fixes (PR #134, second round): KPS/Lansky direction, refused HIV
+# allowance, thresholds combined across clauses
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "section, spec, expected",
+    [
+        ("inclusion", "KPS <= 60%", {"target_karnofsky_max_pct": 60.0}),
+        ("inclusion", "KPS >= 70%", {"karnofsky_min_pct": 70.0}),
+        ("inclusion", "Karnofsky 70%", {"karnofsky_min_pct": 70.0}),
+        ("exclusion", "KPS < 70%", {"karnofsky_min_pct": 70.0}),
+        ("exclusion", "Lansky >= 60%", {"target_lansky_max_pct": 60.0}),
+        ("inclusion", "Lansky at least 50", {"lansky_min_pct": 50.0}),
+    ],
+)
+def test_karnofsky_and_lansky_keep_the_comparator_direction(section: str, spec: str, expected: dict[str, float]) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("performance_status", spec, section) == expected
+
+
+def test_a_refused_treatment_state_is_not_an_allowance() -> None:
+    refused = parse_eligibility_text("Exclusion Criteria:\n- HIV infection on stable ART is not permitted.")
+    assert refused.domains["hiv_infection"].status == "strictly_excluded"
+    for allowed in ("Exclusion Criteria:\n- HIV infection, unless on stable ART with undetectable viral load.",
+                    "Exclusion Criteria:\n- Known HIV infection. Patients on stable antiretroviral therapy are eligible."):
+        assert parse_eligibility_text(allowed).domains["hiv_infection"].substatus == "exception_permitted"
+
+
+@pytest.mark.parametrize(
+    "criteria, expected",
+    [
+        ("Exclusion Criteria:\n- ECOG >= 2\nInclusion Criteria:\n- ECOG <= 2", {"ecog_max_allowed": 1}),
+        ("Inclusion Criteria:\n- ECOG <= 2\nExclusion Criteria:\n- ECOG >= 2", {"ecog_max_allowed": 1}),
+        ("Cohort A Inclusion Criteria:\n- ECOG 0-1\nCohort B Inclusion Criteria:\n- ECOG 0-2", {"ecog_max_allowed": 2}),
+        ("Cohort A Inclusion Criteria:\n- ECOG 0-1\nCohort B Inclusion Criteria:\n- Histologically confirmed cancer", {}),
+    ],
+)
+def test_thresholds_combine_regardless_of_clause_order(criteria: str, expected: dict[str, int]) -> None:
+    """Within one population the tightest bound holds; across cohorts the least restrictive, and a
+    cohort with no bound leaves the study without one."""
+    assert parse_eligibility_text(criteria).domains["performance_status"].extracted_thresholds == expected
