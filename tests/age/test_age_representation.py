@@ -541,3 +541,20 @@ def test_rounded_percentage_zero_in_an_unmapped_or_overlapping_row_is_not_exact(
     rows_overlap = [("18 to 65 years", "100"), ("65 to 80 years", "0")]
     assert ap.parse_trial([_pct_cat_m(rows_overlap, 300)]).uninformative_reason == "overlapping_age_brackets"
     assert ap.classify_age_reporting(ap.parse_trial([_pct_cat_m(rows_overlap, 100)])) == "reported_categorical_only"
+
+
+
+def test_percentage_shortfall_within_tolerance_is_unknown_age_not_zero() -> None:
+    # A lone "<65 years = 99%" of 100 places 99 participants exactly; the hundredth, within the
+    # rounding tolerance the parser accepts, could be a senior: no 65+ gap is asserted.
+    rows = [("< 65 years", "99")]
+    p = ap.parse_trial([_pct_cat_m(rows, 100)])
+    assert ap.classify_age_reporting(p) == "reported_categorical_only"
+    assert p.n_unknown_max == 1.0
+    s = _study_with_age("NCT99000804", [_pct_cat_m(rows, 100)], enrollment=100)
+    assert ar.audit_eligibility_vs_enrolled(s)["older_adult_representation_gap"] is False
+    b = ar.age_range_bounds(p.parsed_brackets, p.n_unknown, 65.0, None, n_unknown_max=p.n_unknown_max)
+    assert (b["min_count"], b["max_count"]) == (0.0, 1.0)
+    # Rows that reach the denominator leave no one unplaced, and the zero stays exact.
+    p_full = ap.parse_trial([_pct_cat_m([("< 65 years", "100"), (">= 65 years", "0")], 100)])
+    assert p_full.n_unknown_max is None

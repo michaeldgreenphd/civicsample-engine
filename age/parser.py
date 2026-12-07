@@ -61,7 +61,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Iterable, Optional, Sequence, Union
 
 __version__: str = "1.1.1"
-PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.2.1"
+PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.2.2"
 
 # ---------------------------------------------------------------------------
 # 1. Canonical rule & vocabulary specification (hashed at import time)
@@ -466,7 +466,7 @@ def compute_vocabulary_sha256() -> str:
 
 VOCABULARY_SHA256: str = compute_vocabulary_sha256()
 EXPECTED_VOCABULARY_SHA256: str = (
-    "2f5a1878ed8d88b2af4db2103f6c7ba11c6d6a62dee5063b4d6cdc63109175af"
+    "9a90dd03d877c8eca2cfc9ad80a7d1c5cc4561d86aff7d231cf59e550d4bdd8d"
 )
 
 
@@ -1910,6 +1910,7 @@ def parse_categorical_measure(
     raw_brackets: list[ParsedBracket] = []
     unknown_sum: Optional[float] = None
     unknown_max = 0.0
+    pct_unplaced = 0.0
     structural_totals: list[float] = []
     unmapped_nonzero = False
     # Age brackets whose cell is posted but holds no number ("NA"). Their participants are
@@ -2084,6 +2085,11 @@ def parse_categorical_measure(
                 return res
             # Agreement within rounding tolerance accepts the converted counts, but it does not show
             # that an unavailable row holds no one: a percentage table never attests completeness.
+            # Nor does it place a shortfall the rounding intervals cannot reach ("33%" three times of
+            # 100 is 99 participants at most): those participants could be of any age, so they are
+            # carried as possibly Unknown (n_unknown_max) and no bracket is read as surely empty.
+            conv_top = sum(_count_top(b) for b in raw_brackets) + (unknown_max if unknown_sum is not None else 0.0)
+            pct_unplaced = max(0.0, target_denom - conv_top)
 
     if not had_any_meas:
         res.uninformative_reason = "no_measurements"
@@ -2159,7 +2165,8 @@ def parse_categorical_measure(
     res.brackets = raw_brackets
     res.n_classified = classified_total if raw_brackets else (0.0 if unk_val is not None else None)
     res.n_unknown = unk_val
-    res.n_unknown_max = unknown_max if (unk_val is not None and unknown_max != unk_val) else None
+    unknown_top = (unknown_max if unk_val is not None else 0.0) + pct_unplaced
+    res.n_unknown_max = unknown_top if unknown_top != (unk_val or 0.0) else None
     res.n_total_parsed = total_parsed
 
     if classified_total > 0.0:
