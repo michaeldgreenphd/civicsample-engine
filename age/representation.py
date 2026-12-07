@@ -162,6 +162,7 @@ def age_range_bounds(
     target_lo: float,
     target_hi: Optional[float] = None,
     n_unknown_max: Optional[float] = None,
+    n_total: Optional[float] = None,
 ) -> dict[str, Any]:
     """
     Compute exact participant count and percentage bounds for [target_lo, target_hi)
@@ -171,6 +172,12 @@ def age_range_bounds(
     (and the Unknown count at up to n_unknown_max): min_count and floor_pct take every bracket
     at the end that lowers them, max_count and ceiling_pct at the end that raises them. With
     exact counts the bounds are those below.
+
+    n_total is a converted percentage table's Participants denominator (pct_denominator), its
+    exact total: every participant is in a reported row's interval or unplaced. Then the target
+    holds at least the bottoms of the rows wholly inside it and at most n_total less the bottoms
+    of the rows wholly outside it, and both shares are of n_total ("<65 years = 100%" of 300
+    leaves up to 1 participant aged 65 or over).
 
     Denominator A = n_classified + n_unknown:
       - wholly inside bracket: adds count to min_count and max_count
@@ -203,6 +210,10 @@ def age_range_bounds(
     unk_hi = unk if n_unknown_max is None else float(n_unknown_max)
     if not math.isfinite(unk_hi) or unk_hi < unk:
         raise ValueError(f"n_unknown_max must be finite and >= n_unknown, got {n_unknown_max!r}")
+    if n_total is not None and (
+        isinstance(n_total, bool) or not isinstance(n_total, (int, float)) or not math.isfinite(n_total) or n_total <= 0.0
+    ):
+        raise ValueError(f"n_total must be finite and > 0 or None, got {n_total!r}")
 
     brackets = [_coerce_bracket(b) for b in parsed_brackets]
     for b in brackets:
@@ -214,7 +225,7 @@ def age_range_bounds(
     straddling_count = 0.0
     # The same sums at the low and high end of each bracket's count interval.
     in_lo = in_hi = out_lo = out_hi = str_hi = 0.0
-    rounding_uncertain = unk_hi != unk
+    rounding_uncertain = unk_hi != unk or n_total is not None
     straddling_labels: list[str] = []
     has_zero_count_straddle = False
 
@@ -250,6 +261,12 @@ def age_range_bounds(
     ceil_den_a = in_hi + out_lo + str_hi + unk_hi
     floor_pct_a: Optional[float] = (100.0 * min_count_a / floor_den_a) if floor_den_a > 0.0 else None
     ceiling_pct_a: Optional[float] = (100.0 * max_count_a / ceil_den_a) if ceil_den_a > 0.0 else None
+    if n_total is not None:
+        # Everyone not surely outside the target may be in it, unplaced participants included.
+        rounding_uncertain = True
+        max_count_a = max(min_count_a, float(n_total) - out_lo)
+        floor_pct_a = 100.0 * min_count_a / float(n_total)
+        ceiling_pct_a = 100.0 * max_count_a / float(n_total)
 
     has_straddling = len(straddling_labels) > 0
     cutpoint_exact = not has_straddling
@@ -298,11 +315,11 @@ def standard_age_band_bounds(
     parsed_age: Union[ap.ParsedAgeTrial, dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
     """Compute age_range_bounds across all four STANDARD_TARGET_BANDS."""
-    brackets, unk, unk_max, usable = _extract_categorical_from_parsed(parsed_age)
+    brackets, unk, unk_max, pct_den, usable = _extract_categorical_from_parsed(parsed_age)
     if not usable:
         return {}
     return {
-        band_name: age_range_bounds(brackets, unk, lo, hi, n_unknown_max=unk_max)
+        band_name: age_range_bounds(brackets, unk, lo, hi, n_unknown_max=unk_max, n_total=pct_den)
         for band_name, (lo, hi) in STANDARD_TARGET_BANDS.items()
     }
 
@@ -314,40 +331,48 @@ def standard_age_band_bounds(
 
 def _extract_categorical_from_parsed(
     parsed_age: Union[ap.ParsedAgeTrial, dict[str, Any]],
-) -> tuple[list[Union[ap.ParsedBracket, dict[str, Any]]], Optional[float], Optional[float], bool]:
+) -> tuple[list[Union[ap.ParsedBracket, dict[str, Any]]], Optional[float], Optional[float], Optional[float], bool]:
     """
-    Extract (brackets, n_unknown, n_unknown_max, usable_participant_categorical) from either
-    ParsedAgeTrial or a flat row dict. Rejects non-participant units and
-    invalid/overlapping categorical tables. n_unknown_max is None unless the Unknown count was
-    converted from a rounded percentage.
+    Extract (brackets, n_unknown, n_unknown_max, pct_denominator, usable_participant_categorical)
+    from either ParsedAgeTrial or a flat row dict. Rejects non-participant units and
+    invalid/overlapping categorical tables. n_unknown_max and pct_denominator are None unless the
+    table was converted from rounded percentages.
     """
     if isinstance(parsed_age, ap.ParsedAgeTrial):
         if not parsed_age.parse_ok or parsed_age.is_participant_count is not True:
-            return [], None, None, False
+            return [], None, None, None, False
         n_tot = parsed_age.n_total_parsed
         if n_tot is None or n_tot <= 0.0:
-            return [], None, None, False
-        return list(parsed_age.parsed_brackets), parsed_age.n_unknown, parsed_age.n_unknown_max, True
+            return [], None, None, None, False
+        return (
+            list(parsed_age.parsed_brackets),
+            parsed_age.n_unknown,
+            parsed_age.n_unknown_max,
+            parsed_age.pct_denominator,
+            True,
+        )
 
     if isinstance(parsed_age, dict):
         if parsed_age.get("parse_ok") is False or parsed_age.get("is_participant_count") is not True:
-            return [], None, None, False
+            return [], None, None, None, False
         n_tot = parsed_age.get("n_total_parsed")
         unk = parsed_age.get("n_unknown")
         unk_max = parsed_age.get("n_unknown_max")
-        if isinstance(n_tot, bool) or isinstance(unk, bool) or isinstance(unk_max, bool):
+        pct_den = parsed_age.get("pct_denominator")
+        if any(isinstance(v, bool) for v in (n_tot, unk, unk_max, pct_den)):
             raise TypeError("boolean values are not valid numeric counts in age row dict")
         if n_tot is None or float(n_tot) <= 0.0:
-            return [], None, None, False
+            return [], None, None, None, False
         raw_b = parsed_age.get("parsed_brackets") or []
         return (
             list(raw_b),
             (None if unk is None else float(unk)),
             (None if unk_max is None else float(unk_max)),
+            (None if pct_den is None else float(pct_den)),
             True,
         )
 
-    return [], None, None, False
+    return [], None, None, None, False
 
 
 def _finite_nonbool_float(v: Any) -> Optional[float]:
@@ -570,7 +595,7 @@ def audit_eligibility_vs_enrolled(
     nominally_open_75_plus = bool(eligible_hi is None or eligible_hi > 75.0)
     nominally_open_pediatric = bool(eligible_lo < 18.0 - UNIT_CONVERSION_TOL_YEARS)
 
-    raw_brackets, n_unk, n_unk_max, cat_usable = _extract_categorical_from_parsed(p_age)
+    raw_brackets, n_unk, n_unk_max, pct_den, cat_usable = _extract_categorical_from_parsed(p_age)
     cont_min, cont_max, guaranteed_min_le, guaranteed_max_ge = _extract_continuous_stats_from_parsed(p_age)
 
     bounds_65: Optional[dict[str, Any]] = None
@@ -579,9 +604,9 @@ def audit_eligibility_vs_enrolled(
     if cat_usable:
         # A converted "0%" is a zero only when one participant would show as a nonzero
         # percentage: max_count carries the rounding interval, so it is 0 only then.
-        bounds_65 = age_range_bounds(raw_brackets, n_unk, 65.0, None, n_unknown_max=n_unk_max)
-        bounds_75 = age_range_bounds(raw_brackets, n_unk, 75.0, None, n_unknown_max=n_unk_max)
-        bounds_ped = age_range_bounds(raw_brackets, n_unk, 0.0, 18.0, n_unknown_max=n_unk_max)
+        bounds_65 = age_range_bounds(raw_brackets, n_unk, 65.0, None, n_unknown_max=n_unk_max, n_total=pct_den)
+        bounds_75 = age_range_bounds(raw_brackets, n_unk, 75.0, None, n_unknown_max=n_unk_max, n_total=pct_den)
+        bounds_ped = age_range_bounds(raw_brackets, n_unk, 0.0, 18.0, n_unknown_max=n_unk_max, n_total=pct_den)
 
     cont_proves_65 = guaranteed_max_ge is not None and guaranteed_max_ge >= 65.0
     cont_proves_75 = guaranteed_max_ge is not None and guaranteed_max_ge >= 75.0
@@ -807,7 +832,7 @@ def compare_age_to_acs(
             "geoid": geoid,
         }
 
-    raw_brackets, n_unk, n_unk_max, cat_usable = _extract_categorical_from_parsed(parsed_age)
+    raw_brackets, n_unk, n_unk_max, pct_den, cat_usable = _extract_categorical_from_parsed(parsed_age)
 
     bands_out: dict[str, dict[str, Any]] = {}
     for band_name, (b_lo, b_hi) in STANDARD_TARGET_BANDS.items():
@@ -849,7 +874,7 @@ def compare_age_to_acs(
             }
             continue
 
-        tb = age_range_bounds(raw_brackets, n_unk, b_lo, b_hi, n_unknown_max=n_unk_max)
+        tb = age_range_bounds(raw_brackets, n_unk, b_lo, b_hi, n_unknown_max=n_unk_max, n_total=pct_den)
         fl = tb["floor_pct"]
         ce = tb["ceiling_pct"]
         assert fl is not None and ce is not None

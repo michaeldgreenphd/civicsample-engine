@@ -544,26 +544,33 @@ def test_rounded_percentage_zero_in_an_unmapped_or_overlapping_row_is_not_exact(
 
 
 
-def test_percentage_shortfall_within_tolerance_is_unknown_age_not_zero() -> None:
-    # A lone "<65 years = 99%" of 100 places 99 participants exactly; the hundredth, within the
-    # rounding tolerance the parser accepts, could be a senior: no 65+ gap is asserted.
-    rows = [("< 65 years", "99")]
-    p = ap.parse_trial([_pct_cat_m(rows, 100)])
-    assert ap.classify_age_reporting(p) == "reported_categorical_only"
-    assert p.n_unknown_max == 1.0
-    s = _study_with_age("NCT99000804", [_pct_cat_m(rows, 100)], enrollment=100)
-    assert ar.audit_eligibility_vs_enrolled(s)["older_adult_representation_gap"] is False
-    b = ar.age_range_bounds(p.parsed_brackets, p.n_unknown, 65.0, None, n_unknown_max=p.n_unknown_max)
-    assert (b["min_count"], b["max_count"]) == (0.0, 1.0)
-    # "<65 years = 99%" of 300 is 296 to 298 under 65, so up to 4 of any age (1.33%), not 2.
-    p300 = ap.parse_trial([_pct_cat_m(rows, 300)])
-    assert p300.n_unknown_max == 4.0
-    b300 = ar.age_range_bounds(p300.parsed_brackets, p300.n_unknown, 65.0, None, n_unknown_max=p300.n_unknown_max)
-    assert b300["max_count"] == 4.0
-    assert b300["ceiling_pct"] == pytest.approx(100.0 * 4 / 300)
-    # Rows whose intervals reach the denominator add no one: 10% of 300 stays 29 to 31.
-    p_reach = ap.parse_trial([_pct_cat_m([("< 65 years", "90"), (">= 65 years", "10")], 300)])
-    assert p_reach.n_unknown_max is None
-    # Rows that reach the denominator leave no one unplaced, and the zero stays exact.
-    p_full = ap.parse_trial([_pct_cat_m([("< 65 years", "100"), (">= 65 years", "0")], 100)])
-    assert p_full.n_unknown_max is None
+def test_percentage_table_bounds_are_of_its_denominator() -> None:
+    # Every participant of a converted percentage table is in a reported row's rounding interval
+    # or unplaced, out of exactly its Participants denominator. The target holds at most that
+    # denominator less the least counts of the rows wholly outside it.
+    def bounds_65(rows: list[tuple[str, str]], n: int) -> dict:
+        p = ap.parse_trial([_pct_cat_m(rows, n)])
+        assert p.pct_denominator == float(n)
+        return ar.standard_age_band_bounds(p)["older_adults_65_plus"]
+
+    # A lone "<65 years = 100%" of 300 is 299 or 300 under 65: up to 1 aged 65 or over.
+    assert (bounds_65([("< 65 years", "100")], 300)["max_count"]) == 1.0
+    # A lone "<65 years = 99%" of 300 is 296 to 298 under 65: up to 4 (1.33%), not 2.
+    b99 = bounds_65([("< 65 years", "99")], 300)
+    assert (b99["min_count"], b99["max_count"]) == (0.0, 4.0)
+    assert b99["ceiling_pct"] == pytest.approx(100.0 * 4 / 300)
+    # Of 100, "99%" leaves exactly 1 unplaced.
+    assert bounds_65([("< 65 years", "99")], 100)["max_count"] == 1.0
+    # Rows that cover every age keep their own intervals: 10% of 300 is 29 to 31 seniors.
+    b10 = bounds_65([("< 65 years", "90"), (">= 65 years", "10")], 300)
+    assert (b10["min_count"], b10["max_count"]) == (29.0, 31.0)
+    assert (b10["floor_pct"], b10["ceiling_pct"]) == (pytest.approx(100.0 * 29 / 300), pytest.approx(100.0 * 31 / 300))
+    # A whole-number 0% of 100 is still an exact zero.
+    assert bounds_65([("< 65 years", "100"), (">= 65 years", "0")], 100)["max_count"] == 0.0
+
+    for rows, n in (([("< 65 years", "100")], 300), ([("< 65 years", "99")], 100)):
+        s = _study_with_age("NCT99000804", [_pct_cat_m(rows, n)], enrollment=n)
+        assert ar.audit_eligibility_vs_enrolled(s)["older_adult_representation_gap"] is False
+        # The flattened row carries the denominator too.
+        row = ap.parse_trial([_pct_cat_m(rows, n)]).to_dict()
+        assert ar.audit_eligibility_vs_enrolled(s, parsed_age=row)["older_adult_representation_gap"] is False

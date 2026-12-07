@@ -61,7 +61,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Iterable, Optional, Sequence, Union
 
 __version__: str = "1.1.1"
-PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.2.3"
+PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.3.0"
 
 # ---------------------------------------------------------------------------
 # 1. Canonical rule & vocabulary specification (hashed at import time)
@@ -466,7 +466,7 @@ def compute_vocabulary_sha256() -> str:
 
 VOCABULARY_SHA256: str = compute_vocabulary_sha256()
 EXPECTED_VOCABULARY_SHA256: str = (
-    "5a5bd0d1c55ea16b80491326d385d0c1de4a94c604c6588c39e0314ca13709bc"
+    "f1f64738050889a38abc549cb9fa2d1bade27a9135f108403fa937b5a4691fb3"
 )
 
 
@@ -1467,6 +1467,9 @@ class ParsedCategoricalMeasure:
     n_unknown: Optional[float] = None
     # Largest Unknown count consistent with rounded percentages; None when n_unknown is exact.
     n_unknown_max: Optional[float] = None
+    # A converted percentage table's Participants denominator: its exact total, of which every
+    # participant is in a reported row's rounding interval or unplaced. None for counts.
+    pct_denominator: Optional[float] = None
     n_total_parsed: Optional[float] = None
     brackets_tile_cleanly: bool = False
     flag_overlapping_brackets: bool = False
@@ -1693,11 +1696,6 @@ def _count_top(b: ParsedBracket) -> float:
     return b.count if b.count_max is None else b.count_max
 
 
-def _count_bottom(b: ParsedBracket) -> float:
-    """The fewest participants a bracket can hold: its count, or the bottom of its rounding interval."""
-    return b.count if b.count_min is None else b.count_min
-
-
 def _resolve_prs_between_brackets(brackets: list[ParsedBracket]) -> list[ParsedBracket]:
     """Resolve NIH PRS's standard ``Between A and B <unit>`` interior bracket when flanked
     by inclusive boundary brackets (e.g. ``<=18 years``, ``Between 18 and 65 years``,
@@ -1915,8 +1913,7 @@ def parse_categorical_measure(
     raw_brackets: list[ParsedBracket] = []
     unknown_sum: Optional[float] = None
     unknown_max = 0.0
-    unknown_min = 0.0
-    pct_unplaced = 0.0
+    pct_total: Optional[float] = None
     structural_totals: list[float] = []
     unmapped_nonzero = False
     # Age brackets whose cell is posted but holds no number ("NA"). Their participants are
@@ -1999,7 +1996,6 @@ def parse_categorical_measure(
             if val is not None:
                 unknown_sum = (unknown_sum or 0.0) + val
                 unknown_max += row_hi
-                unknown_min += row_lo
             elif row_had_measurement or row_slot_empty:
                 # An Unknown row whose count is unavailable leaves participants uncounted who could
                 # be in any bracket: the same completeness rule as an unavailable bracket.
@@ -2092,17 +2088,10 @@ def parse_categorical_measure(
                 return res
             # Agreement within rounding tolerance accepts the converted counts, but it does not show
             # that an unavailable row holds no one: a percentage table never attests completeness.
-            # Nor does it place a shortfall the rounding intervals cannot reach ("33%" three times of
-            # 100 is 99 participants at most): those participants could be of any age, so they are
-            # carried as possibly Unknown (n_unknown_max) and no bracket is read as surely empty.
-            # Up to the denominator less the rows' least counts may be unplaced: "<65 years = 99%"
-            # of 300 is 296 to 298 under 65, so 2 to 4 of any age, and the 4 bound the seniors.
-            conv_top = sum(_count_top(b) for b in raw_brackets) + (unknown_max if unknown_sum is not None else 0.0)
-            if conv_top < target_denom - 1e-6:
-                conv_bottom = sum(_count_bottom(b) for b in raw_brackets) + (
-                    unknown_min if unknown_sum is not None else 0.0
-                )
-                pct_unplaced = max(0.0, target_denom - conv_bottom)
+            # Nor does it place participants the rows do not reach ("<65 years = 100%" of 300 is 299
+            # or 300 under 65, so up to 1 of any age): every participant is in a reported row's
+            # rounding interval or unplaced, out of exactly this denominator (pct_denominator).
+            pct_total = target_denom
 
     if not had_any_meas:
         res.uninformative_reason = "no_measurements"
@@ -2178,8 +2167,8 @@ def parse_categorical_measure(
     res.brackets = raw_brackets
     res.n_classified = classified_total if raw_brackets else (0.0 if unk_val is not None else None)
     res.n_unknown = unk_val
-    unknown_top = (unknown_max if unk_val is not None else 0.0) + pct_unplaced
-    res.n_unknown_max = unknown_top if unknown_top != (unk_val or 0.0) else None
+    res.n_unknown_max = unknown_max if (unk_val is not None and unknown_max != unk_val) else None
+    res.pct_denominator = pct_total
     res.n_total_parsed = total_parsed
 
     if classified_total > 0.0:
@@ -2883,6 +2872,7 @@ class ParsedAgeTrial:
     n_classified: Optional[float] = None
     n_unknown: Optional[float] = None
     n_unknown_max: Optional[float] = None
+    pct_denominator: Optional[float] = None
     n_total_parsed: Optional[float] = None
     brackets_tile_cleanly: Optional[bool] = None
 
@@ -3038,6 +3028,7 @@ def parse_trial(
             out.n_classified = prim_cat.n_classified
             out.n_unknown = prim_cat.n_unknown
             out.n_unknown_max = prim_cat.n_unknown_max
+            out.pct_denominator = prim_cat.pct_denominator
             out.n_total_parsed = prim_cat.n_total_parsed
             if (prim_cat.n_classified or 0.0) > 0.0:
                 out.has_reported_categorical = True

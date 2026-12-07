@@ -89,6 +89,11 @@ Three analytical rules govern every figure in `age/`:
   as `n_unknown_max`); they are `None` when the count is exact. `0%` of 300 participants is 0 or 1
   (1/300 = 0.33%), so it is not zero enrollment; `0%` of 100 is an exact zero, since one participant
   would show as 1%.
+  The table's Participants denominator is kept as `pct_denominator`, its exact total: every
+  participant is in a reported row's interval or unplaced. Bounds for a target age range then run
+  from the least counts of the rows wholly inside it to the denominator less the least counts of
+  the rows wholly outside it, both as shares of the denominator (a lone `<65 years = 100%` of 300
+  leaves up to 1 participant aged 65 or over).
 
 ## Categorical interval grammar and pairwise bracket auditing
 
