@@ -995,3 +995,18 @@ def test_the_join_and_the_section_decide_how_comparisons_combine(
     from eligibility.vocabulary import extract_domain_thresholds
 
     assert extract_domain_thresholds(domain, spec, section) == expected
+
+
+@pytest.mark.parametrize(
+    "spec, expected",
+    [
+        # Alternatives on opposite sides of one measurement: no bound holds for everyone.
+        ("eGFR < 30 mL/min or eGFR > 60 mL/min.", {}),
+        # Alternative ranges: their envelope.
+        ("eGFR 15 to 29 mL/min or eGFR 45 to 59 mL/min", {"target_egfr_min_ml_min": 15.0, "target_egfr_max_ml_min": 59.0}),
+    ],
+)
+def test_alternative_branches_never_publish_an_impossible_interval(spec: str, expected: dict[str, float]) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("renal_function", spec, "inclusion") == expected

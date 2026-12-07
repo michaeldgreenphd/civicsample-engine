@@ -1753,16 +1753,39 @@ def _is_alternative(clause_text: str, prev_end: int | None, start: int, section_
     return joined_by_or
 
 
-def _put_bound(out: dict[str, Any], key: str, value: float, alternative: bool) -> None:
-    """Combine two bounds of the same kind from one clause. Bounds that both apply keep the tighter
-    (the smallest maximum, the largest minimum); alternatives keep the looser, so one subgroup's
-    limit is never applied to everyone."""
-    if key not in out:
-        out[key] = value
-    elif ("_max" in key) != alternative:
-        out[key] = min(out[key], value)
-    else:
-        out[key] = max(out[key], value)
+class _Branches:
+    """The comparisons of one measurement in one clause, grouped into alternative branches.
+
+    Bounds in one branch all apply, so the tightest holds (the smallest maximum, the largest
+    minimum). Branches are alternatives, so a bound holds for the clause only when every branch has
+    it, at its loosest: "eGFR < 30 or eGFR > 60" has no bound on either side, never the impossible
+    "above 60 and below 30", and "eGFR >= 30 for women or >= 60 for men" keeps 30."""
+
+    def __init__(self) -> None:
+        self.branches: list[dict[str, float]] = [{}]
+        self._last: int | None = None
+
+    def put(self, match_start: int, key: str, value: float, alternative: bool) -> None:
+        # Only a comparison's first bound can open a branch: a range ("15 to 59") stays together.
+        if alternative and match_start != self._last and self.branches[-1]:
+            self.branches.append({})
+        self._last = match_start
+        branch = self.branches[-1]
+        if key not in branch:
+            branch[key] = value
+        elif "_max" in key:
+            branch[key] = min(branch[key], value)
+        else:
+            branch[key] = max(branch[key], value)
+
+    def write(self, out: dict[str, Any]) -> None:
+        branches = [b for b in self.branches if b]
+        if not branches:
+            return
+        for key in set().union(*branches):
+            if all(key in b for b in branches):
+                values = [b[key] for b in branches]
+                out[key] = max(values) if "_max" in key else min(values)
 
 
 def _eligible_side(op: str, section_kind: str) -> str | None:
@@ -1809,9 +1832,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         return out
 
     if domain == "renal_function":
-        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two). Bounds of the
-        # same kind keep the tighter one when both apply, the looser when they are alternatives
-        # joined by "or" (_put_bound).
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two) and grouped
+        # into alternative branches (_Branches, _is_alternative).
+        br_egfr = _Branches()
         prev_end_m_egfr: int | None = None
         for m_egfr in COMPILED_THRESHOLDS["egfr_value"].finditer(clause_text):
             alt = _is_alternative(clause_text, prev_end_m_egfr, m_egfr.start(), section_kind)
@@ -1826,15 +1849,16 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_egfr_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    _put_bound(out, "target_egfr_min_ml_min", v1, alt)
-                    _put_bound(out, "target_egfr_max_ml_min", v2, alt)
+                    br_egfr.put(m_egfr.start(), "target_egfr_min_ml_min", v1, alt)
+                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v2, alt)
                 elif side == "below":
-                    _put_bound(out, "target_egfr_max_ml_min", v1, alt)
+                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v1, alt)
                 else:
-                    _put_bound(out, "egfr_min_ml_min", v1, alt)
-        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two). Bounds of the
-        # same kind keep the tighter one when both apply, the looser when they are alternatives
-        # joined by "or" (_put_bound).
+                    br_egfr.put(m_egfr.start(), "egfr_min_ml_min", v1, alt)
+        br_egfr.write(out)
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two) and grouped
+        # into alternative branches (_Branches, _is_alternative).
+        br_crcl = _Branches()
         prev_end_m_crcl: int | None = None
         for m_crcl in COMPILED_THRESHOLDS["crcl_value"].finditer(clause_text):
             alt = _is_alternative(clause_text, prev_end_m_crcl, m_crcl.start(), section_kind)
@@ -1849,15 +1873,17 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_crcl_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    _put_bound(out, "target_crcl_min_ml_min", v1, alt)
-                    _put_bound(out, "target_crcl_max_ml_min", v2, alt)
+                    br_crcl.put(m_crcl.start(), "target_crcl_min_ml_min", v1, alt)
+                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v2, alt)
                 elif side == "below":
-                    _put_bound(out, "target_crcl_max_ml_min", v1, alt)
+                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v1, alt)
                 else:
-                    _put_bound(out, "crcl_min_ml_min", v1, alt)
+                    br_crcl.put(m_crcl.start(), "crcl_min_ml_min", v1, alt)
+        br_crcl.write(out)
         # Creatinine is an upper limit unless the comparator and section put eligible values above
         # the stated one (inclusion ">= 1.5 mg/dL"): then it is a target minimum, never a maximum.
         for key, unit in (("creatinine_uln", "uln"), ("creatinine_mg_dl", "mg_dl")):
+            br_cr = _Branches()
             prev_end_cr: int | None = None
             for m_cr in COMPILED_THRESHOLDS[key].finditer(clause_text):
                 alt = _is_alternative(clause_text, prev_end_cr, m_cr.start(), section_kind)
@@ -1866,12 +1892,14 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 if cr_v is None:
                     continue
                 if _eligible_side(_comparator_before(m_cr), section_kind) == "above":
-                    _put_bound(out, f"target_creatinine_min_{unit}", cr_v, alt)
+                    br_cr.put(m_cr.start(), f"target_creatinine_min_{unit}", cr_v, alt)
                 else:
-                    _put_bound(out, f"creatinine_max_{unit}", cr_v, alt)
+                    br_cr.put(m_cr.start(), f"creatinine_max_{unit}", cr_v, alt)
+            br_cr.write(out)
         return out
 
     if domain == "hepatic_function":
+        br_enz = _Branches()
         prev_end_m_enz: int | None = None
         for m_enz in COMPILED_THRESHOLDS["ast_alt_uln"].finditer(clause_text):
             alt = _is_alternative(clause_text, prev_end_m_enz, m_enz.start(), section_kind)
@@ -1895,9 +1923,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # Eligible enzymes above the stated multiple (inclusion "AST/ALT >= 2.5 x ULN"): a
                 # target minimum, not a maximum.
                 if has_ast:
-                    _put_bound(out, "target_ast_min_uln", val, alt)
+                    br_enz.put(m_enz.start(), "target_ast_min_uln", val, alt)
                 if has_alt:
-                    _put_bound(out, "target_alt_min_uln", val, alt)
+                    br_enz.put(m_enz.start(), "target_alt_min_uln", val, alt)
                 continue
             if is_liver_mets:
                 if has_ast:
@@ -1922,6 +1950,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                             out["ast_liver_mets_max_uln"] = lm_v
                         if has_alt:
                             out["alt_liver_mets_max_uln"] = lm_v
+        br_enz.write(out)
 
         # As creatinine: an upper limit unless eligible values lie above the stated one.
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
@@ -1958,6 +1987,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # "QTc > 450 ms"): then a target minimum. Several upper limits in one clause (often by sex)
         # keep the largest, as before.
         qtc_vals: list[float] = []
+        br_qtc = _Branches()
         prev_end_qtc: int | None = None
         for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
             alt = _is_alternative(clause_text, prev_end_qtc, m.start(), section_kind)
@@ -1966,9 +1996,10 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
             if qv is None:
                 continue
             if _eligible_side(_comparator_before(m), section_kind) == "above":
-                _put_bound(out, "target_qtc_min_ms", qv, alt)
+                br_qtc.put(m.start(), "target_qtc_min_ms", qv, alt)
             else:
                 qtc_vals.append(qv)
+        br_qtc.write(out)
         if qtc_vals:
             out["qtc_max_ms"] = max(qtc_vals)
         m_nyha = COMPILED_THRESHOLDS["nyha_class"].search(clause_text)
