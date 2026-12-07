@@ -770,3 +770,60 @@ def test_between_18_and_70_years_of_age_parsed_accurately() -> None:
     assert d.extracted_thresholds["min_age_years"] == 18.0
     assert d.extracted_thresholds["max_age_years"] == 70.0
     _assert_evidence_slices(raw, p)
+
+
+# ---------------------------------------------------------------------------
+# Review fixes (PR #134): exception scope, ECOG comparator direction
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "criteria, excepted, still_excluded",
+    [
+        ("Exclusion Criteria:\n- HIV infection or HCV infection except cured HCV with negative HCV RNA.",
+         "hepatitis_b_or_c", "hiv_infection"),
+        ("Exclusion Criteria:\n- HIV or hepatitis B infection, except HIV controlled on stable antiretroviral therapy.",
+         "hiv_infection", "hepatitis_b_or_c"),
+    ],
+)
+def test_an_exception_relaxes_only_the_domain_it_names(criteria: str, excepted: str, still_excluded: str) -> None:
+    parsed = parse_eligibility_text(criteria)
+    assert parsed.domains[excepted].substatus == "exception_permitted"
+    assert parsed.domains[still_excluded].status == "strictly_excluded"
+
+
+@pytest.mark.parametrize(
+    "criteria, domain",
+    [
+        ("Exclusion Criteria:\n- Active HBV or HCV infection unless viral load is undetectable.", "hepatitis_b_or_c"),
+        ("Exclusion Criteria:\n- Known brain metastases unless treated and stable for 4 weeks.", "cns_or_brain_metastases"),
+    ],
+)
+def test_an_exception_naming_no_domain_still_relaxes_the_clause(criteria: str, domain: str) -> None:
+    assert parse_eligibility_text(criteria).domains[domain].substatus == "exception_permitted"
+
+
+@pytest.mark.parametrize(
+    "section, spec, expected",
+    [
+        ("inclusion", "ECOG > 2", {"target_ecog_min": 3}),
+        ("inclusion", "ECOG >= 3", {"target_ecog_min": 3}),
+        ("inclusion", "ECOG 2 or higher", {"target_ecog_min": 2}),
+        ("inclusion", "ECOG >= 1", {}),
+        ("inclusion", "ECOG <= 2", {"ecog_max_allowed": 2}),
+        ("inclusion", "ECOG ≤ 2", {"ecog_max_allowed": 2}),
+        ("inclusion", "ECOG < 2", {"ecog_max_allowed": 1}),
+        ("inclusion", "ECOG 0-1", {"ecog_max_allowed": 1}),
+        ("inclusion", "ECOG = 2", {"target_ecog_min": 2, "ecog_max_allowed": 2}),
+        ("exclusion", "ECOG > 2", {"ecog_max_allowed": 2}),
+        ("exclusion", "ECOG >= 2", {"ecog_max_allowed": 1}),
+        ("exclusion", "ECOG 3 or higher", {"ecog_max_allowed": 2}),
+        ("exclusion", "ECOG < 2", {"target_ecog_min": 2}),
+        ("exclusion", "ECOG <= 1", {"target_ecog_min": 2}),
+    ],
+)
+def test_ecog_thresholds_keep_the_comparator_direction(section: str, spec: str, expected: dict[str, int]) -> None:
+    """A lower bound never becomes ecog_max_allowed: inclusion "ECOG > 2" admits scores 3 and 4."""
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("performance_status", spec, section) == expected

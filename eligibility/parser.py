@@ -418,6 +418,35 @@ def _rule_matches_segment(crule: CompiledRule, full_clause_text: str, segment_te
     return True
 
 
+# Each domain's plain name ("hiv", "hcv", "brain metastases", ...): its domain_mention rules.
+_DOMAIN_NAME_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
+    dom: tuple(c.regex for c in rules if c.spec.effect == "domain_mention")
+    for dom, rules in COMPILED_RULES_BY_DOMAIN.items()
+}
+
+
+def _exception_text(raw_text: str, clause: ClauseSpan) -> str:
+    """The text of a clause's exception: its attached exception spans and the clause from its
+    first general exception cue ("except", "unless", ...) onward."""
+    parts = [raw_text[s:e] for s, e in clause.attached_exception_spans]
+    m = COMPILED_MODIFIERS["general_exception_cue"].search(clause.verbatim_text)
+    if m:
+        parts.append(clause.verbatim_text[m.start():])
+    return " ".join(parts)
+
+
+def _exception_names_only_other_domains(raw_text: str, clause: ClauseSpan, domain: str) -> bool:
+    """Whether a clause's exception names one or more domains and not `domain`.
+
+    "HIV infection or HCV infection except cured HCV with negative HCV RNA" excepts hepatitis C
+    only: HIV stays a blanket exclusion. An exception that names no domain ("unless treated and
+    stable", "unless viral load is undetectable") still tempers every domain the clause matched,
+    as before; one that names this domain tempers it."""
+    text = _exception_text(raw_text, clause)
+    named = {dom for dom, pats in _DOMAIN_NAME_PATTERNS.items() if any(p.search(text) for p in pats)}
+    return bool(named) and domain not in named
+
+
 def _evaluate_clause_for_domain(
     raw_text: str,
     clause: ClauseSpan,
@@ -491,7 +520,7 @@ def _evaluate_clause_for_domain(
             if domain == "hepatic_function" and COMPILED_MODIFIERS["gilberts_syndrome"].search(clause.verbatim_text):
                 if is_gilberts_allowance_in_clause(clause.verbatim_text, eff_section):
                     effect = "exception_permitted"
-            else:
+            elif not _exception_names_only_other_domains(raw_text, clause, domain):
                 effect = "exception_permitted"
 
         thresholds = extract_domain_thresholds(domain, matched_seg_text, eff_section)
@@ -571,6 +600,7 @@ def _is_flat_target_contradiction(
 def _resolve_age_domain(
     spans: list[EvidenceSpan],
     is_multi_cohort: bool,
+    cohort_labels: frozenset[str] = frozenset(),
 ) -> DomainAssessment:
     """Combine chronological age bounds across Inclusion/Exclusion clauses and cohorts."""
     if not spans:
@@ -600,6 +630,13 @@ def _resolve_age_domain(
             cohort_groups.setdefault(sp.cohort_label.lower(), []).append(sp)
         else:
             global_spans.append(sp)
+    # Every detected cohort takes part in the union, with or without its own age evidence. A cohort
+    # with none is unbounded on both sides (global bounds still apply to it below), so one cohort's
+    # limit is never applied study-wide: Cohort A "18 to 65" with Cohort B silent on age has no
+    # study-wide maximum.
+    if cohort_groups:
+        for label in cohort_labels:
+            cohort_groups.setdefault(label.lower(), [])
 
     def _intersect_group(group: list[EvidenceSpan]) -> tuple[float | None, float | None, bool, bool, bool]:
         lo: float | None = None
@@ -758,10 +795,11 @@ def _resolve_domain_assessment(
     domain: str,
     spans: list[EvidenceSpan],
     is_multi_cohort: bool,
+    cohort_labels: frozenset[str] = frozenset(),
 ) -> DomainAssessment:
     """Resolve all matched `EvidenceSpan`s for `domain` into one non-collapsing `DomainAssessment`."""
     if domain == "free_text_age_cutoff":
-        return _resolve_age_domain(spans, is_multi_cohort=is_multi_cohort)
+        return _resolve_age_domain(spans, is_multi_cohort=is_multi_cohort, cohort_labels=cohort_labels)
 
     if not spans:
         return DomainAssessment(
@@ -1304,7 +1342,9 @@ def parse_eligibility_text(
                 spans_by_domain[dom].append(ev)
 
     assessments: dict[str, DomainAssessment] = {
-        dom: _resolve_domain_assessment(dom, spans_by_domain[dom], is_multi_cohort=sectioned.is_multi_cohort)
+        dom: _resolve_domain_assessment(dom, spans_by_domain[dom], is_multi_cohort=sectioned.is_multi_cohort,
+                                        cohort_labels=frozenset(s.cohort_label for s in sectioned.sections
+                                                                if s.cohort_label))
         for dom in DOMAINS
     }
 

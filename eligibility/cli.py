@@ -126,6 +126,22 @@ def _pipeline_commit_or_none() -> str | None:
         return None
 
 
+def _refuse_inputs_inside_out(out: Path, inputs: Sequence[Path | None]) -> None:
+    """Refuse an input that lies inside the output directory: a successful run replaces that
+    directory whole and deletes the old one, so an input kept there would be deleted with it.
+    Checked before anything is read or written."""
+    out_resolved = out.resolve()
+    for path in inputs:
+        if path is None:
+            continue
+        resolved = path.resolve()
+        if resolved == out_resolved or out_resolved in resolved.parents:
+            raise SystemExit(
+                f"input {path} is inside the output directory {out}; a successful run replaces that "
+                "directory and would delete the input. Write to another --out."
+            )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Build deterministic eligibility-barrier rows, lean rows, and cohort summary."
@@ -146,6 +162,7 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True, help="Output directory for generated artifacts")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
+    _refuse_inputs_inside_out(args.out, (args.studies, args.in_audit_index))
     source_sha = _sha256_file(args.studies)
     in_audit_ids: set[str] = set()
     in_audit_sha: str | None = None

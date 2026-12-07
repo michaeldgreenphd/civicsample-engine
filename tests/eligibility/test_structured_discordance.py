@@ -276,3 +276,25 @@ def test_discordance_report_to_dict_contains_all_keys() -> None:
     assert d["text_max_age_years"] == 65.0
     assert isinstance(d["evidence"], list)
     assert len(d["evidence"]) == 1
+
+
+# ---------------------------------------------------------------------------
+# Review fix (PR #134): every detected cohort takes part in the age envelope
+# ---------------------------------------------------------------------------
+
+
+def test_a_cohort_without_age_criteria_leaves_the_study_unbounded() -> None:
+    """Cohort A "18 to 65", Cohort B silent on age: the study has no textual maximum, so a
+    structured maximumAge of N/A is not a hidden cap."""
+    study = _make_v2_study(criteria="Cohort A Inclusion Criteria:\n- Age 18 to 65 years\n"
+                                    "Cohort B Inclusion Criteria:\n- Histologically confirmed cancer")
+    rep = audit_structured_vs_text(study)
+    assert rep.text_max_age_years is None
+    assert rep.hidden_upper_age_cap is False
+
+
+def test_bounded_cohorts_still_give_their_union() -> None:
+    study = _make_v2_study(criteria="Cohort A Inclusion Criteria:\n- Age 18 to 65 years\n"
+                                    "Cohort B Inclusion Criteria:\n- Age 18 to 75 years")
+    rep = audit_structured_vs_text(study)
+    assert (rep.text_min_age_years, rep.text_max_age_years, rep.hidden_upper_age_cap) == (18.0, 75.0, True)

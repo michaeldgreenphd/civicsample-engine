@@ -94,3 +94,14 @@ def test_eligibility_cli_builds_summary_and_filters_in_audit(tmp_path: Path) -> 
     with gzip.open(out_dir / "eligibility_lean.jsonl.gz", "rt", encoding="utf-8") as fh:
         lean_ids = [json.loads(line)["nct_id"] for line in fh]
     assert lean_ids == ["NCT99620001", "NCT99620002"]
+
+
+def test_eligibility_cli_refuses_an_input_inside_the_output_directory(tmp_path: Path) -> None:
+    """A successful run replaces --out whole, so a studies file kept there would be deleted."""
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    p = out_dir / "studies.json"
+    p.write_text(json.dumps({"studies": [_study("NCT99620001", "Inclusion Criteria:\n- Age >= 18 years.")]}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="inside the output directory"):
+        run_cli(["--studies", str(p), "--synthetic-ids-only", "--out", str(out_dir)])
+    assert p.is_file()

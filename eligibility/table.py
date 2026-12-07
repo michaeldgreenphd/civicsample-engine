@@ -24,7 +24,7 @@ from eligibility.parser import (
 from eligibility.sections import SECTION_LAYOUT_LEVELS
 from eligibility.vocabulary import DOMAINS, VOCABULARY_SHA256, VOCABULARY_VERSION
 
-PARSER_MODULE_VERSION: str = "1.0.0"
+PARSER_MODULE_VERSION: str = "1.0.1"
 
 ELIGIBILITY_PARSE_STATUS_LEVELS: tuple[str, ...] = (
     "parsed",

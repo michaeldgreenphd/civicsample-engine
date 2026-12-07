@@ -1845,22 +1845,38 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         if m_ecog:
             spec = re.sub(r"\s+", " ", m_ecog.group("spec").strip().lower())
             digits = [int(d) for d in re.findall(r"[0-4]", spec)]
-            if section_kind == "inclusion":
-                if spec.startswith("<") and not spec.startswith("<="):
-                    out["ecog_max_allowed"] = max(0, digits[0] - 1)
-                elif spec.startswith((">=", "≥")) and digits[0] >= 2:
-                    out["target_ecog_min"] = digits[0]
-                elif digits:
-                    if min(digits) >= 2:
-                        out["target_ecog_min"] = min(digits)
-                    out["ecog_max_allowed"] = max(digits)
-            elif section_kind == "exclusion" and digits:
-                if spec.startswith(">") and not spec.startswith(">="):
-                    out["ecog_max_allowed"] = digits[0]
-                else:
-                    min_exc = min(digits)
-                    if min_exc >= 1:
-                        out["ecog_max_allowed"] = min_exc - 1
+            # The comparator decides the direction. A lower bound ("> 2", ">= 3", "3 or higher")
+            # never sets ecog_max_allowed: it describes the opposite population. A minimum is kept
+            # as target_ecog_min only from 2 up (a poor-performance-status target, README).
+            at_least: int | None = None          # the eligible scores are at least this
+            at_most: int | None = None           # the eligible scores are at most this
+            if digits:
+                n = digits[0]
+                lower_cue = spec.startswith((">", "≥")) or bool(re.search(r"\bor\s+(?:higher|greater|more|above|worse)\b", spec))
+                if section_kind == "inclusion":
+                    if spec.startswith(("<=", "≤")):
+                        at_most = n
+                    elif spec.startswith("<"):
+                        at_most = max(0, n - 1)
+                    elif spec.startswith(">") and not spec.startswith(">="):
+                        at_least = n + 1
+                    elif lower_cue:
+                        at_least = n
+                    else:                                    # "= n", one score, or a list or range
+                        at_least, at_most = min(digits), max(digits)
+                elif section_kind == "exclusion":
+                    if spec.startswith(("<=", "≤")):
+                        at_least = n + 1
+                    elif spec.startswith("<"):
+                        at_least = n
+                    elif spec.startswith(">") and not spec.startswith(">="):
+                        at_most = n
+                    elif min(digits) >= 1:                   # ">= n", "n or higher", or the excluded scores
+                        at_most = min(digits) - 1
+            if at_least is not None and at_least >= 2:
+                out["target_ecog_min"] = at_least
+            if at_most is not None:
+                out["ecog_max_allowed"] = at_most
         m_kps = COMPILED_THRESHOLDS["karnofsky_score"].search(clause_text)
         if m_kps:
             kv = _finite_float(m_kps.group("val"))
