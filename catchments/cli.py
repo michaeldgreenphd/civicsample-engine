@@ -99,6 +99,9 @@ def _load_release_records(path: Path) -> tuple[list[dict[str, Any]], str | None,
         return [x for x in container["studies"] if isinstance(x, dict)], None, None
     if isinstance(container, list):
         return [x for x in container if isinstance(x, dict)], None, None
+    if isinstance(container, dict) and isinstance(container.get("protocolSection"), dict):
+        # One raw API v2 study, as /api/v2/studies/{nctId} returns it.
+        return [container], None, None
     raise SystemExit(f"{path}: unrecognized release container format")
 
 

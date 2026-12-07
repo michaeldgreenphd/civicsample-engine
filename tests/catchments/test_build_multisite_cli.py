@@ -213,3 +213,14 @@ def test_full_run_refuses_an_output_directory_inside_the_census_cache(
         run_cli(["--release", str(rel), "--release-tag", "data-2026-11-22", "--synthetic-ids-only",
                  "--census-cache", str(cache), "--out", str(cache / sub)])
     assert seen["loads"] == [] and marker.is_file()
+
+
+def test_a_single_raw_api_v2_study_object_is_a_one_record_release(tmp_path: Path) -> None:
+    """--release may be one study as /api/v2/studies/{nctId} returns it, not only a list or wrapper."""
+    rel = tmp_path / "NCT99610105.json"
+    rel.write_text(json.dumps(_raw_api_v2_study("NCT99610105", "2016-03", "2018-09")), encoding="utf-8")
+    out_dir = tmp_path / "out"
+    assert run_cli(["--release", str(rel), "--release-tag", "single-study", "--synthetic-ids-only",
+                    "--footprint-only", "--out", str(out_dir)]) == 0
+    summary = json.loads((out_dir / "footprint_summary.json").read_text(encoding="utf-8"))
+    assert (summary["n_input_records"], summary["footprint_tier_counts"]["multi_site_us_only"]) == (1, 1)
