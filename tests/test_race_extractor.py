@@ -109,6 +109,37 @@ def _nonzero(race: dict[str, Any]) -> dict[str, int]:
 SEX_TABLE = _category_table("Sex: Female, Male", [("Female", 20), ("Male", 20)])
 
 
+# ── "Prefer not to answer" (block comment 'The label "Prefer not to answer"') ─
+
+@pytest.mark.parametrize("label", ["Prefer not to answer", "Prefer Not to Answer", "PREFER NOT TO ANSWER",
+                                   " Prefer not to answer ", "Prefer not to answer, %"])
+def test_prefer_not_to_answer_is_an_unknown_row(label: str) -> None:
+    mapping = rx._map_race_label(label)
+    assert (mapping["omb_category"], mapping["subcategory"], mapping["confidence"]) == ("unknown_not_reported", None, "high")
+    assert mapping["flags"] == []
+
+
+@pytest.mark.parametrize("label", [
+    # Wordings the 2026-12-05 decision does not name: each reads as before.
+    "Prefer not to say", "Prefer not to disclose", "Declined to answer", "Prefer not to answer or missing",
+    "Prefer not to answer/Don't know", "Not Permitted", "Not collected per local regulations",
+])
+def test_the_prefer_not_to_answer_rule_reads_the_whole_label_only(label: str) -> None:
+    assert rx._map_race_label(label)["omb_category"] == "other"
+
+
+def test_a_prefer_not_to_answer_row_is_an_explicit_unknown() -> None:
+    """White 30, Black 6, Prefer not to answer 4, of 40 participants. Before
+    the rule the 4 were counted in the race category other. They are an
+    explicit unknown: a posted row, so unknown_explicit and not
+    unknown_inferred."""
+    table = _class_table("Race/Ethnicity, Customized", [("White", 30), ("Black", 6), ("Prefer not to answer", 4)])
+    race = extract_race_data(_study("NCT99950002", [SEX_TABLE, table], 40))
+    assert _nonzero(race) == {"white": 30, "black_african_american": 6, "unknown_not_reported": 4}
+    assert (race["unknown_explicit"], race["unknown_inferred"], race["unknown_ethnicity_only"]) == (4, 0, 0)
+    assert race["quarantined_labels"] == []
+
+
 # ── the label split itself ─────────────────────────────────────────────────
 
 @pytest.mark.parametrize("label, expected", [
@@ -4217,3 +4248,55 @@ def test_the_category_of_a_slash_reading_is_its_first_fragment_held() -> None:
     fragment's the vocabulary holds."""
     assert rx.map_race_category("White/Asian")["omb_category"] == "white"
     assert rx.map_race_category("Asian/White")["omb_category"] == "asian"
+
+
+# ── the bare label "Multiple" (block comment 'The bare label "Multiple"') ────
+
+@pytest.mark.parametrize("label", ["Multiple", "MULTIPLE", "multiple", " Multiple ", "Multiple, %"])
+def test_the_bare_label_multiple_is_more_than_one_race(label: str) -> None:
+    mapping = rx._map_race_label(label)
+    assert (mapping["omb_category"], mapping["subcategory"], mapping["confidence"]) == ("more_than_one_race", None, "high")
+    assert mapping["flags"] == []
+    assert not rx._should_quarantine(mapping)
+
+
+@pytest.mark.parametrize("label, category", [
+    # Pooled rows and a misspelling the 2026-12-05 decision does not cover:
+    # each reads exactly as it did before the rule.
+    ("Multiple/Other", "other"),
+    ("Multiple/Other/Unknown", "other"),
+    ("Multiple/other/declined", "other"),
+    ("Multiple/Refused", "other"),
+    ("Child - Mixed/Multiple", "other"),
+    ("Mutiple", "other"),
+    ("Multiple - child", "other"),
+    ("Multiple sclerosis", "other"),
+    # Wordings that already read as more than one race still do.
+    ("Multiple races", "more_than_one_race"),
+    ("Mixed", "more_than_one_race"),
+])
+def test_the_multiple_rule_reads_the_whole_label_only(label: str, category: str) -> None:
+    assert rx._map_race_label(label)["omb_category"] == category
+
+
+def test_a_pooled_multiple_row_keeps_its_count_and_category_and_is_flagged_pooled() -> None:
+    """"Multiple/Other" pools two answers: it stays other with its 4, and the
+    table is now flagged pooled_race_label, because its fragment "multiple"
+    names a race (block comment 'The bare label "Multiple"')."""
+    table = _class_table("Race/Ethnicity, Customized", [("White", 30), ("Black", 6), ("Multiple/Other", 4)])
+    race = extract_race_data(_study("NCT99950003", [SEX_TABLE, table], 40))
+    assert _nonzero(race) == {"white": 30, "black_african_american": 6, "other": 4}
+    assert "pooled_race_label" in race["flags"]
+    assert race["quarantined_labels"] == []
+
+
+def test_a_multiple_row_is_counted_and_not_balanced_to_unknown() -> None:
+    """A customized race table posting White 30, Black 6, Multiple 4 of 40
+    participants. Before the rule the Multiple row was quarantined and its 4
+    participants came back as unknown_inferred."""
+    table = _class_table("Race/Ethnicity, Customized", [("White", 30), ("Black", 6), ("Multiple", 4)])
+    race = extract_race_data(_study("NCT99950001", [SEX_TABLE, table], 40))
+    assert _nonzero(race) == {"white": 30, "black_african_american": 6, "more_than_one_race": 4}
+    assert race["unknown_inferred"] == 0
+    assert race["quarantined_labels"] == []
+    assert "quarantined_label" not in race["flags"]
