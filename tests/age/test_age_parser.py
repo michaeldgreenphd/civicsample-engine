@@ -836,3 +836,22 @@ def test_a_percentage_table_does_not_attest_an_unavailable_row() -> None:
     p = ap.parse_trial([m])
     assert p.n_total_parsed is None
     assert p.uninformative_reason == "incomplete_categorical_brackets"
+
+
+def test_a_known_part_of_an_unavailable_row_is_not_discarded() -> None:
+    """">= 65 = 3, []" holds at least 3 seniors: with 80 others and a denominator of 80 the table
+    contradicts itself, and it is never read as zero seniors."""
+    def m(senior_female: str, denom: str) -> dict:
+        return {"title": "Age, Customized", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+                "denoms": [{"units": "Participants", "counts": [{"groupId": "BG000", "value": denom}]}],
+                "classes": [_class("<65 years", ["40", "40"]),
+                            {"title": ">=65 years", "categories": [
+                                {"title": "Female", "measurements": [{"groupId": "BG000", "value": senior_female}]},
+                                {"title": "Male", "measurements": []}]}]}
+    contradictory = ap.parse_trial([m("3", "80")])
+    assert contradictory.n_total_parsed is None
+    assert contradictory.uninformative_reason == "inconsistent_categorical_total"
+    room = ap.parse_trial([m("3", "90")])                # 80 + at least 3 <= 90, but the row is not known
+    assert room.n_total_parsed is None and room.uninformative_reason == "incomplete_categorical_brackets"
+    zero_part = ap.parse_trial([m("0", "80")])           # a known zero part: the denominator shows the row is 0
+    assert zero_part.n_total_parsed == 80.0

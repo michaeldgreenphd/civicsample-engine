@@ -1860,6 +1860,9 @@ def parse_categorical_measure(
     # or a Participants denominator attests that they account for everyone (completeness_attested).
     unavailable_brackets: list[str] = []
     completeness_attested = False
+    # Known parts of unavailable rows (Female 3 where Male is missing): those rows hold at least
+    # this many participants, so no total can show them to be zero.
+    partial_known_total = 0.0
 
     for raw_lbl, sub_meas_lists, row_denoms, ambig_sub in rows_to_parse:
         if ambig_sub:
@@ -1902,8 +1905,11 @@ def parse_categorical_measure(
             elif had_m:
                 row_sub_unavailable = True
         # A row split into subcategories (Female / Male) is a count only when every posted
-        # subcategory has one; "0, NA" is a subtotal, not the row's count.
+        # subcategory has one; "0, NA" is a subtotal, not the row's count. Its known part is kept
+        # as a lower bound for the completeness checks.
+        row_partial = 0.0
         if row_sub_unavailable:
+            row_partial = val or 0.0
             val = None
 
         if p_lbl.kind == "structural":
@@ -1920,6 +1926,7 @@ def parse_categorical_measure(
                 # An Unknown row whose count is unavailable leaves participants uncounted who could
                 # be in any bracket: the same completeness rule as an unavailable bracket.
                 unavailable_brackets.append(raw_lbl)
+                partial_known_total += row_partial
             continue
         if p_lbl.kind == "unmapped":
             res.flag_unmapped_category = True
@@ -1945,6 +1952,7 @@ def parse_categorical_measure(
             )
         elif row_had_measurement or row_slot_empty:
             unavailable_brackets.append(raw_lbl)
+            partial_known_total += row_partial
 
     if cat_mixed_title_units and (any_inferred_bracket_unit or not raw_brackets):
         res.is_participant_count = False
@@ -2037,7 +2045,9 @@ def parse_categorical_measure(
                 res.parse_valid = False
                 res.uninformative_reason = "incomplete_categorical_brackets"
                 return res
-            if total_parsed > min(attested_totals) + 1e-6:
+            if total_parsed + partial_known_total > min(attested_totals) + 1e-6:
+                # Includes the known parts of unavailable rows: ">= 65 = 3, []" beside 80 others,
+                # of 80, reports more participants than the table has.
                 res.brackets = []
                 res.n_classified = None
                 res.n_unknown = None
@@ -2045,7 +2055,7 @@ def parse_categorical_measure(
                 res.parse_valid = False
                 res.uninformative_reason = "inconsistent_categorical_total"
                 return res
-            completeness_attested = True
+            completeness_attested = partial_known_total <= 0.0
 
     # A posted bracket whose count is unavailable, with nothing attesting that the other brackets
     # account for every participant: publishing them as the distribution would read as zero
