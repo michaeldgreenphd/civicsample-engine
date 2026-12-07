@@ -555,6 +555,15 @@ def test_percentage_shortfall_within_tolerance_is_unknown_age_not_zero() -> None
     assert ar.audit_eligibility_vs_enrolled(s)["older_adult_representation_gap"] is False
     b = ar.age_range_bounds(p.parsed_brackets, p.n_unknown, 65.0, None, n_unknown_max=p.n_unknown_max)
     assert (b["min_count"], b["max_count"]) == (0.0, 1.0)
+    # "<65 years = 99%" of 300 is 296 to 298 under 65, so up to 4 of any age (1.33%), not 2.
+    p300 = ap.parse_trial([_pct_cat_m(rows, 300)])
+    assert p300.n_unknown_max == 4.0
+    b300 = ar.age_range_bounds(p300.parsed_brackets, p300.n_unknown, 65.0, None, n_unknown_max=p300.n_unknown_max)
+    assert b300["max_count"] == 4.0
+    assert b300["ceiling_pct"] == pytest.approx(100.0 * 4 / 300)
+    # Rows whose intervals reach the denominator add no one: 10% of 300 stays 29 to 31.
+    p_reach = ap.parse_trial([_pct_cat_m([("< 65 years", "90"), (">= 65 years", "10")], 300)])
+    assert p_reach.n_unknown_max is None
     # Rows that reach the denominator leave no one unplaced, and the zero stays exact.
     p_full = ap.parse_trial([_pct_cat_m([("< 65 years", "100"), (">= 65 years", "0")], 100)])
     assert p_full.n_unknown_max is None
