@@ -1010,3 +1010,33 @@ def test_alternative_branches_never_publish_an_impossible_interval(spec: str, ex
     from eligibility.vocabulary import extract_domain_thresholds
 
     assert extract_domain_thresholds("renal_function", spec, "inclusion") == expected
+
+
+@pytest.mark.parametrize(
+    "domain, spec, section, expected",
+    [
+        # A target range and a barrier comparison as alternatives share one lower bound.
+        ("renal_function", "eGFR 15 to 29 mL/min or eGFR >= 45 mL/min", "inclusion", {"egfr_min_ml_min": 15.0}),
+        ("renal_function", "CrCl 15 to 29 mL/min or CrCl >= 45 mL/min", "inclusion", {"crcl_min_ml_min": 15.0}),
+        # Exclusion: "and" binds tighter than "or"; eligible = (eGFR >= 30 or >= 60) and eGFR <= 90.
+        (
+            "renal_function",
+            "(eGFR < 30 mL/min and eGFR < 60 mL/min) or eGFR > 90 mL/min",
+            "exclusion",
+            {"egfr_min_ml_min": 30.0, "target_egfr_max_ml_min": 90.0},
+        ),
+        # Excluding only where both hold, an impossible pair, bounds nobody.
+        ("renal_function", "eGFR < 30 mL/min and eGFR > 90 mL/min", "exclusion", {}),
+    ],
+)
+def test_clause_logic_combines_bounds_by_side_and_grouping(
+    domain: str, spec: str, section: str, expected: dict[str, float]
+) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds(domain, spec, section) == expected
+
+
+def test_clause_logic_reaches_the_full_text_parse() -> None:
+    p = parse_eligibility_text("Inclusion Criteria:\n- eGFR 15 to 29 mL/min or eGFR >= 45 mL/min.\n")
+    assert p.domains["renal_function"].extracted_thresholds == {"egfr_min_ml_min": 15.0}

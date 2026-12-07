@@ -1735,57 +1735,99 @@ def _comparator_before(match: re.Match[str], group: str = "val") -> str:
 _JOIN_WORD_RX = re.compile(r"\b(and|or)\b", re.IGNORECASE)
 
 
-def _is_alternative(clause_text: str, prev_end: int | None, start: int, section_kind: str) -> bool:
-    """Whether a comparison widens the eligible range left by the previous one of its kind, so the
-    looser bound holds (_put_bound).
+def _joined_by_or(clause_text: str, prev_end: int | None, start: int) -> bool:
+    """Whether a comparison is joined to the previous one of its kind by "or".
 
     The join is the last "and" / "or" between the two comparisons, so an "or" inside a qualifier
-    ("calculated using CKD-EPI or MDRD and eGFR >= 60") does not join them. In an inclusion
-    clause, "or" offers alternative eligible ranges ("eGFR >= 30 for women or >= 60 for men"). In
-    an exclusion clause the logic turns over: "> 1.5 or > 2" excludes both, so the eligible bounds
-    both apply, while "and" excludes only where both hold."""
+    ("calculated using CKD-EPI or MDRD and eGFR >= 60") does not join them."""
     if prev_end is None:
         return False
     joins = [m.group(1).lower() for m in _JOIN_WORD_RX.finditer(clause_text[prev_end:start])]
-    joined_by_or = bool(joins) and joins[-1] == "or"
-    if section_kind == "exclusion":
-        return bool(joins) and not joined_by_or
-    return joined_by_or
+    return bool(joins) and joins[-1] == "or"
+
+
+def _is_upper_key(key: str) -> bool:
+    return "_max" in key
+
+
+def _all_of(bound_sets: list[dict[str, float]]) -> dict[str, float]:
+    """Bounds that all apply: every one holds, at its tightest (the smallest maximum, the largest
+    minimum)."""
+    out: dict[str, float] = {}
+    for bounds in bound_sets:
+        for key, value in bounds.items():
+            if key not in out:
+                out[key] = value
+            elif _is_upper_key(key):
+                out[key] = min(out[key], value)
+            else:
+                out[key] = max(out[key], value)
+    return out
+
+
+def _any_of(bound_sets: list[dict[str, float]]) -> dict[str, float]:
+    """Bounds of alternatives: a bound holds only when every alternative has one on that side of
+    the measurement, at its loosest. "eGFR < 30 or eGFR > 60" has no bound, never the impossible
+    "above 60 and below 30"; "eGFR >= 30 for women or >= 60 for men" keeps 30.
+
+    Bounds compare by measurement and direction, so a target range's minimum and a barrier minimum
+    are one lower bound ("eGFR 15 to 29 or eGFR >= 45": 15). It keeps the target name only when
+    every alternative states a target; otherwise it takes the barrier name."""
+    if len(bound_sets) == 1:
+        return dict(bound_sets[0])
+    sides: dict[str, list[tuple[list[str], float]]] = {}
+    for bounds in bound_sets:
+        by_side: dict[str, list[str]] = {}
+        for key in bounds:
+            by_side.setdefault(key.removeprefix("target_"), []).append(key)
+        for side, keys in by_side.items():
+            values = [bounds[k] for k in keys]
+            tightest = min(values) if _is_upper_key(side) else max(values)
+            sides.setdefault(side, []).append((keys, tightest))
+    out: dict[str, float] = {}
+    for side, per_alternative in sides.items():
+        if len(per_alternative) < len(bound_sets):
+            continue
+        values = [v for _, v in per_alternative]
+        all_target = all(k.startswith("target_") for keys, _ in per_alternative for k in keys)
+        out[("target_" + side) if all_target else side] = max(values) if _is_upper_key(side) else min(values)
+    return out
 
 
 class _Branches:
-    """The comparisons of one measurement in one clause, grouped into alternative branches.
+    """The comparisons of one measurement in one clause, combined as the clause's logic reads:
+    "and" binds tighter than "or", so the comparisons fall into or-separated groups of and-joined
+    ones. Each comparison is recorded on its eligible side (_eligible_side).
 
-    Bounds in one branch all apply, so the tightest holds (the smallest maximum, the largest
-    minimum). Branches are alternatives, so a bound holds for the clause only when every branch has
-    it, at its loosest: "eGFR < 30 or eGFR > 60" has no bound on either side, never the impossible
-    "above 60 and below 30", and "eGFR >= 30 for women or >= 60 for men" keeps 30."""
+    Inclusion: a participant meets every comparison of at least one group, so a group's bounds all
+    apply (_all_of) and the groups are alternatives (_any_of). Exclusion: a participant is excluded
+    by meeting every comparison of any group, so is eligible by failing at least one comparison in
+    each group. A group's eligible sides are alternatives (_any_of) and every group applies
+    (_all_of): excluding "(eGFR < 30 and eGFR < 60) or eGFR > 90" leaves eGFR from 30 to 90, and
+    "creatinine > 1.5 or > 2" leaves at most 1.5."""
 
-    def __init__(self) -> None:
-        self.branches: list[dict[str, float]] = [{}]
+    def __init__(self, section_kind: str) -> None:
+        self.exclusion = section_kind == "exclusion"
+        self.groups: list[list[dict[str, float]]] = [[]]
         self._last: int | None = None
 
-    def put(self, match_start: int, key: str, value: float, alternative: bool) -> None:
-        # Only a comparison's first bound can open a branch: a range ("15 to 59") stays together.
-        if alternative and match_start != self._last and self.branches[-1]:
-            self.branches.append({})
-        self._last = match_start
-        branch = self.branches[-1]
-        if key not in branch:
-            branch[key] = value
-        elif "_max" in key:
-            branch[key] = min(branch[key], value)
-        else:
-            branch[key] = max(branch[key], value)
+    def put(self, match_start: int, key: str, value: float, joined_by_or: bool) -> None:
+        # One comparison's bounds stay together: a range ("15 to 59") is one comparison.
+        if match_start != self._last:
+            if joined_by_or and self.groups[-1]:
+                self.groups.append([])
+            self.groups[-1].append({})
+            self._last = match_start
+        self.groups[-1][-1].update(_all_of([self.groups[-1][-1], {key: value}]))
 
     def write(self, out: dict[str, Any]) -> None:
-        branches = [b for b in self.branches if b]
-        if not branches:
+        groups = [g for g in ([c for c in group if c] for group in self.groups) if g]
+        if not groups:
             return
-        for key in set().union(*branches):
-            if all(key in b for b in branches):
-                values = [b[key] for b in branches]
-                out[key] = max(values) if "_max" in key else min(values)
+        if self.exclusion:
+            out.update(_all_of([_any_of(group) for group in groups]))
+        else:
+            out.update(_any_of([_all_of(group) for group in groups]))
 
 
 def _eligible_side(op: str, section_kind: str) -> str | None:
@@ -1833,11 +1875,11 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
 
     if domain == "renal_function":
         # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two) and grouped
-        # into alternative branches (_Branches, _is_alternative).
-        br_egfr = _Branches()
+        # by the clause's "and" / "or" (_Branches, _joined_by_or).
+        br_egfr = _Branches(section_kind)
         prev_end_m_egfr: int | None = None
         for m_egfr in COMPILED_THRESHOLDS["egfr_value"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_m_egfr, m_egfr.start(), section_kind)
+            or_join = _joined_by_or(clause_text, prev_end_m_egfr, m_egfr.start())
             prev_end_m_egfr = m_egfr.end()
             v1 = _finite_float(m_egfr.group("v1"))
             v2_s = m_egfr.group("v2")
@@ -1849,19 +1891,19 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_egfr_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    br_egfr.put(m_egfr.start(), "target_egfr_min_ml_min", v1, alt)
-                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v2, alt)
+                    br_egfr.put(m_egfr.start(), "target_egfr_min_ml_min", v1, or_join)
+                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v2, or_join)
                 elif side == "below":
-                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v1, alt)
+                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v1, or_join)
                 else:
-                    br_egfr.put(m_egfr.start(), "egfr_min_ml_min", v1, alt)
+                    br_egfr.put(m_egfr.start(), "egfr_min_ml_min", v1, or_join)
         br_egfr.write(out)
         # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two) and grouped
-        # into alternative branches (_Branches, _is_alternative).
-        br_crcl = _Branches()
+        # by the clause's "and" / "or" (_Branches, _joined_by_or).
+        br_crcl = _Branches(section_kind)
         prev_end_m_crcl: int | None = None
         for m_crcl in COMPILED_THRESHOLDS["crcl_value"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_m_crcl, m_crcl.start(), section_kind)
+            or_join = _joined_by_or(clause_text, prev_end_m_crcl, m_crcl.start())
             prev_end_m_crcl = m_crcl.end()
             v1 = _finite_float(m_crcl.group("v1"))
             v2_s = m_crcl.group("v2")
@@ -1873,36 +1915,36 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_crcl_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    br_crcl.put(m_crcl.start(), "target_crcl_min_ml_min", v1, alt)
-                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v2, alt)
+                    br_crcl.put(m_crcl.start(), "target_crcl_min_ml_min", v1, or_join)
+                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v2, or_join)
                 elif side == "below":
-                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v1, alt)
+                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v1, or_join)
                 else:
-                    br_crcl.put(m_crcl.start(), "crcl_min_ml_min", v1, alt)
+                    br_crcl.put(m_crcl.start(), "crcl_min_ml_min", v1, or_join)
         br_crcl.write(out)
         # Creatinine is an upper limit unless the comparator and section put eligible values above
         # the stated one (inclusion ">= 1.5 mg/dL"): then it is a target minimum, never a maximum.
         for key, unit in (("creatinine_uln", "uln"), ("creatinine_mg_dl", "mg_dl")):
-            br_cr = _Branches()
+            br_cr = _Branches(section_kind)
             prev_end_cr: int | None = None
             for m_cr in COMPILED_THRESHOLDS[key].finditer(clause_text):
-                alt = _is_alternative(clause_text, prev_end_cr, m_cr.start(), section_kind)
+                or_join = _joined_by_or(clause_text, prev_end_cr, m_cr.start())
                 prev_end_cr = m_cr.end()
                 cr_v = _finite_float(m_cr.group("val"))
                 if cr_v is None:
                     continue
                 if _eligible_side(_comparator_before(m_cr), section_kind) == "above":
-                    br_cr.put(m_cr.start(), f"target_creatinine_min_{unit}", cr_v, alt)
+                    br_cr.put(m_cr.start(), f"target_creatinine_min_{unit}", cr_v, or_join)
                 else:
-                    br_cr.put(m_cr.start(), f"creatinine_max_{unit}", cr_v, alt)
+                    br_cr.put(m_cr.start(), f"creatinine_max_{unit}", cr_v, or_join)
             br_cr.write(out)
         return out
 
     if domain == "hepatic_function":
-        br_enz = _Branches()
+        br_enz = _Branches(section_kind)
         prev_end_m_enz: int | None = None
         for m_enz in COMPILED_THRESHOLDS["ast_alt_uln"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_m_enz, m_enz.start(), section_kind)
+            or_join = _joined_by_or(clause_text, prev_end_m_enz, m_enz.start())
             prev_end_m_enz = m_enz.end()
             analyte = m_enz.group("analyte").lower()
             val = _finite_float(m_enz.group("val"))
@@ -1923,9 +1965,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # Eligible enzymes above the stated multiple (inclusion "AST/ALT >= 2.5 x ULN"): a
                 # target minimum, not a maximum.
                 if has_ast:
-                    br_enz.put(m_enz.start(), "target_ast_min_uln", val, alt)
+                    br_enz.put(m_enz.start(), "target_ast_min_uln", val, or_join)
                 if has_alt:
-                    br_enz.put(m_enz.start(), "target_alt_min_uln", val, alt)
+                    br_enz.put(m_enz.start(), "target_alt_min_uln", val, or_join)
                 continue
             if is_liver_mets:
                 if has_ast:
@@ -1987,16 +2029,16 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # "QTc > 450 ms"): then a target minimum. Several upper limits in one clause (often by sex)
         # keep the largest, as before.
         qtc_vals: list[float] = []
-        br_qtc = _Branches()
+        br_qtc = _Branches(section_kind)
         prev_end_qtc: int | None = None
         for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_qtc, m.start(), section_kind)
+            or_join = _joined_by_or(clause_text, prev_end_qtc, m.start())
             prev_end_qtc = m.end()
             qv = _finite_float(m.group("val"))
             if qv is None:
                 continue
             if _eligible_side(_comparator_before(m), section_kind) == "above":
-                br_qtc.put(m.start(), "target_qtc_min_ms", qv, alt)
+                br_qtc.put(m.start(), "target_qtc_min_ms", qv, or_join)
             else:
                 qtc_vals.append(qv)
         br_qtc.write(out)
