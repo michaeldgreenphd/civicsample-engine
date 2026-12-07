@@ -1715,15 +1715,42 @@ def is_gilberts_allowance_in_clause(clause_text: str, section_kind: str) -> bool
 _NEXT_ULN_VALUE_RX = re.compile(r"(?:<=|≤|<|up\s+to)?\s*\d+(?:\.\d+)?\s*(?:x|×|\*|times)\s*(?:the\s+)?uln", re.IGNORECASE)
 
 
+_UPPER_COMPARATORS = frozenset({"<=", "≤", "<", "no more than", "less than", "up to", "at most", "below", "under"})
+_LOWER_COMPARATORS = frozenset({">=", "≥", ">", "above", "exceeding", "over", "at least", "greater than", "more than",
+                                "no less than"})
+_OP_TAIL_RX = re.compile(
+    r"(<=|≤|>=|≥|<|>|=|no\s+more\s+than|no\s+less\s+than|less\s+than|greater\s+than|more\s+than|up\s+to|"
+    r"at\s+most|at\s+least|above|below|under|over|exceeding)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _comparator_before(match: re.Match[str], group: str = "val") -> str:
+    """The comparator a threshold pattern matched just before its value (the lab patterns match it
+    without capturing it), or "" when there is none."""
+    m = _OP_TAIL_RX.search(match.string[match.start() : match.start(group)])
+    return m.group(1) if m else ""
+
+
+def _put_tighter(out: dict[str, Any], key: str, value: float) -> None:
+    """Keep the tighter of two bounds from one clause: the smallest maximum, the largest minimum."""
+    if key not in out:
+        out[key] = value
+    elif "_max" in key:
+        out[key] = min(out[key], value)
+    else:
+        out[key] = max(out[key], value)
+
+
 def _eligible_side(op: str, section_kind: str) -> str | None:
     """Which side of a stated value the eligible participants lie on: 'above' or 'below', from the
     comparator and the section (an exclusion keeps the other side). None without a comparator."""
     norm = re.sub(r"\s+", " ", (op or "").strip().lower())
     if not norm:
         return None
-    if _op_is_upper_dir(norm):
+    if norm in _UPPER_COMPARATORS or (norm not in _LOWER_COMPARATORS and _op_is_upper_dir(norm)):
         side = "below"
-    elif _op_is_lower_dir(norm):
+    elif norm in _LOWER_COMPARATORS or _op_is_lower_dir(norm):
         side = "above"
     else:
         return None
@@ -1759,8 +1786,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         return out
 
     if domain == "renal_function":
-        m_egfr = COMPILED_THRESHOLDS["egfr_value"].search(clause_text)
-        if m_egfr:
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two), and bounds of
+        # the same kind keep the tighter one.
+        for m_egfr in COMPILED_THRESHOLDS["egfr_value"].finditer(clause_text):
             v1 = _finite_float(m_egfr.group("v1"))
             v2_s = m_egfr.group("v2")
             v2 = _finite_float(v2_s) if v2_s is not None else None
@@ -1771,14 +1799,15 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_egfr_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    out["target_egfr_min_ml_min"] = v1
-                    out["target_egfr_max_ml_min"] = v2
+                    _put_tighter(out, "target_egfr_min_ml_min", v1)
+                    _put_tighter(out, "target_egfr_max_ml_min", v2)
                 elif side == "below":
-                    out["target_egfr_max_ml_min"] = v1
+                    _put_tighter(out, "target_egfr_max_ml_min", v1)
                 else:
-                    out["egfr_min_ml_min"] = v1
-        m_crcl = COMPILED_THRESHOLDS["crcl_value"].search(clause_text)
-        if m_crcl:
+                    _put_tighter(out, "egfr_min_ml_min", v1)
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two), and bounds of
+        # the same kind keep the tighter one.
+        for m_crcl in COMPILED_THRESHOLDS["crcl_value"].finditer(clause_text):
             v1 = _finite_float(m_crcl.group("v1"))
             v2_s = m_crcl.group("v2")
             v2 = _finite_float(v2_s) if v2_s is not None else None
@@ -1789,22 +1818,23 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_crcl_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    out["target_crcl_min_ml_min"] = v1
-                    out["target_crcl_max_ml_min"] = v2
+                    _put_tighter(out, "target_crcl_min_ml_min", v1)
+                    _put_tighter(out, "target_crcl_max_ml_min", v2)
                 elif side == "below":
-                    out["target_crcl_max_ml_min"] = v1
+                    _put_tighter(out, "target_crcl_max_ml_min", v1)
                 else:
-                    out["crcl_min_ml_min"] = v1
-        m_cr_uln = COMPILED_THRESHOLDS["creatinine_uln"].search(clause_text)
-        if m_cr_uln:
-            cr_u = _finite_float(m_cr_uln.group("val"))
-            if cr_u is not None:
-                out["creatinine_max_uln"] = cr_u
-        m_cr_mg = COMPILED_THRESHOLDS["creatinine_mg_dl"].search(clause_text)
-        if m_cr_mg:
-            cr_m = _finite_float(m_cr_mg.group("val"))
-            if cr_m is not None:
-                out["creatinine_max_mg_dl"] = cr_m
+                    _put_tighter(out, "crcl_min_ml_min", v1)
+        # Creatinine is an upper limit unless the comparator and section put eligible values above
+        # the stated one (inclusion ">= 1.5 mg/dL"): then it is a target minimum, never a maximum.
+        for key, unit in (("creatinine_uln", "uln"), ("creatinine_mg_dl", "mg_dl")):
+            for m_cr in COMPILED_THRESHOLDS[key].finditer(clause_text):
+                cr_v = _finite_float(m_cr.group("val"))
+                if cr_v is None:
+                    continue
+                if _eligible_side(_comparator_before(m_cr), section_kind) == "above":
+                    _put_tighter(out, f"target_creatinine_min_{unit}", cr_v)
+                else:
+                    _put_tighter(out, f"creatinine_max_{unit}", cr_v)
         return out
 
     if domain == "hepatic_function":
@@ -1824,6 +1854,14 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
             )
             has_ast = any(k in analyte for k in ("ast", "sgot", "transaminase", "aminotransferase"))
             has_alt = any(k in analyte for k in ("alt", "sgpt", "transaminase", "aminotransferase"))
+            if _eligible_side(_comparator_before(m_enz), section_kind) == "above":
+                # Eligible enzymes above the stated multiple (inclusion "AST/ALT >= 2.5 x ULN"): a
+                # target minimum, not a maximum.
+                if has_ast:
+                    _put_tighter(out, "target_ast_min_uln", val)
+                if has_alt:
+                    _put_tighter(out, "target_alt_min_uln", val)
+                continue
             if is_liver_mets:
                 if has_ast:
                     out["ast_liver_mets_max_uln"] = val
@@ -1848,16 +1886,16 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                         if has_alt:
                             out["alt_liver_mets_max_uln"] = lm_v
 
-        m_bili = COMPILED_THRESHOLDS["bilirubin_uln"].search(clause_text)
-        if m_bili:
-            bv = _finite_float(m_bili.group("val"))
-            if bv is not None:
-                out["bilirubin_max_uln"] = bv
-        m_bili_mg = COMPILED_THRESHOLDS["bilirubin_mg_dl"].search(clause_text)
-        if m_bili_mg:
-            bm = _finite_float(m_bili_mg.group("val"))
-            if bm is not None:
-                out["bilirubin_max_mg_dl"] = bm
+        # As creatinine: an upper limit unless eligible values lie above the stated one.
+        for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
+            m_bili = COMPILED_THRESHOLDS[key].search(clause_text)
+            if m_bili:
+                bv = _finite_float(m_bili.group("val"))
+                if bv is not None:
+                    if _eligible_side(_comparator_before(m_bili), section_kind) == "above":
+                        out[f"target_bilirubin_min_{unit}"] = bv
+                    else:
+                        out[f"bilirubin_max_{unit}"] = bv
         if is_gilberts_allowance_in_clause(clause_text, section_kind):
             out["has_gilberts_exception"] = True
             m_g = COMPILED_THRESHOLDS["gilberts_uln"].search(clause_text)
@@ -1879,11 +1917,18 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                     out["target_lvef_max_pct"] = val
                 else:
                     out["lvef_min_pct"] = val
-        qtc_vals: list[float] = [
-            qv
-            for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text)
-            if (qv := _finite_float(m.group("val"))) is not None
-        ]
+        # QTc is an upper limit unless eligible values lie above the stated one (inclusion
+        # "QTc > 450 ms"): then a target minimum. Several upper limits in one clause (often by sex)
+        # keep the largest, as before.
+        qtc_vals: list[float] = []
+        for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
+            qv = _finite_float(m.group("val"))
+            if qv is None:
+                continue
+            if _eligible_side(_comparator_before(m), section_kind) == "above":
+                _put_tighter(out, "target_qtc_min_ms", qv)
+            else:
+                qtc_vals.append(qv)
         if qtc_vals:
             out["qtc_max_ms"] = max(qtc_vals)
         m_nyha = COMPILED_THRESHOLDS["nyha_class"].search(clause_text)

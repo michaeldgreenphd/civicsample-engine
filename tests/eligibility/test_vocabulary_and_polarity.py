@@ -926,3 +926,37 @@ def test_alternative_age_ranges_give_their_envelope() -> None:
     # A range of another measure beside the age range is not an alternative age range.
     bmi = extract_clause_age_bounds("Age 40 to 65 years; BMI 18 to 30 kg/m2", "inclusion")
     assert (bmi["min_age_years"], bmi["max_age_years"]) == (40.0, 65.0)
+
+
+# ---------------------------------------------------------------------------
+# Review fixes (PR #134, fourth round): remaining lab cutoffs keep their
+# comparator; every renal comparison in a clause
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "domain, section, spec, expected",
+    [
+        ("renal_function", "inclusion", "Serum creatinine >= 1.5 mg/dL", {"target_creatinine_min_mg_dl": 1.5}),
+        ("renal_function", "inclusion", "Serum creatinine <= 1.5 mg/dL", {"creatinine_max_mg_dl": 1.5}),
+        ("renal_function", "exclusion", "Serum creatinine > 1.5 x ULN", {"creatinine_max_uln": 1.5}),
+        ("hepatic_function", "inclusion", "AST/ALT >= 2.5 x ULN", {"target_ast_min_uln": 2.5, "target_alt_min_uln": 2.5}),
+        ("hepatic_function", "exclusion", "Total bilirubin > 1.5 x ULN", {"bilirubin_max_uln": 1.5}),
+        ("hepatic_function", "inclusion", "Total bilirubin >= 2 mg/dL", {"target_bilirubin_min_mg_dl": 2.0}),
+        ("cardiac_function", "inclusion", "QTc > 450 ms", {"target_qtc_min_ms": 450.0}),
+        ("cardiac_function", "inclusion", "QTc <= 470 ms", {"qtc_max_ms": 470.0}),
+    ],
+)
+def test_lab_cutoffs_keep_the_comparator_direction(domain: str, section: str, spec: str, expected: dict[str, float]) -> None:
+    """A lower bound on an upper-limit lab is a target minimum, never a maximum."""
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds(domain, spec, section) == expected
+
+
+@pytest.mark.parametrize("spec", ["eGFR >= 30 mL/min and eGFR <= 60 mL/min", "eGFR <= 60 mL/min and eGFR >= 30 mL/min"])
+def test_every_renal_comparison_in_a_clause_is_read(spec: str) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("renal_function", spec, "inclusion") == {
+        "egfr_min_ml_min": 30.0, "target_egfr_max_ml_min": 60.0}
