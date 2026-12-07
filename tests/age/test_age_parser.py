@@ -788,3 +788,29 @@ def test_a_pooled_bracket_with_an_unavailable_arm_is_not_a_count() -> None:
     # Every arm posted: the pooled counts stand, as before.
     q = ap.parse_trial([_two_arm_brackets("5")], baseline_groups=_TWO_ARMS)
     assert q.n_total_parsed == 85.0 and [b.count for b in q.parsed_brackets] == [80.0, 5.0]
+
+
+def _class(title: str, values: list[str]) -> dict:
+    if len(values) == 1:
+        return {"title": title, "categories": [{"measurements": [{"groupId": "BG000", "value": values[0]}]}]}
+    return {"title": title, "categories": [{"title": sub, "measurements": [{"groupId": "BG000", "value": v}]}
+                                           for sub, v in zip(("Female", "Male"), values)]}
+
+
+def test_an_unavailable_unknown_count_leaves_the_distribution_incomplete() -> None:
+    """"Unknown = NA" leaves participants uncounted who could be 65 or over."""
+    m = {"title": "Age, Categorical", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+         "classes": [_class("<65 years", ["80"]), _class(">=65 years", ["0"]), _class("Unknown", ["NA"])]}
+    p = ap.parse_trial([m])
+    assert p.n_total_parsed is None and p.uninformative_reason == "incomplete_categorical_brackets"
+
+
+def test_a_bracket_with_an_unavailable_subcategory_is_not_a_count() -> None:
+    """Female / Male subcategories "0, NA" at ">= 65" are a subtotal, not zero participants."""
+    m = {"title": "Age, Customized", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+         "classes": [_class("<65 years", ["40", "40"]), _class(">=65 years", ["0", "NA"])]}
+    p = ap.parse_trial([m])
+    assert p.n_total_parsed is None and p.uninformative_reason == "incomplete_categorical_brackets"
+    # Every subcategory posted: the bracket sums them, as before.
+    q = ap.parse_trial([{**m, "classes": [_class("<65 years", ["40", "40"]), _class(">=65 years", ["3", "2"])]}])
+    assert q.n_total_parsed == 85.0 and [b.count for b in q.parsed_brackets] == [80.0, 5.0]

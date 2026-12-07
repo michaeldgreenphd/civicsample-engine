@@ -1868,6 +1868,7 @@ def parse_categorical_measure(
         val: Optional[float] = None
         row_slack = 0.0
         row_had_measurement = False
+        row_sub_unavailable = False
         for meas_objs in sub_meas_lists:
             sub_val, had_m, pct_conv, err, sub_slack = _extract_group_cell_value(
                 meas_objs,
@@ -1894,6 +1895,12 @@ def parse_categorical_measure(
             if sub_val is not None:
                 had_any_numeric = True
                 val = (val or 0.0) + sub_val
+            elif had_m:
+                row_sub_unavailable = True
+        # A row split into subcategories (Female / Male) is a count only when every posted
+        # subcategory has one; "0, NA" is a subtotal, not the row's count.
+        if row_sub_unavailable:
+            val = None
 
         if p_lbl.kind == "structural":
             if val is not None and not is_pct:
@@ -1905,6 +1912,10 @@ def parse_categorical_measure(
                 res.unknown_labels.append(raw_lbl)
             if val is not None:
                 unknown_sum = (unknown_sum or 0.0) + val
+            elif row_had_measurement:
+                # An Unknown row whose count is unavailable leaves participants uncounted who could
+                # be in any bracket: the same completeness rule as an unavailable bracket.
+                unavailable_brackets.append(raw_lbl)
             continue
         if p_lbl.kind == "unmapped":
             res.flag_unmapped_category = True
