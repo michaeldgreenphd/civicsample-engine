@@ -1055,3 +1055,35 @@ def test_pool_multisite_cohort_validates_level_and_dimension_and_pools_ethnicity
         ms_benchmark.pool_multisite_cohort(trials_out, level="tract")
     with pytest.raises(ValueError, match="unsupported dimension"):
         ms_benchmark.pool_multisite_cohort(trials_out, dimension="age")
+
+
+# ── raw API v2 records: demographics read from resultsSection ─────────────
+
+
+def test_raw_api_v2_record_reads_its_baseline_tables_with_the_weekly_extractor() -> None:
+    """A raw record carries no extracted race / ethnicity / sex blocks; its baseline tables are
+    read with src.extract_all, so it is not reported as missing demographics."""
+    from catchments.benchmark import _normalize_trial_record
+    from census import trials
+
+    def table(title: str, rows: list[tuple[str, int]]) -> dict:
+        return {"title": title, "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+                "classes": [{"categories": [{"title": label, "measurements": [{"groupId": "BG000", "value": str(v)}]}
+                                            for label, v in rows]}]}
+
+    raw = {
+        "protocolSection": {"identificationModule": {"nctId": "NCT99610201"},
+                            "designModule": {"enrollmentInfo": {"count": 40}}},
+        "resultsSection": {"baselineCharacteristicsModule": {
+            "groups": [{"id": "BG000", "title": "All Participants"}],
+            "denoms": [{"units": "Participants", "counts": [{"groupId": "BG000", "value": "40"}]}],
+            "measures": [
+                table("Race (NIH/OMB)", [("White", 30), ("Black or African American", 10)]),
+                table("Ethnicity (NIH/OMB)", [("Hispanic or Latino", 5), ("Not Hispanic or Latino", 35)]),
+                table("Sex: Female, Male", [("Female", 20), ("Male", 20)]),
+            ]}},
+    }
+    norm = _normalize_trial_record(raw)
+    for dim in ("race", "ethnicity", "sex"):
+        assert trials.observed(norm, dim)["reported"] is True, dim
+    assert trials.observed(norm, "race")["n_in_table"] == 40

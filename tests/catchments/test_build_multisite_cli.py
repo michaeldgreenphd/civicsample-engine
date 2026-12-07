@@ -191,7 +191,25 @@ def test_full_run_refuses_a_census_cache_inside_the_output_directory(tmp_path: P
     (cache / "acs").mkdir(parents=True)
     (cache / "boundaries").mkdir()
     seen = _record_full_run(monkeypatch)
-    with pytest.raises(SystemExit, match="inside the output directory"):
+    with pytest.raises(SystemExit, match="overlaps the output directory"):
         run_cli(["--release", str(rel), "--release-tag", "data-2026-11-22", "--synthetic-ids-only",
                  "--census-cache", str(cache), "--out", str(out_dir)])
     assert seen["loads"] == [] and (cache / "acs").is_dir()
+
+
+@pytest.mark.parametrize("sub", ["acs", "boundaries"])
+def test_full_run_refuses_an_output_directory_inside_the_census_cache(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sub: str) -> None:
+    """--out <cache>/acs would replace the cached ACS tables with the run's artifacts."""
+    rel = tmp_path / "studies.json"
+    rel.write_text(json.dumps({"studies": [_raw_api_v2_study("NCT99610104", "2016-03", "2018-09")]}), encoding="utf-8")
+    cache = tmp_path / "census_cache"
+    (cache / "acs").mkdir(parents=True)
+    (cache / "boundaries").mkdir()
+    marker = cache / sub / "kept.json"
+    marker.write_text("{}", encoding="utf-8")
+    seen = _record_full_run(monkeypatch)
+    with pytest.raises(SystemExit, match="overlaps the output directory"):
+        run_cli(["--release", str(rel), "--release-tag", "data-2026-11-22", "--synthetic-ids-only",
+                 "--census-cache", str(cache), "--out", str(cache / sub)])
+    assert seen["loads"] == [] and marker.is_file()

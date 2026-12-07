@@ -111,17 +111,18 @@ def _pipeline_commit_or_none() -> str | None:
 
 
 def _refuse_inputs_inside_out(out: Path, inputs: Sequence[Path | None]) -> None:
-    """Refuse an input (release file, firewall index or census cache) that lies inside the output
-    directory: a successful run replaces that directory whole and deletes the old one, so an input
-    kept there would be deleted with it. Checked before anything is read or written."""
+    """Refuse an output directory that overlaps an input (release file, firewall index or census
+    cache). A successful run replaces the output directory whole and deletes the old one, so an
+    input inside it, or an input directory it sits inside (--out <cache>/acs), would be deleted.
+    Checked before anything is read or written."""
     out_resolved = out.resolve()
     for path in inputs:
         if path is None:
             continue
         resolved = path.resolve()
-        if resolved == out_resolved or out_resolved in resolved.parents:
+        if resolved == out_resolved or out_resolved in resolved.parents or resolved in out_resolved.parents:
             raise SystemExit(
-                f"input {path} is inside the output directory {out}; a successful run replaces that "
+                f"input {path} overlaps the output directory {out}; a successful run replaces that "
                 "directory and would delete the input. Write to another --out."
             )
 

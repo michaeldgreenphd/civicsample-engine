@@ -124,6 +124,17 @@ def _normalize_trial_record(record: Mapping[str, Any]) -> dict[str, Any]:
         else _status_date("completionDateStruct")
     )
 
+    demographics = {dim: record.get(dim) for dim in ("race", "ethnicity", "sex")}
+    if all(block is None for block in demographics.values()) and isinstance(record.get("resultsSection"), Mapping):
+        # A raw API v2 record carries its baseline tables under resultsSection, not the extracted
+        # blocks a weekly release record has. They are read with the weekly extractor itself, so
+        # the blocks are the ones the release would publish for this record (per-trial baseline
+        # overrides included). Offline: no PubMed fetcher is passed, so nothing is requested.
+        from src.extract_all import extract_demographics_from_study
+
+        extracted = extract_demographics_from_study(dict(record)) or {}
+        demographics = {dim: extracted.get(dim) for dim in ("race", "ethnicity", "sex")}
+
     return {
         "nct_id": str(nct_id),
         "study_type": study_type,
@@ -136,9 +147,9 @@ def _normalize_trial_record(record: Mapping[str, Any]) -> dict[str, Any]:
         "start_date": start_date,
         "primary_completion_date": primary_completion_date,
         "completion_date": completion_date,
-        "race": record.get("race"),
-        "ethnicity": record.get("ethnicity"),
-        "sex": record.get("sex"),
+        "race": demographics["race"],
+        "ethnicity": demographics["ethnicity"],
+        "sex": demographics["sex"],
     }
 
 
