@@ -873,3 +873,56 @@ def test_thresholds_combine_regardless_of_clause_order(criteria: str, expected: 
     """Within one population the tightest bound holds; across cohorts the least restrictive, and a
     cohort with no bound leaves the study without one."""
     assert parse_eligibility_text(criteria).domains["performance_status"].extracted_thresholds == expected
+
+
+# ---------------------------------------------------------------------------
+# Review fixes (PR #134, third round): renal and LVEF direction, liver-metastasis
+# allowance scope, alternative age ranges
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "domain, section, spec, expected",
+    [
+        ("renal_function", "inclusion", "eGFR < 90 mL/min", {"target_egfr_max_ml_min": 90.0}),
+        ("renal_function", "exclusion", "eGFR >= 60 mL/min", {"target_egfr_max_ml_min": 60.0}),
+        ("renal_function", "exclusion", "eGFR < 30 mL/min", {"egfr_min_ml_min": 30.0}),
+        ("renal_function", "inclusion", "eGFR >= 60 mL/min", {"egfr_min_ml_min": 60.0}),
+        ("renal_function", "inclusion", "eGFR 15 to 59 mL/min",
+         {"target_egfr_min_ml_min": 15.0, "target_egfr_max_ml_min": 59.0}),
+        ("renal_function", "exclusion", "creatinine clearance >= 60 mL/min", {"target_crcl_max_ml_min": 60.0}),
+        ("cardiac_function", "inclusion", "LVEF < 50%", {"target_lvef_max_pct": 50.0}),
+        ("cardiac_function", "exclusion", "LVEF < 40%", {"lvef_min_pct": 40.0}),
+    ],
+)
+def test_renal_and_lvef_thresholds_keep_the_comparator_direction(
+        domain: str, section: str, spec: str, expected: dict[str, float]) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds(domain, spec, section) == expected
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        "AST/ALT <= 2.5 x ULN or <= 5 x ULN for patients with liver metastases.",
+        "AST and ALT <= 2.5 x ULN (<= 5 x ULN in patients with liver metastases)",
+    ],
+)
+def test_a_liver_metastasis_allowance_qualifies_its_own_cutoff(spec: str) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("hepatic_function", spec, "inclusion") == {
+        "ast_max_uln": 2.5, "alt_max_uln": 2.5, "ast_liver_mets_max_uln": 5.0, "alt_liver_mets_max_uln": 5.0}
+
+
+def test_alternative_age_ranges_give_their_envelope() -> None:
+    from eligibility.vocabulary import extract_clause_age_bounds
+
+    both = extract_clause_age_bounds("Age 18 to 65 years or age 70 to 80 years.", "inclusion")
+    assert (both["min_age_years"], both["max_age_years"], both["polarity_resolved"]) == (18.0, 80.0, True)
+    excluded = extract_clause_age_bounds("Age 18 to 25 years or 60 to 65 years", "exclusion")
+    assert excluded["polarity_resolved"] is False and excluded["max_age_years"] is None
+    # A range of another measure beside the age range is not an alternative age range.
+    bmi = extract_clause_age_bounds("Age 40 to 65 years; BMI 18 to 30 kg/m2", "inclusion")
+    assert (bmi["min_age_years"], bmi["max_age_years"]) == (40.0, 65.0)

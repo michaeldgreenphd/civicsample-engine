@@ -1572,7 +1572,10 @@ def extract_clause_age_bounds(clause_text: str, section_kind: str) -> dict[str, 
                 "polarity_resolved": True,
             }
 
-    # 2. Explicit inclusive range (e.g. "Inclusion: Age 18 to 70 years").
+    # 2. Explicit inclusive range (e.g. "Inclusion: Age 18 to 70 years"). Every valid range in the
+    # clause is read: alternatives ("18 to 65 years or 70 to 80 years") are combined below, never
+    # cut to the first one.
+    valid_ranges: list[tuple[str, float, float, str]] = []
     for m in _AGE_RANGE_RX.finditer(clause_text):
         if _is_false_age_window(clause_text, m.start(), m.end()):
             continue
@@ -1593,7 +1596,27 @@ def extract_clause_age_bounds(clause_text: str, section_kind: str) -> dict[str, 
         hi_v = _age_to_years(hi_s, u_hi)
         if hi_v < lo_v or hi_v > 130.0:
             continue
+        valid_ranges.append((polarity, lo_v, hi_v, u_hi))
 
+    if len(valid_ranges) > 1:
+        if all(r[0] == "inclusion" for r in valid_ranges):
+            # Alternative eligible ranges: their envelope, lowest minimum to highest maximum.
+            return {
+                "min_age_years": min(r[1] for r in valid_ranges),
+                "max_age_years": max(r[2] for r in valid_ranges),
+                "min_inclusive": True,
+                "max_inclusive": True,
+                "polarity_resolved": True,
+            }
+        # Several excluded ranges, or mixed polarity, have no single safe reading.
+        return {
+            "min_age_years": None,
+            "max_age_years": None,
+            "min_inclusive": None,
+            "max_inclusive": None,
+            "polarity_resolved": False,
+        }
+    for polarity, lo_v, hi_v, u_hi in valid_ranges:
         if polarity == "inclusion":
             return {
                 "min_age_years": lo_v,
@@ -1689,6 +1712,26 @@ def is_gilberts_allowance_in_clause(clause_text: str, section_kind: str) -> bool
     return bool(_GILBERTS_ALLOWANCE_CUE_RX.search(clause_text))
 
 
+_NEXT_ULN_VALUE_RX = re.compile(r"(?:<=|≤|<|up\s+to)?\s*\d+(?:\.\d+)?\s*(?:x|×|\*|times)\s*(?:the\s+)?uln", re.IGNORECASE)
+
+
+def _eligible_side(op: str, section_kind: str) -> str | None:
+    """Which side of a stated value the eligible participants lie on: 'above' or 'below', from the
+    comparator and the section (an exclusion keeps the other side). None without a comparator."""
+    norm = re.sub(r"\s+", " ", (op or "").strip().lower())
+    if not norm:
+        return None
+    if _op_is_upper_dir(norm):
+        side = "below"
+    elif _op_is_lower_dir(norm):
+        side = "above"
+    else:
+        return None
+    if section_kind == "exclusion":
+        side = "above" if side == "below" else "below"
+    return side
+
+
 def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) -> dict[str, Any]:
     """Extract structured numeric thresholds and exception metadata for `domain` from `clause_text`."""
     out: dict[str, Any] = {}
@@ -1723,10 +1766,14 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
             v2 = _finite_float(v2_s) if v2_s is not None else None
             op = (m_egfr.group("op") or "").strip().lower()
             if v1 is not None:
+                # The comparator and the section decide the direction (_eligible_side): eligible
+                # values below the stated one ("< 90" included, ">= 60" excluded) are an upper bound,
+                # kept as target_egfr_max_ml_min; above it, a minimum. A bare value reads as before.
+                side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
                     out["target_egfr_min_ml_min"] = v1
                     out["target_egfr_max_ml_min"] = v2
-                elif section_kind == "inclusion" and op in ("<", "<=", "≤", "less than", "below") and v1 <= 60.0:
+                elif side == "below":
                     out["target_egfr_max_ml_min"] = v1
                 else:
                     out["egfr_min_ml_min"] = v1
@@ -1737,10 +1784,14 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
             v2 = _finite_float(v2_s) if v2_s is not None else None
             op = (m_crcl.group("op") or "").strip().lower()
             if v1 is not None:
+                # The comparator and the section decide the direction (_eligible_side): eligible
+                # values below the stated one ("< 90" included, ">= 60" excluded) are an upper bound,
+                # kept as target_crcl_max_ml_min; above it, a minimum. A bare value reads as before.
+                side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
                     out["target_crcl_min_ml_min"] = v1
                     out["target_crcl_max_ml_min"] = v2
-                elif section_kind == "inclusion" and op in ("<", "<=", "≤", "less than", "below") and v1 <= 60.0:
+                elif side == "below":
                     out["target_crcl_max_ml_min"] = v1
                 else:
                     out["crcl_min_ml_min"] = v1
@@ -1763,7 +1814,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
             if val is None:
                 continue
             raw_tail = clause_text[m_enz.end() : min(len(clause_text), m_enz.end() + 55)]
-            tail = raw_tail.split("(")[0]
+            # A qualifier belongs to the cutoff it follows: the tail stops at the next "n x ULN"
+            # ("<= 2.5 x ULN or <= 5 x ULN for liver metastases" qualifies the 5, not the 2.5).
+            tail = _NEXT_ULN_VALUE_RX.split(raw_tail.split("(")[0], maxsplit=1)[0]
             raw_head = clause_text[max(0, m_enz.start() - 55) : m_enz.start()]
             head = raw_head.rsplit(")", 1)[-1]
             is_liver_mets = bool(
@@ -1782,7 +1835,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 if has_alt and "alt_max_uln" not in out:
                     out["alt_max_uln"] = val
                 m_lm = re.search(
-                    r"\(\s*(?:<=|≤|<|up\s+to)?\s*(?P<lm_val>\d+(?:\.\d+)?)\s*(?:x|×|\*|times)\s*(?:the\s+)?uln"
+                    r"(?:\(|\bor\b|,|;)\s*(?:<=|≤|<|up\s+to)?\s*(?P<lm_val>\d+(?:\.\d+)?)\s*(?:x|×|\*|times)\s*(?:the\s+)?uln"
                     r"[^\r\n()]{0,60}?\b(?:liver|hepatic)\s+(?:metastas[ei]s|involvement)",
                     clause_text[m_enz.end() :],
                     re.IGNORECASE,
@@ -1821,7 +1874,8 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
             val = _finite_float(m_lvef.group("val"))
             op = m_lvef.group("op").strip().lower()
             if val is not None:
-                if section_kind == "inclusion" and op in ("<=", "≤", "<", "less than", "below") and val <= 45.0:
+                # As for eGFR: eligible values below the stated one are an upper bound.
+                if _eligible_side(op, section_kind) == "below":
                     out["target_lvef_max_pct"] = val
                 else:
                     out["lvef_min_pct"] = val
