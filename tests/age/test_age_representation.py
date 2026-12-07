@@ -567,6 +567,12 @@ def test_percentage_table_bounds_are_of_its_denominator() -> None:
     assert (b10["floor_pct"], b10["ceiling_pct"]) == (pytest.approx(100.0 * 29 / 300), pytest.approx(100.0 * 31 / 300))
     # A whole-number 0% of 100 is still an exact zero.
     assert bounds_65([("< 65 years", "100"), (">= 65 years", "0")], 100)["max_count"] == 0.0
+    # Brackets covering every age keep the target row's own top: "0.0%" of 300 is an exact zero
+    # (a whole "0%" of 300 is 0 or 1).
+    assert bounds_65([("< 65 years", "100"), (">= 65 years", "0.0")], 300)["max_count"] == 0.0
+    assert bounds_65([("< 65 years", "100"), (">= 65 years", "0")], 300)["max_count"] == 1.0
+    s_exact = _study_with_age("NCT99000805", [_pct_cat_m([("< 65 years", "100"), (">= 65 years", "0.0")], 300)], enrollment=300)
+    assert ar.audit_eligibility_vs_enrolled(s_exact)["older_adult_representation_gap"] is True
 
     for rows, n in (([("< 65 years", "100")], 300), ([("< 65 years", "99")], 100)):
         s = _study_with_age("NCT99000804", [_pct_cat_m(rows, n)], enrollment=n)

@@ -109,6 +109,20 @@ def _count_range(b: ap.ParsedBracket) -> tuple[float, float]:
     return lo, hi
 
 
+def _ages_covered(brackets: Sequence[ap.ParsedBracket], target_lo: float, target_hi: Optional[float]) -> bool:
+    """Whether the brackets' intervals, whatever their counts, cover every age in [target_lo, target_hi)."""
+    reach = target_lo
+    for b in sorted(brackets, key=lambda x: x.lo_years):
+        if b.lo_years > reach + 1e-9:
+            break
+        if b.hi_years is None:
+            return True
+        reach = max(reach, b.hi_years)
+        if target_hi is not None and reach >= target_hi - 1e-9:
+            return True
+    return False
+
+
 def _classify_bracket_vs_target(
     bracket: ap.ParsedBracket,
     target_lo: float,
@@ -262,9 +276,14 @@ def age_range_bounds(
     floor_pct_a: Optional[float] = (100.0 * min_count_a / floor_den_a) if floor_den_a > 0.0 else None
     ceiling_pct_a: Optional[float] = (100.0 * max_count_a / ceil_den_a) if ceil_den_a > 0.0 else None
     if n_total is not None:
-        # Everyone not surely outside the target may be in it, unplaced participants included.
+        # Everyone not surely outside the target may be in it, unplaced participants included,
+        # unless the brackets cover every age of the target: then its participants are in its
+        # own rows (inside, straddling or Unknown) and those rows' tops bound them too.
         rounding_uncertain = True
-        max_count_a = max(min_count_a, float(n_total) - out_lo)
+        cap = float(n_total) - out_lo
+        if _ages_covered(brackets, target_lo, target_hi):
+            cap = min(cap, in_hi + str_hi + unk_hi)
+        max_count_a = max(min_count_a, cap)
         floor_pct_a = 100.0 * min_count_a / float(n_total)
         ceiling_pct_a = 100.0 * max_count_a / float(n_total)
 
