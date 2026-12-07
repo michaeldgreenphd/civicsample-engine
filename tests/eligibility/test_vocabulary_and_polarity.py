@@ -960,3 +960,19 @@ def test_every_renal_comparison_in_a_clause_is_read(spec: str) -> None:
 
     assert extract_domain_thresholds("renal_function", spec, "inclusion") == {
         "egfr_min_ml_min": 30.0, "target_egfr_max_ml_min": 60.0}
+
+
+@pytest.mark.parametrize(
+    "spec, expected",
+    [
+        ("eGFR >= 30 mL/min for women or eGFR >= 60 mL/min for men.", {"egfr_min_ml_min": 30.0}),
+        ("eGFR >= 30 mL/min and eGFR >= 45 mL/min", {"egfr_min_ml_min": 45.0}),
+        ("Creatinine clearance >= 40 mL/min or creatinine clearance >= 50 mL/min", {"crcl_min_ml_min": 40.0}),
+    ],
+)
+def test_alternative_renal_comparisons_keep_the_looser_bound(spec: str, expected: dict[str, float]) -> None:
+    """Bounds joined by "or" are alternatives (often by subgroup): one subgroup's limit is not
+    applied to everyone. Bounds that both apply keep the tighter one."""
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("renal_function", spec, "inclusion") == expected

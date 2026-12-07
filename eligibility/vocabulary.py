@@ -1732,11 +1732,23 @@ def _comparator_before(match: re.Match[str], group: str = "val") -> str:
     return m.group(1) if m else ""
 
 
-def _put_tighter(out: dict[str, Any], key: str, value: float) -> None:
-    """Keep the tighter of two bounds from one clause: the smallest maximum, the largest minimum."""
+_ALTERNATIVE_JOIN_RX = re.compile(r"\bor\b", re.IGNORECASE)
+
+
+def _is_alternative(clause_text: str, prev_end: int | None, start: int) -> bool:
+    """Whether a comparison is an alternative to the previous one of its kind in the clause: the
+    text between them says "or" ("eGFR >= 30 for women or >= 60 for men"). Otherwise ("and", a
+    comma) both apply to the same participants."""
+    return prev_end is not None and bool(_ALTERNATIVE_JOIN_RX.search(clause_text[prev_end:start]))
+
+
+def _put_bound(out: dict[str, Any], key: str, value: float, alternative: bool) -> None:
+    """Combine two bounds of the same kind from one clause. Bounds that both apply keep the tighter
+    (the smallest maximum, the largest minimum); alternatives keep the looser, so one subgroup's
+    limit is never applied to everyone."""
     if key not in out:
         out[key] = value
-    elif "_max" in key:
+    elif ("_max" in key) != alternative:
         out[key] = min(out[key], value)
     else:
         out[key] = max(out[key], value)
@@ -1786,9 +1798,13 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         return out
 
     if domain == "renal_function":
-        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two), and bounds of
-        # the same kind keep the tighter one.
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two). Bounds of the
+        # same kind keep the tighter one when both apply, the looser when they are alternatives
+        # joined by "or" (_put_bound).
+        prev_end_m_egfr: int | None = None
         for m_egfr in COMPILED_THRESHOLDS["egfr_value"].finditer(clause_text):
+            alt = _is_alternative(clause_text, prev_end_m_egfr, m_egfr.start())
+            prev_end_m_egfr = m_egfr.end()
             v1 = _finite_float(m_egfr.group("v1"))
             v2_s = m_egfr.group("v2")
             v2 = _finite_float(v2_s) if v2_s is not None else None
@@ -1799,15 +1815,19 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_egfr_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    _put_tighter(out, "target_egfr_min_ml_min", v1)
-                    _put_tighter(out, "target_egfr_max_ml_min", v2)
+                    _put_bound(out, "target_egfr_min_ml_min", v1, alt)
+                    _put_bound(out, "target_egfr_max_ml_min", v2, alt)
                 elif side == "below":
-                    _put_tighter(out, "target_egfr_max_ml_min", v1)
+                    _put_bound(out, "target_egfr_max_ml_min", v1, alt)
                 else:
-                    _put_tighter(out, "egfr_min_ml_min", v1)
-        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two), and bounds of
-        # the same kind keep the tighter one.
+                    _put_bound(out, "egfr_min_ml_min", v1, alt)
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two). Bounds of the
+        # same kind keep the tighter one when both apply, the looser when they are alternatives
+        # joined by "or" (_put_bound).
+        prev_end_m_crcl: int | None = None
         for m_crcl in COMPILED_THRESHOLDS["crcl_value"].finditer(clause_text):
+            alt = _is_alternative(clause_text, prev_end_m_crcl, m_crcl.start())
+            prev_end_m_crcl = m_crcl.end()
             v1 = _finite_float(m_crcl.group("v1"))
             v2_s = m_crcl.group("v2")
             v2 = _finite_float(v2_s) if v2_s is not None else None
@@ -1818,27 +1838,33 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # kept as target_crcl_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    _put_tighter(out, "target_crcl_min_ml_min", v1)
-                    _put_tighter(out, "target_crcl_max_ml_min", v2)
+                    _put_bound(out, "target_crcl_min_ml_min", v1, alt)
+                    _put_bound(out, "target_crcl_max_ml_min", v2, alt)
                 elif side == "below":
-                    _put_tighter(out, "target_crcl_max_ml_min", v1)
+                    _put_bound(out, "target_crcl_max_ml_min", v1, alt)
                 else:
-                    _put_tighter(out, "crcl_min_ml_min", v1)
+                    _put_bound(out, "crcl_min_ml_min", v1, alt)
         # Creatinine is an upper limit unless the comparator and section put eligible values above
         # the stated one (inclusion ">= 1.5 mg/dL"): then it is a target minimum, never a maximum.
         for key, unit in (("creatinine_uln", "uln"), ("creatinine_mg_dl", "mg_dl")):
+            prev_end_cr: int | None = None
             for m_cr in COMPILED_THRESHOLDS[key].finditer(clause_text):
+                alt = _is_alternative(clause_text, prev_end_cr, m_cr.start())
+                prev_end_cr = m_cr.end()
                 cr_v = _finite_float(m_cr.group("val"))
                 if cr_v is None:
                     continue
                 if _eligible_side(_comparator_before(m_cr), section_kind) == "above":
-                    _put_tighter(out, f"target_creatinine_min_{unit}", cr_v)
+                    _put_bound(out, f"target_creatinine_min_{unit}", cr_v, alt)
                 else:
-                    _put_tighter(out, f"creatinine_max_{unit}", cr_v)
+                    _put_bound(out, f"creatinine_max_{unit}", cr_v, alt)
         return out
 
     if domain == "hepatic_function":
+        prev_end_m_enz: int | None = None
         for m_enz in COMPILED_THRESHOLDS["ast_alt_uln"].finditer(clause_text):
+            alt = _is_alternative(clause_text, prev_end_m_enz, m_enz.start())
+            prev_end_m_enz = m_enz.end()
             analyte = m_enz.group("analyte").lower()
             val = _finite_float(m_enz.group("val"))
             if val is None:
@@ -1858,9 +1884,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # Eligible enzymes above the stated multiple (inclusion "AST/ALT >= 2.5 x ULN"): a
                 # target minimum, not a maximum.
                 if has_ast:
-                    _put_tighter(out, "target_ast_min_uln", val)
+                    _put_bound(out, "target_ast_min_uln", val, alt)
                 if has_alt:
-                    _put_tighter(out, "target_alt_min_uln", val)
+                    _put_bound(out, "target_alt_min_uln", val, alt)
                 continue
             if is_liver_mets:
                 if has_ast:
@@ -1921,12 +1947,15 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # "QTc > 450 ms"): then a target minimum. Several upper limits in one clause (often by sex)
         # keep the largest, as before.
         qtc_vals: list[float] = []
+        prev_end_qtc: int | None = None
         for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
+            alt = _is_alternative(clause_text, prev_end_qtc, m.start())
+            prev_end_qtc = m.end()
             qv = _finite_float(m.group("val"))
             if qv is None:
                 continue
             if _eligible_side(_comparator_before(m), section_kind) == "above":
-                _put_tighter(out, "target_qtc_min_ms", qv)
+                _put_bound(out, "target_qtc_min_ms", qv, alt)
             else:
                 qtc_vals.append(qv)
         if qtc_vals:
