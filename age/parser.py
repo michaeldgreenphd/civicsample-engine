@@ -1491,10 +1491,13 @@ def _extract_group_cell_value(
     *,
     is_pct: bool,
     denom_by_group: dict[str, float],
+    known_partial: Optional[list[float]] = None,
 ) -> tuple[Optional[float], bool, bool, Optional[str], float]:
     """
     Extract participant count for one category row across group_sel.
     Returns (count_or_none, had_any_measurement_obj, pct_converted, error_reason, pct_round_slack).
+    When summed arms leave the cell unavailable (one arm "NA"), the sum of the arms that do post a
+    count is appended to `known_partial`, if given: a lower bound for the completeness checks.
     """
     meas_list = [m for m in measurements if isinstance(m, dict)]
     if not meas_list:
@@ -1588,6 +1591,8 @@ def _extract_group_cell_value(
         # caller's completeness rule decides whether the table still stands (arms 0 and NA at
         # ">= 65" are not zero participants aged 65 and over).
         if not any_present or any_unavailable:
+            if any_present and known_partial is not None:
+                known_partial.append(float(sum(arm_vals)))
             return None, True, False, None, 0.0
         return float(sum(arm_vals)), True, converted_any, None, arm_slack
 
@@ -1876,12 +1881,14 @@ def parse_categorical_measure(
         # No measurement at all, or a named subcategory slot with none, is an unavailable count.
         row_slot_empty = not sub_meas_lists or any(not ml for ml in sub_meas_lists)
         row_sub_unavailable = row_slot_empty
+        arm_partials: list[float] = []
         for meas_objs in sub_meas_lists:
             sub_val, had_m, pct_conv, err, sub_slack = _extract_group_cell_value(
                 meas_objs,
                 gsel,
                 is_pct=is_pct,
                 denom_by_group=row_denoms,
+                known_partial=arm_partials,
             )
             if had_m:
                 had_any_meas = True
@@ -1911,6 +1918,8 @@ def parse_categorical_measure(
         if row_sub_unavailable:
             row_partial = val or 0.0
             val = None
+        # Known arms of a cell left unavailable by an "NA" arm count toward the lower bound too.
+        row_partial += sum(arm_partials)
 
         if p_lbl.kind == "structural":
             if val is not None and not is_pct:
@@ -1932,8 +1941,13 @@ def parse_categorical_measure(
             res.flag_unmapped_category = True
             if raw_lbl and raw_lbl not in res.unmapped_labels:
                 res.unmapped_labels.append(raw_lbl)
-            if val is not None and val > 0.0:
+            if (val is not None and val > 0.0) or row_partial > 0.0:
+                # A known positive part of an unavailable unmapped row leaves participants
+                # unclassified, as a posted positive count does.
                 unmapped_nonzero = True
+            elif val is None and (row_had_measurement or row_slot_empty):
+                # Its count is unknown: the same completeness rule as an unavailable bracket.
+                unavailable_brackets.append(raw_lbl)
             continue
 
         assert p_lbl.lo_years is not None and p_lbl.bound_basis is not None

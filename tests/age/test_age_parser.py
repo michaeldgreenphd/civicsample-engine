@@ -855,3 +855,27 @@ def test_a_known_part_of_an_unavailable_row_is_not_discarded() -> None:
     assert room.n_total_parsed is None and room.uninformative_reason == "incomplete_categorical_brackets"
     zero_part = ap.parse_trial([m("0", "80")])           # a known zero part: the denominator shows the row is 0
     assert zero_part.n_total_parsed == 80.0
+
+
+def test_known_arms_of_an_unavailable_pooled_cell_count_toward_the_total() -> None:
+    """Arms "<65 = 40, 40", ">=65 = 3, NA" with 40 per arm: at least 83 reported against 80."""
+    m = _two_arm_brackets("NA")
+    m["classes"][0]["categories"][1]["measurements"][0]["value"] = "3"
+    denoms = [{"units": "Participants", "counts": [{"groupId": "BG000", "value": "40"}, {"groupId": "BG001", "value": "40"}]}]
+    p = ap.parse_trial([{**m, "denoms": denoms}], baseline_groups=_TWO_ARMS)
+    assert p.n_total_parsed is None
+    assert p.uninformative_reason == "inconsistent_categorical_total"
+
+
+def test_an_unavailable_unmapped_row_is_not_dropped() -> None:
+    """"Older Cohort = 3, []" leaves participants unclassified, as "3, 0" does."""
+    base = [_class("<65 years", ["40", "40"]), _class(">=65 years", ["0", "0"])]
+    def unmapped(male: list) -> dict:
+        return {"title": "Older Cohort", "categories": [
+            {"title": "Female", "measurements": [{"groupId": "BG000", "value": "3"}]},
+            {"title": "Male", "measurements": male}]}
+    for male in ([], [{"groupId": "BG000", "value": "0"}]):
+        m = {"title": "Age, Customized", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+             "classes": base + [unmapped(male)]}
+        p = ap.parse_trial([m])
+        assert p.n_total_parsed is None and p.uninformative_reason == "partial_unmapped_categories", male
