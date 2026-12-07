@@ -61,7 +61,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Iterable, Optional, Sequence, Union
 
 __version__: str = "1.1.1"
-PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.2.0"
+PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.2.1"
 
 # ---------------------------------------------------------------------------
 # 1. Canonical rule & vocabulary specification (hashed at import time)
@@ -466,7 +466,7 @@ def compute_vocabulary_sha256() -> str:
 
 VOCABULARY_SHA256: str = compute_vocabulary_sha256()
 EXPECTED_VOCABULARY_SHA256: str = (
-    "2ebe4917fef8167da774dcec1d9418c8756377c481e020354c3f9c3e16155242"
+    "2f5a1878ed8d88b2af4db2103f6c7ba11c6d6a62dee5063b4d6cdc63109175af"
 )
 
 
@@ -1421,7 +1421,8 @@ def audit_bracket_intervals(
             )
             if bi.hi_years is None or bi.hi_years > bj.lo_years + _OVERLAP_TOL_YEARS or point_seam_overlap:
                 flag_overlap = True
-                if bi.count > 0.0 and bj.count > 0.0:
+                # A converted "0%" can still hold participants: its interval top decides.
+                if _count_top(bi) > 0.0 and _count_top(bj) > 0.0:
                     nonzero_overlap = True
 
     flag_gap = False
@@ -1685,6 +1686,11 @@ def _infer_categorical_default_unit(measure: dict[str, Any]) -> tuple[Optional[s
     if title_unit is not None:
         return title_unit, False, False
     return "years", False, False
+
+
+def _count_top(b: ParsedBracket) -> float:
+    """The most participants a bracket can hold: its count, or the top of its rounding interval."""
+    return b.count if b.count_max is None else b.count_max
 
 
 def _resolve_prs_between_brackets(brackets: list[ParsedBracket]) -> list[ParsedBracket]:
@@ -1996,9 +2002,10 @@ def parse_categorical_measure(
             res.flag_unmapped_category = True
             if raw_lbl and raw_lbl not in res.unmapped_labels:
                 res.unmapped_labels.append(raw_lbl)
-            if (val is not None and val > 0.0) or row_partial > 0.0:
+            if (val is not None and row_hi > 0.0) or row_partial > 0.0:
                 # A known positive part of an unavailable unmapped row leaves participants
-                # unclassified, as a posted positive count does.
+                # unclassified, as a posted positive count does; so does a converted "0%" whose
+                # rounding interval allows anyone (0% of 300 can be one participant).
                 unmapped_nonzero = True
             elif val is None and (row_had_measurement or row_slot_empty):
                 # Its count is unknown: the same completeness rule as an unavailable bracket.

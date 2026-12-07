@@ -523,3 +523,21 @@ def test_rounded_percentages_widen_band_bounds() -> None:
     b1 = ar.age_range_bounds(p1.parsed_brackets, p1.n_unknown, 65.0, None, n_unknown_max=p1.n_unknown_max)
     assert (b1["min_count"], b1["max_count"]) == (30.0, 30.0)
     assert b1["counts_from_rounded_percentages"] is False
+
+
+def test_rounded_percentage_zero_in_an_unmapped_or_overlapping_row_is_not_exact() -> None:
+    # "Older Cohort" maps to no age interval; at 0% of 300 it can still hold one participant, so
+    # the table is not a whole distribution of the mapped brackets (no 65+ gap is asserted).
+    rows_unmapped = [("< 65 years", "100"), ("Older Cohort", "0")]
+    s = _study_with_age("NCT99000803", [_pct_cat_m(rows_unmapped, 300)], enrollment=300)
+    p = ap.parse_trial([_pct_cat_m(rows_unmapped, 300)])
+    assert p.uninformative_reason == "partial_unmapped_categories"
+    assert ar.audit_eligibility_vs_enrolled(s)["older_adult_representation_gap"] is False
+    # At 0% of 100 the unmapped row is an exact zero, as a posted 0 count is.
+    p_exact = ap.parse_trial([_pct_cat_m(rows_unmapped, 100)])
+    assert ap.classify_age_reporting(p_exact) == "reported_categorical_only"
+
+    # Overlapping brackets ([18, 66) and [65, 81)): a 0% of 300 may hold a participant counted twice.
+    rows_overlap = [("18 to 65 years", "100"), ("65 to 80 years", "0")]
+    assert ap.parse_trial([_pct_cat_m(rows_overlap, 300)]).uninformative_reason == "overlapping_age_brackets"
+    assert ap.classify_age_reporting(ap.parse_trial([_pct_cat_m(rows_overlap, 100)])) == "reported_categorical_only"
