@@ -718,3 +718,53 @@ def test_nih_prs_standard_between_18_and_65_tiles_cleanly_and_spelled_comparator
     # Logical typo 'or' instead of 'and' stays unmapped rather than guessed
     p_typo = ap.parse_interval_label("≥ 65 or < 75")
     assert p_typo.kind == "unmapped"
+
+
+# ---------------------------------------------------------------------------
+# Review fixes (PR #133): IQR containment, unavailable bracket counts
+# ---------------------------------------------------------------------------
+
+
+def test_iqr_containment_applies_to_a_median_only() -> None:
+    """A mean can lie outside the quartiles of a skewed age distribution (30 participants aged 5,
+    50 aged 10, 20 aged 92.5: mean 25, IQR 5 to 10); a median cannot."""
+    mean = ap.parse_continuous_measure(_cont_measure(param_type="MEAN", dispersion_type="INTER_QUARTILE_RANGE",
+                                                     value="25", spread=None, lower="5", upper="10"))
+    assert mean.flag_impossible_continuous_value is False
+    assert mean.uninformative_reason != "impossible_continuous_value"
+    assert mean.mean_years == 25.0
+    median = ap.parse_continuous_measure(_cont_measure(param_type="MEDIAN", dispersion_type="INTER_QUARTILE_RANGE",
+                                                       value="25", spread=None, lower="5", upper="10"))
+    assert median.flag_impossible_continuous_value is True
+    # The full range still bounds a mean.
+    outside_range = ap.parse_continuous_measure(_cont_measure(param_type="MEAN", dispersion_type="FULL_RANGE",
+                                                              value="80", spread=None, lower="20", upper="60"))
+    assert outside_range.flag_impossible_continuous_value is True
+
+
+def _brackets_with_unavailable_senior_count(total_row: str | None) -> dict:
+    classes = [
+        {"title": "<65 years", "categories": [{"measurements": [{"groupId": "BG000", "value": "80"}]}]},
+        {"title": ">=65 years", "categories": [{"measurements": [{"groupId": "BG000", "value": "NA"}]}]},
+    ]
+    if total_row is not None:
+        classes.append({"title": "Total", "categories": [{"measurements": [{"groupId": "BG000", "value": total_row}]}]})
+    return {"title": "Age, Categorical", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+            "classes": classes}
+
+
+def test_an_unavailable_bracket_count_is_not_read_as_zero() -> None:
+    """">=65 years = NA" with nothing attesting the total: the 80 under 65 are not the whole
+    distribution, so no exact distribution (and no zero-in-65-plus gap) is published."""
+    p = ap.parse_trial([_brackets_with_unavailable_senior_count(None)])
+    assert p.n_total_parsed is None and p.n_classified is None
+    assert p.uninformative_reason == "incomplete_categorical_brackets"
+
+
+def test_an_unavailable_bracket_is_accepted_when_a_total_attests_completeness() -> None:
+    """A Total row equal to the brackets that are posted shows the unavailable bracket holds no
+    one, so the distribution stands; a larger Total is the attested shortfall refused before."""
+    complete = ap.parse_trial([_brackets_with_unavailable_senior_count("80")])
+    assert complete.n_total_parsed == 80.0 and complete.uninformative_reason is None
+    short = ap.parse_trial([_brackets_with_unavailable_senior_count("100")])
+    assert short.n_total_parsed is None and short.uninformative_reason == "incomplete_categorical_brackets"

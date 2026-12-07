@@ -139,3 +139,24 @@ def test_cli_rejects_malformed_in_audit_index_schema(tmp_path: Path) -> None:
     bad_idx.write_text(json.dumps({"unexpected": []}), encoding="utf-8")
     with pytest.raises(SystemExit, match="invalid outcomes index schema"):
         run_cli(["--studies", str(studies_path), "--in-audit-index", str(bad_idx), "--out", str(tmp_path / "out")])
+
+
+def test_cli_refuses_an_input_inside_the_output_directory(tmp_path: Path) -> None:
+    """Rebuilding from a retained raw archive into the directory that holds it would delete the
+    archive when the directory is replaced; the run is refused and the archive is untouched."""
+    studies_path = tmp_path / "studies.json"
+    studies_path.write_text(json.dumps({"studies": [_synthetic_study("NCT99600001")]}), encoding="utf-8")
+    out_dir = tmp_path / "out"
+    assert run_cli(["--studies", str(studies_path), "--synthetic-ids-only", "--snapshot-date", "2026-11-23",
+                    "--out", str(out_dir)]) == 0
+    raw = out_dir / "age_raw_measures.jsonl.gz"
+    before = raw.read_bytes()
+    with pytest.raises(SystemExit, match="inside the output directory"):
+        run_cli(["--from-raw", str(raw), "--synthetic-ids-only", "--out", str(out_dir)])
+    assert raw.read_bytes() == before
+    # The same holds for a studies file kept in the output directory.
+    inside = out_dir / "studies.json"
+    inside.write_text(studies_path.read_text(encoding="utf-8"), encoding="utf-8")
+    with pytest.raises(SystemExit, match="inside the output directory"):
+        run_cli(["--studies", str(inside), "--synthetic-ids-only", "--out", str(out_dir)])
+    assert inside.is_file()

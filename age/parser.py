@@ -60,8 +60,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any, Iterable, Optional, Sequence, Union
 
-__version__: str = "1.1.0"
-PARSER_RULES_VERSION: str = "age_parser@2026-11-23 / v1.1.0"
+__version__: str = "1.1.1"
+PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.1.1"
 
 # ---------------------------------------------------------------------------
 # 1. Canonical rule & vocabulary specification (hashed at import time)
@@ -466,7 +466,7 @@ def compute_vocabulary_sha256() -> str:
 
 VOCABULARY_SHA256: str = compute_vocabulary_sha256()
 EXPECTED_VOCABULARY_SHA256: str = (
-    "2a041535333497c35750a3a45e5e34908d1ceddf603a2a2503c6c531fda2fd5e"
+    "d59bc3ca5a0f4e507110e1722e9f9018e5e43f24f9fabc7341ebbfb16f5d3c63"
 )
 
 
@@ -1847,6 +1847,11 @@ def parse_categorical_measure(
     unknown_sum: Optional[float] = None
     structural_totals: list[float] = []
     unmapped_nonzero = False
+    # Age brackets whose cell is posted but holds no number ("NA"). Their participants are
+    # unknown, not zero: the remaining brackets are a whole distribution only when a Total row
+    # or a Participants denominator attests that they account for everyone (completeness_attested).
+    unavailable_brackets: list[str] = []
+    completeness_attested = False
 
     for raw_lbl, sub_meas_lists, row_denoms, ambig_sub in rows_to_parse:
         if ambig_sub:
@@ -1856,6 +1861,7 @@ def parse_categorical_measure(
         p_lbl = parse_interval_label(raw_lbl, default_unit=cat_default_unit)
         val: Optional[float] = None
         row_slack = 0.0
+        row_had_measurement = False
         for meas_objs in sub_meas_lists:
             sub_val, had_m, pct_conv, err, sub_slack = _extract_group_cell_value(
                 meas_objs,
@@ -1865,6 +1871,7 @@ def parse_categorical_measure(
             )
             if had_m:
                 had_any_meas = True
+                row_had_measurement = True
             if err == "percentage_without_denominator":
                 res.is_participant_count = False
                 res.uninformative_reason = "percentage_without_denominator"
@@ -1915,6 +1922,8 @@ def parse_categorical_measure(
                     unit_inferred=p_lbl.unit_inferred,
                 )
             )
+        elif row_had_measurement:
+            unavailable_brackets.append(raw_lbl)
 
     if cat_mixed_title_units and (any_inferred_bracket_unit or not raw_brackets):
         res.is_participant_count = False
@@ -1966,6 +1975,7 @@ def parse_categorical_measure(
                 res.parse_valid = False
                 res.uninformative_reason = "incomplete_categorical_brackets"
                 return res
+            completeness_attested = True
 
     if not had_any_meas:
         res.uninformative_reason = "no_measurements"
@@ -2013,6 +2023,20 @@ def parse_categorical_measure(
                 res.parse_valid = False
                 res.uninformative_reason = "inconsistent_categorical_total"
                 return res
+            completeness_attested = True
+
+    # A posted bracket whose count is unavailable, with nothing attesting that the other brackets
+    # account for every participant: publishing them as the distribution would read as zero
+    # participants in that bracket (for ">= 65 years = NA", a false older-adult gap). Refused
+    # as incomplete, as an attested shortfall is above.
+    if unavailable_brackets and not completeness_attested:
+        res.brackets = []
+        res.n_classified = None
+        res.n_unknown = None
+        res.n_total_parsed = None
+        res.parse_valid = False
+        res.uninformative_reason = "incomplete_categorical_brackets"
+        return res
 
     res.brackets = raw_brackets
     res.n_classified = classified_total if raw_brackets else (0.0 if unk_val is not None else None)
@@ -2565,11 +2589,17 @@ def parse_continuous_measure(
         impossible = True
     if low_val is not None and high_val is not None and low_val > high_val + 1e-9:
         impossible = True
+    # A central value must lie inside its full range and its 95% CI. Only a median must lie
+    # between the quartiles: a mean of a skewed age distribution can fall outside the IQR
+    # (30 participants aged 5, 50 aged 10, 20 aged 92.5: mean 25, IQR 5 to 10).
+    contains_central = ("FULL_RANGE", "CONFIDENCE_INTERVAL_95") + (
+        ("INTER_QUARTILE_RANGE",) if res.param_type == "MEDIAN" else ()
+    )
     if (
         central_val is not None
         and low_val is not None
         and high_val is not None
-        and res.dispersion_type in ("FULL_RANGE", "INTER_QUARTILE_RANGE", "CONFIDENCE_INTERVAL_95")
+        and res.dispersion_type in contains_central
     ):
         if central_val < low_val - 1e-6 or central_val > high_val + 1e-6:
             impossible = True

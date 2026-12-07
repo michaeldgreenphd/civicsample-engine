@@ -134,6 +134,25 @@ def _pipeline_commit_or_none() -> str | None:
         return None
 
 
+def _refuse_inputs_inside_out(out: Path, inputs: Sequence[Path | None]) -> None:
+    """Refuse an input that lies inside the output directory.
+
+    A successful run replaces the output directory whole and deletes the old one, so an input
+    kept there (for example ``--from-raw out/age_raw_measures.jsonl.gz --out out``) would be
+    deleted with it; in from-raw mode nothing writes that archive back. Checked before anything
+    is read or written."""
+    out_resolved = out.resolve()
+    for path in inputs:
+        if path is None:
+            continue
+        resolved = path.resolve()
+        if resolved == out_resolved or out_resolved in resolved.parents:
+            raise SystemExit(
+                f"input {path} is inside the output directory {out}; a successful run replaces that "
+                "directory and would delete the input. Write to another --out."
+            )
+
+
 def run_cli(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Build deterministic baseline age table, raw envelope, and representation-gap summary."
@@ -157,6 +176,7 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     source_path: Path = args.studies if args.studies is not None else args.from_raw
+    _refuse_inputs_inside_out(args.out, (source_path, args.in_audit_index))
     source_sha = _sha256_file(source_path)
 
     in_audit_ids: set[str] = set()
