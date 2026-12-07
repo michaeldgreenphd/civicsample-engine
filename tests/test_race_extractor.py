@@ -109,6 +109,37 @@ def _nonzero(race: dict[str, Any]) -> dict[str, int]:
 SEX_TABLE = _category_table("Sex: Female, Male", [("Female", 20), ("Male", 20)])
 
 
+# ── "Prefer not to answer" (block comment 'The label "Prefer not to answer"') ─
+
+@pytest.mark.parametrize("label", ["Prefer not to answer", "Prefer Not to Answer", "PREFER NOT TO ANSWER",
+                                   " Prefer not to answer ", "Prefer not to answer, %"])
+def test_prefer_not_to_answer_is_an_unknown_row(label: str) -> None:
+    mapping = rx._map_race_label(label)
+    assert (mapping["omb_category"], mapping["subcategory"], mapping["confidence"]) == ("unknown_not_reported", None, "high")
+    assert mapping["flags"] == []
+
+
+@pytest.mark.parametrize("label", [
+    # Wordings the 2026-12-05 decision does not name: each reads as before.
+    "Prefer not to say", "Prefer not to disclose", "Declined to answer", "Prefer not to answer or missing",
+    "Prefer not to answer/Don't know", "Not Permitted", "Not collected per local regulations",
+])
+def test_the_prefer_not_to_answer_rule_reads_the_whole_label_only(label: str) -> None:
+    assert rx._map_race_label(label)["omb_category"] == "other"
+
+
+def test_a_prefer_not_to_answer_row_is_an_explicit_unknown() -> None:
+    """White 30, Black 6, Prefer not to answer 4, of 40 participants. Before
+    the rule the 4 were counted in the race category other. They are an
+    explicit unknown: a posted row, so unknown_explicit and not
+    unknown_inferred."""
+    table = _class_table("Race/Ethnicity, Customized", [("White", 30), ("Black", 6), ("Prefer not to answer", 4)])
+    race = extract_race_data(_study("NCT99950002", [SEX_TABLE, table], 40))
+    assert _nonzero(race) == {"white": 30, "black_african_american": 6, "unknown_not_reported": 4}
+    assert (race["unknown_explicit"], race["unknown_inferred"], race["unknown_ethnicity_only"]) == (4, 0, 0)
+    assert race["quarantined_labels"] == []
+
+
 # ── the label split itself ─────────────────────────────────────────────────
 
 @pytest.mark.parametrize("label, expected", [

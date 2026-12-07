@@ -318,6 +318,32 @@ def test_american_hispanic_now_agrees_between_the_two_readings() -> None:
     assert "ethnicity_rows_unread" not in eth["flags"]
 
 
+@pytest.mark.parametrize("rows, participants, unknown", [
+    ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Prefer not to answer", 3)], 58, 3),
+    ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Unknown", 2), ("Prefer Not to Answer", 3)], 60, 5),
+    # The rule reads the label after the race dimension name is removed,
+    # while the row's original keeps the posted label (a review finding).
+    ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Race: Prefer not to answer", 3)], 58, 3),
+    ([("White", 40), ("Black", 10), ("Hispanic", 5), ("Race - Prefer Not to Answer", 3)], 58, 3),
+])
+def test_a_prefer_not_to_answer_row_leaves_the_race_rows_not_hispanic(
+        rows: list[tuple[str, int]], participants: int, unknown: int) -> None:
+    """The race extractor reads "Prefer not to answer" as an explicit unknown
+    (race_extractor, block comment 'The label "Prefer not to answer"'); this
+    vocabulary does not read the label and leaves its row to balancing. The
+    race rows' 50 participants stay not Hispanic, as they were before that
+    rule, and the row's participants are balanced into unknown, as before.
+    On PR #132 before this fix, the two unknown counts disagreed and all 50
+    were balanced into unknown instead."""
+    study = _combined(rows, participants)
+    race = race_extractor.extract_race_data(study)
+    assert race["unknown_explicit"] == unknown
+    eth = extract_ethnicity_data(study)
+    assert eth["omb_totals"] == {"hispanic_latino": 5, "not_hispanic_latino": 50, "unknown_not_reported": unknown}
+    assert eth["not_hispanic_from_race_rows"] == 50
+    assert {MOVED_FLAG, "denominator_balanced"} <= set(eth["flags"])
+
+
 def test_summed_race_parts_are_not_one_classification() -> None:
     adults = _table("Race/Ethnicity, Adults", [("White", 20), ("Hispanic", 10)], analyzed=30)
     children = _table("Race/Ethnicity, Children", [("Asian", 15), ("Hispanic or Latino", 5)], analyzed=20)
