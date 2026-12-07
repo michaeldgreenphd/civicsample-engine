@@ -976,3 +976,22 @@ def test_alternative_renal_comparisons_keep_the_looser_bound(spec: str, expected
     from eligibility.vocabulary import extract_domain_thresholds
 
     assert extract_domain_thresholds("renal_function", spec, "inclusion") == expected
+
+
+@pytest.mark.parametrize(
+    "domain, section, spec, expected",
+    [
+        # An "or" inside a qualifier does not join the two comparisons: both apply.
+        ("renal_function", "inclusion",
+         "eGFR >= 30 mL/min calculated using CKD-EPI or MDRD and eGFR >= 60 mL/min at screening.",
+         {"egfr_min_ml_min": 60.0}),
+        # Excluded alternatives exclude both: the eligible bounds both apply.
+        ("renal_function", "exclusion", "Serum creatinine > 1.5 mg/dL or serum creatinine > 2 mg/dL",
+         {"creatinine_max_mg_dl": 1.5}),
+    ],
+)
+def test_the_join_and_the_section_decide_how_comparisons_combine(
+        domain: str, section: str, spec: str, expected: dict[str, float]) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds(domain, spec, section) == expected

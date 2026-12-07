@@ -1732,14 +1732,25 @@ def _comparator_before(match: re.Match[str], group: str = "val") -> str:
     return m.group(1) if m else ""
 
 
-_ALTERNATIVE_JOIN_RX = re.compile(r"\bor\b", re.IGNORECASE)
+_JOIN_WORD_RX = re.compile(r"\b(and|or)\b", re.IGNORECASE)
 
 
-def _is_alternative(clause_text: str, prev_end: int | None, start: int) -> bool:
-    """Whether a comparison is an alternative to the previous one of its kind in the clause: the
-    text between them says "or" ("eGFR >= 30 for women or >= 60 for men"). Otherwise ("and", a
-    comma) both apply to the same participants."""
-    return prev_end is not None and bool(_ALTERNATIVE_JOIN_RX.search(clause_text[prev_end:start]))
+def _is_alternative(clause_text: str, prev_end: int | None, start: int, section_kind: str) -> bool:
+    """Whether a comparison widens the eligible range left by the previous one of its kind, so the
+    looser bound holds (_put_bound).
+
+    The join is the last "and" / "or" between the two comparisons, so an "or" inside a qualifier
+    ("calculated using CKD-EPI or MDRD and eGFR >= 60") does not join them. In an inclusion
+    clause, "or" offers alternative eligible ranges ("eGFR >= 30 for women or >= 60 for men"). In
+    an exclusion clause the logic turns over: "> 1.5 or > 2" excludes both, so the eligible bounds
+    both apply, while "and" excludes only where both hold."""
+    if prev_end is None:
+        return False
+    joins = [m.group(1).lower() for m in _JOIN_WORD_RX.finditer(clause_text[prev_end:start])]
+    joined_by_or = bool(joins) and joins[-1] == "or"
+    if section_kind == "exclusion":
+        return bool(joins) and not joined_by_or
+    return joined_by_or
 
 
 def _put_bound(out: dict[str, Any], key: str, value: float, alternative: bool) -> None:
@@ -1803,7 +1814,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # joined by "or" (_put_bound).
         prev_end_m_egfr: int | None = None
         for m_egfr in COMPILED_THRESHOLDS["egfr_value"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_m_egfr, m_egfr.start())
+            alt = _is_alternative(clause_text, prev_end_m_egfr, m_egfr.start(), section_kind)
             prev_end_m_egfr = m_egfr.end()
             v1 = _finite_float(m_egfr.group("v1"))
             v2_s = m_egfr.group("v2")
@@ -1826,7 +1837,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # joined by "or" (_put_bound).
         prev_end_m_crcl: int | None = None
         for m_crcl in COMPILED_THRESHOLDS["crcl_value"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_m_crcl, m_crcl.start())
+            alt = _is_alternative(clause_text, prev_end_m_crcl, m_crcl.start(), section_kind)
             prev_end_m_crcl = m_crcl.end()
             v1 = _finite_float(m_crcl.group("v1"))
             v2_s = m_crcl.group("v2")
@@ -1849,7 +1860,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         for key, unit in (("creatinine_uln", "uln"), ("creatinine_mg_dl", "mg_dl")):
             prev_end_cr: int | None = None
             for m_cr in COMPILED_THRESHOLDS[key].finditer(clause_text):
-                alt = _is_alternative(clause_text, prev_end_cr, m_cr.start())
+                alt = _is_alternative(clause_text, prev_end_cr, m_cr.start(), section_kind)
                 prev_end_cr = m_cr.end()
                 cr_v = _finite_float(m_cr.group("val"))
                 if cr_v is None:
@@ -1863,7 +1874,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
     if domain == "hepatic_function":
         prev_end_m_enz: int | None = None
         for m_enz in COMPILED_THRESHOLDS["ast_alt_uln"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_m_enz, m_enz.start())
+            alt = _is_alternative(clause_text, prev_end_m_enz, m_enz.start(), section_kind)
             prev_end_m_enz = m_enz.end()
             analyte = m_enz.group("analyte").lower()
             val = _finite_float(m_enz.group("val"))
@@ -1949,7 +1960,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         qtc_vals: list[float] = []
         prev_end_qtc: int | None = None
         for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
-            alt = _is_alternative(clause_text, prev_end_qtc, m.start())
+            alt = _is_alternative(clause_text, prev_end_qtc, m.start(), section_kind)
             prev_end_qtc = m.end()
             qv = _finite_float(m.group("val"))
             if qv is None:
