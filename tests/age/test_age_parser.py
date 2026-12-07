@@ -814,3 +814,25 @@ def test_a_bracket_with_an_unavailable_subcategory_is_not_a_count() -> None:
     # Every subcategory posted: the bracket sums them, as before.
     q = ap.parse_trial([{**m, "classes": [_class("<65 years", ["40", "40"]), _class(">=65 years", ["3", "2"])]}])
     assert q.n_total_parsed == 85.0 and [b.count for b in q.parsed_brackets] == [80.0, 5.0]
+
+
+def test_an_empty_subcategory_slot_is_not_a_zero() -> None:
+    """Female / Male ">= 65 years = 0, []" (no measurement in the Male slot) is not zero seniors."""
+    m = {"title": "Age, Customized", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Participants",
+         "classes": [_class("<65 years", ["40", "40"]),
+                     {"title": ">=65 years", "categories": [
+                         {"title": "Female", "measurements": [{"groupId": "BG000", "value": "0"}]},
+                         {"title": "Male", "measurements": []}]}]}
+    p = ap.parse_trial([m])
+    assert p.n_total_parsed is None and p.uninformative_reason == "incomplete_categorical_brackets"
+
+
+def test_a_percentage_table_does_not_attest_an_unavailable_row() -> None:
+    """"<65 = 99%", ">=65 = NA" of 100: rounding tolerance accepts 99, but cannot show the missing
+    participant is under 65."""
+    m = {"title": "Age, Categorical", "paramType": "COUNT_OF_PARTICIPANTS", "unitOfMeasure": "Percentage of participants",
+         "classes": [_class("<65 years", ["99"]), _class(">=65 years", ["NA"])],
+         "denoms": [{"units": "Participants", "counts": [{"groupId": "BG000", "value": "100"}]}]}
+    p = ap.parse_trial([m])
+    assert p.n_total_parsed is None
+    assert p.uninformative_reason == "incomplete_categorical_brackets"

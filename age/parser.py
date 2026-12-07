@@ -1814,7 +1814,9 @@ def parse_categorical_measure(
                             [mm for mm in (cat.get("measurements") or []) if isinstance(mm, dict)]
                             for cat in cats_in_cl
                         ]
-                        rows_to_parse.append((lbl, [sl for sl in sub_lists if sl], cl_denoms, False))
+                        # Every named slot is kept, an empty one too: the completeness rule reads
+                        # an empty slot as an unavailable count, never as a zero.
+                        rows_to_parse.append((lbl, sub_lists if any(sub_lists) else [], cl_denoms, False))
     else:
         res.layout = "standard"
         # Pick explicit Total/Overall class if multi-class, or single class; if multiple
@@ -1868,7 +1870,9 @@ def parse_categorical_measure(
         val: Optional[float] = None
         row_slack = 0.0
         row_had_measurement = False
-        row_sub_unavailable = False
+        # No measurement at all, or a named subcategory slot with none, is an unavailable count.
+        row_slot_empty = not sub_meas_lists or any(not ml for ml in sub_meas_lists)
+        row_sub_unavailable = row_slot_empty
         for meas_objs in sub_meas_lists:
             sub_val, had_m, pct_conv, err, sub_slack = _extract_group_cell_value(
                 meas_objs,
@@ -1912,7 +1916,7 @@ def parse_categorical_measure(
                 res.unknown_labels.append(raw_lbl)
             if val is not None:
                 unknown_sum = (unknown_sum or 0.0) + val
-            elif row_had_measurement:
+            elif row_had_measurement or row_slot_empty:
                 # An Unknown row whose count is unavailable leaves participants uncounted who could
                 # be in any bracket: the same completeness rule as an unavailable bracket.
                 unavailable_brackets.append(raw_lbl)
@@ -1939,7 +1943,7 @@ def parse_categorical_measure(
                     unit_inferred=p_lbl.unit_inferred,
                 )
             )
-        elif row_had_measurement:
+        elif row_had_measurement or row_slot_empty:
             unavailable_brackets.append(raw_lbl)
 
     if cat_mixed_title_units and (any_inferred_bracket_unit or not raw_brackets):
@@ -1992,7 +1996,8 @@ def parse_categorical_measure(
                 res.parse_valid = False
                 res.uninformative_reason = "incomplete_categorical_brackets"
                 return res
-            completeness_attested = True
+            # Agreement within rounding tolerance accepts the converted counts, but it does not show
+            # that an unavailable row holds no one: a percentage table never attests completeness.
 
     if not had_any_meas:
         res.uninformative_reason = "no_measurements"
