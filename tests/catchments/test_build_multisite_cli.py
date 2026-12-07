@@ -180,3 +180,18 @@ def test_full_run_refuses_a_cache_without_the_builder_layout(tmp_path: Path, mon
         run_cli(["--release", str(rel), "--release-tag", "data-2026-11-22", "--synthetic-ids-only",
                  "--census-cache", str(cache), "--out", str(tmp_path / "out")])
     assert seen["loads"] == [] and not (tmp_path / "out").exists()
+
+
+def test_full_run_refuses_a_census_cache_inside_the_output_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A successful run replaces --out whole, so a cache (or release) kept there would be deleted."""
+    rel = tmp_path / "studies.json"
+    rel.write_text(json.dumps({"studies": [_raw_api_v2_study("NCT99610103", "2016-03", "2018-09")]}), encoding="utf-8")
+    out_dir = tmp_path / "out"
+    cache = out_dir / "census_cache"
+    (cache / "acs").mkdir(parents=True)
+    (cache / "boundaries").mkdir()
+    seen = _record_full_run(monkeypatch)
+    with pytest.raises(SystemExit, match="inside the output directory"):
+        run_cli(["--release", str(rel), "--release-tag", "data-2026-11-22", "--synthetic-ids-only",
+                 "--census-cache", str(cache), "--out", str(out_dir)])
+    assert seen["loads"] == [] and (cache / "acs").is_dir()
