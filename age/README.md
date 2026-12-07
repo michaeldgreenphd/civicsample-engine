@@ -83,6 +83,12 @@ Three analytical rules govern every figure in `age/`:
   or `%` unit) are converted via `round((pct / 100) * denom)` (`flag_percentage_converted = True`)
   **only** when an explicit positive participant-unit denominator exists for the selected group(s);
   otherwise they classify as `uninformative` (`"percentage_without_denominator"`).
+  A reported percentage is rounded, so the converted count is known only to an interval: the whole
+  counts whose percentage rounds to the reported value at its shown decimal places (round to
+  nearest assumed). Each converted bracket keeps it as `count_min` / `count_max` (and an Unknown row
+  as `n_unknown_max`); they are `None` when the count is exact. `0%` of 300 participants is 0 or 1
+  (1/300 = 0.33%), so it is not zero enrollment; `0%` of 100 is an exact zero, since one participant
+  would show as 1%.
 
 ## Categorical interval grammar and pairwise bracket auditing
 
@@ -137,7 +143,7 @@ Every trial record (for example synthetic fixture `NCT99000101`) receives exactl
 
 | View | Denominator | Interpretation |
 |---|---|---|
-| Denominator A | `n_classified + n_unknown` | Primary comparison denominator. Wholly inside brackets add to `min_count` and `max_count`; straddling brackets and `n_unknown` add `0` to `min_count` and their full count to `max_count`. |
+| Denominator A | `n_classified + n_unknown` | Primary comparison denominator. Wholly inside brackets add to `min_count` and `max_count`; straddling brackets and `n_unknown` add `0` to `min_count` and their full count to `max_count`. Counts converted from rounded percentages enter at the end of their interval that lowers `min_count` and `floor_pct` or raises `max_count` and `ceiling_pct` (`counts_from_rounded_percentages = True`). |
 | Denominator B (`of_classified`) | `n_classified` | Secondary view restricted to classified participants. Carries `classified_bounds` (`min_count`, `max_count`, `floor_pct`, `ceiling_pct`) whenever a positive-count bracket straddles the target cutpoint (`point_pct` is `None` when `cutpoint_exact` is `False`). |
 
 `audit_eligibility_vs_enrolled` combines `census.trials.eligible_ages` with enrolled age bounds to

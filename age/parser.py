@@ -61,7 +61,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Iterable, Optional, Sequence, Union
 
 __version__: str = "1.1.1"
-PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.1.1"
+PARSER_RULES_VERSION: str = "age_parser@2026-12-07 / v1.2.0"
 
 # ---------------------------------------------------------------------------
 # 1. Canonical rule & vocabulary specification (hashed at import time)
@@ -466,7 +466,7 @@ def compute_vocabulary_sha256() -> str:
 
 VOCABULARY_SHA256: str = compute_vocabulary_sha256()
 EXPECTED_VOCABULARY_SHA256: str = (
-    "d59bc3ca5a0f4e507110e1722e9f9018e5e43f24f9fabc7341ebbfb16f5d3c63"
+    "2ebe4917fef8167da774dcec1d9418c8756377c481e020354c3f9c3e16155242"
 )
 
 
@@ -978,6 +978,10 @@ class ParsedBracket:
     count: float
     bound_basis: str
     unit_inferred: bool = False
+    # A count converted from a rounded percentage is known only to an interval: every whole
+    # count whose percentage rounds to the reported value. None means `count` is exact.
+    count_min: Optional[float] = None
+    count_max: Optional[float] = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -987,6 +991,8 @@ class ParsedBracket:
             "count": self.count,
             "bound_basis": self.bound_basis,
             "unit_inferred": self.unit_inferred,
+            "count_min": self.count_min,
+            "count_max": self.count_max,
         }
 
 
@@ -1458,6 +1464,8 @@ class ParsedCategoricalMeasure:
     brackets: list[ParsedBracket] = field(default_factory=list)
     n_classified: Optional[float] = None
     n_unknown: Optional[float] = None
+    # Largest Unknown count consistent with rounded percentages; None when n_unknown is exact.
+    n_unknown_max: Optional[float] = None
     n_total_parsed: Optional[float] = None
     brackets_tile_cleanly: bool = False
     flag_overlapping_brackets: bool = False
@@ -1485,6 +1493,22 @@ def _decimal_places_of_raw_number(raw: Any) -> int:
     return len(digits.group(0)) if digits else 0
 
 
+def _percentage_count_range(pct: float, denom: float, raw_token: Any, converted: float) -> tuple[float, float]:
+    """
+    The whole counts c in [0, denom] whose percentage 100 * c / denom rounds to `pct` at the
+    decimal places it was reported with (round to nearest; a tie may go either way). "0%" of 300
+    allows c = 0, 1 (0.33%) or 1.5 at most, so [0, 1]: a converted zero is not zero enrollment
+    unless one participant would already show as a nonzero percentage. The interval always holds
+    the converted count, so a table whose percentages no count can produce still has a range.
+    """
+    half_step = 0.5 * (10.0 ** (-_decimal_places_of_raw_number(raw_token)))
+    x = (pct / 100.0) * denom
+    r = half_step * denom / 100.0
+    lo = max(0.0, float(math.ceil(x - r - 1e-9)))
+    hi = min(float(math.floor(denom + 1e-9)), float(math.floor(x + r + 1e-9)))
+    return min(lo, converted), max(hi, converted)
+
+
 def _extract_group_cell_value(
     measurements: Sequence[dict[str, Any]],
     group_sel: GroupSelection,
@@ -1492,12 +1516,16 @@ def _extract_group_cell_value(
     is_pct: bool,
     denom_by_group: dict[str, float],
     known_partial: Optional[list[float]] = None,
+    count_range: Optional[list[float]] = None,
 ) -> tuple[Optional[float], bool, bool, Optional[str], float]:
     """
     Extract participant count for one category row across group_sel.
     Returns (count_or_none, had_any_measurement_obj, pct_converted, error_reason, pct_round_slack).
     When summed arms leave the cell unavailable (one arm "NA"), the sum of the arms that do post a
     count is appended to `known_partial`, if given: a lower bound for the completeness checks.
+    When a count is returned and `count_range` is given, it is set to [min, max]: the count itself
+    for posted counts, the rounding interval (_percentage_count_range, summed over arms) for
+    converted percentages.
     """
     meas_list = [m for m in measurements if isinstance(m, dict)]
     if not meas_list:
@@ -1555,13 +1583,20 @@ def _extract_group_cell_value(
                 return None, True, False, "percentage_exceeds_100", 0.0
             dec_places = _decimal_places_of_raw_number(raw_token)
             row_slack = 0.5 * (10.0 ** (-dec_places)) * (denom / 100.0) + 0.5
-            return float(round((raw_val / 100.0) * denom)), True, True, None, row_slack
+            converted = float(round((raw_val / 100.0) * denom))
+            if count_range is not None:
+                count_range[:] = _percentage_count_range(raw_val, denom, raw_token, converted)
+            return converted, True, True, None, row_slack
 
+        if count_range is not None:
+            count_range[:] = [raw_val, raw_val]
         return raw_val, True, False, None, 0.0
 
     if group_sel.strategy == "sum_disjoint_arms":
         arm_vals: list[float] = []
         arm_slack = 0.0
+        arm_lo = 0.0
+        arm_hi = 0.0
         any_present = False
         any_unavailable = False
         converted_any = False
@@ -1582,10 +1617,16 @@ def _extract_group_cell_value(
                     return None, True, False, "percentage_exceeds_100", 0.0
                 dec_places = _decimal_places_of_raw_number(raw_by_gid.get(gid))
                 arm_slack += 0.5 * (10.0 ** (-dec_places)) * (d / 100.0) + 0.5
-                arm_vals.append(float(round((v / 100.0) * d)))
+                converted = float(round((v / 100.0) * d))
+                arm_vals.append(converted)
+                lo_v, hi_v = _percentage_count_range(v, d, raw_by_gid.get(gid), converted)
+                arm_lo += lo_v
+                arm_hi += hi_v
                 converted_any = True
             else:
                 arm_vals.append(v)
+                arm_lo += v
+                arm_hi += v
         # A pooled cell is a count only when every selected arm posts one. With one arm "NA" the
         # sum of the others is a subtotal, not the row's count: the row is unavailable, and the
         # caller's completeness rule decides whether the table still stands (arms 0 and NA at
@@ -1594,6 +1635,8 @@ def _extract_group_cell_value(
             if any_present and known_partial is not None:
                 known_partial.append(float(sum(arm_vals)))
             return None, True, False, None, 0.0
+        if count_range is not None:
+            count_range[:] = [arm_lo, arm_hi]
         return float(sum(arm_vals)), True, converted_any, None, arm_slack
 
     return None, True, False, "ambiguous_groups", 0.0
@@ -1693,6 +1736,8 @@ def _resolve_prs_between_brackets(brackets: list[ParsedBracket]) -> list[ParsedB
                     count=b.count,
                     bound_basis=f"prs_between_flanked_{b.bound_basis}",
                     unit_inferred=b.unit_inferred,
+                    count_min=b.count_min,
+                    count_max=b.count_max,
                 )
             )
         else:
@@ -1858,6 +1903,7 @@ def parse_categorical_measure(
     any_inferred_bracket_unit = False
     raw_brackets: list[ParsedBracket] = []
     unknown_sum: Optional[float] = None
+    unknown_max = 0.0
     structural_totals: list[float] = []
     unmapped_nonzero = False
     # Age brackets whose cell is posted but holds no number ("NA"). Their participants are
@@ -1877,18 +1923,23 @@ def parse_categorical_measure(
         p_lbl = parse_interval_label(raw_lbl, default_unit=cat_default_unit)
         val: Optional[float] = None
         row_slack = 0.0
+        # The row's count interval: equal to val unless a percentage was converted.
+        row_lo = 0.0
+        row_hi = 0.0
         row_had_measurement = False
         # No measurement at all, or a named subcategory slot with none, is an unavailable count.
         row_slot_empty = not sub_meas_lists or any(not ml for ml in sub_meas_lists)
         row_sub_unavailable = row_slot_empty
         arm_partials: list[float] = []
         for meas_objs in sub_meas_lists:
+            sub_range: list[float] = []
             sub_val, had_m, pct_conv, err, sub_slack = _extract_group_cell_value(
                 meas_objs,
                 gsel,
                 is_pct=is_pct,
                 denom_by_group=row_denoms,
                 known_partial=arm_partials,
+                count_range=sub_range,
             )
             if had_m:
                 had_any_meas = True
@@ -1909,6 +1960,9 @@ def parse_categorical_measure(
             if sub_val is not None:
                 had_any_numeric = True
                 val = (val or 0.0) + sub_val
+                sub_lo, sub_hi = sub_range if sub_range else (sub_val, sub_val)
+                row_lo += sub_lo
+                row_hi += sub_hi
             elif had_m:
                 row_sub_unavailable = True
         # A row split into subcategories (Female / Male) is a count only when every posted
@@ -1931,6 +1985,7 @@ def parse_categorical_measure(
                 res.unknown_labels.append(raw_lbl)
             if val is not None:
                 unknown_sum = (unknown_sum or 0.0) + val
+                unknown_max += row_hi
             elif row_had_measurement or row_slot_empty:
                 # An Unknown row whose count is unavailable leaves participants uncounted who could
                 # be in any bracket: the same completeness rule as an unavailable bracket.
@@ -1962,6 +2017,8 @@ def parse_categorical_measure(
                     count=val,
                     bound_basis=p_lbl.bound_basis,
                     unit_inferred=p_lbl.unit_inferred,
+                    count_min=row_lo if (row_lo, row_hi) != (val, val) else None,
+                    count_max=row_hi if (row_lo, row_hi) != (val, val) else None,
                 )
             )
         elif row_had_measurement or row_slot_empty:
@@ -2095,6 +2152,7 @@ def parse_categorical_measure(
     res.brackets = raw_brackets
     res.n_classified = classified_total if raw_brackets else (0.0 if unk_val is not None else None)
     res.n_unknown = unk_val
+    res.n_unknown_max = unknown_max if (unk_val is not None and unknown_max != unk_val) else None
     res.n_total_parsed = total_parsed
 
     if classified_total > 0.0:
@@ -2797,6 +2855,7 @@ class ParsedAgeTrial:
     parsed_brackets: list[ParsedBracket] = field(default_factory=list)
     n_classified: Optional[float] = None
     n_unknown: Optional[float] = None
+    n_unknown_max: Optional[float] = None
     n_total_parsed: Optional[float] = None
     brackets_tile_cleanly: Optional[bool] = None
 
@@ -2951,6 +3010,7 @@ def parse_trial(
             out.parsed_brackets = list(prim_cat.brackets)
             out.n_classified = prim_cat.n_classified
             out.n_unknown = prim_cat.n_unknown
+            out.n_unknown_max = prim_cat.n_unknown_max
             out.n_total_parsed = prim_cat.n_total_parsed
             if (prim_cat.n_classified or 0.0) > 0.0:
                 out.has_reported_categorical = True

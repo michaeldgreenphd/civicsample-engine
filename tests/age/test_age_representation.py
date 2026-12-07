@@ -469,3 +469,57 @@ def test_compare_age_to_acs_nan_moe_and_json_strict_serialization() -> None:
     lvl_zero = _make_acs_level(male_counts=[0.0] * 14, female_counts=[0.0] * 14)
     res_zero = ar.compare_age_to_acs(p, lvl_zero, "24510", sexes=("male", "female"), eligible_lo=18.0, eligible_hi=None)
     assert res_zero == {"available": False, "reason": "no_eligible_residents_estimated", "geoid": "24510"}
+
+
+def _pct_cat_m(rows: list[tuple[str, str]], n: int) -> dict:
+    m = _cat_m(rows)
+    m["paramType"] = "PERCENTAGE"
+    m["unitOfMeasure"] = "Percentage of participants"
+    m["denoms"] = [{"units": "Participants", "counts": [{"groupId": "BG000", "value": str(n)}]}]
+    return m
+
+
+@pytest.mark.parametrize(
+    "rows, min_age, gap_key, zero_key",
+    [
+        # 299 under 65 and one senior report as 100% and 0% (1/300 = 0.33%).
+        ([("< 65 years", "100"), (">= 65 years", "0")], "18 Years", "older_adult_representation_gap", "zero_enrolled_65_plus"),
+        ([("< 75 years", "100"), (">= 75 years", "0")], "18 Years", "older_adult_75_plus_representation_gap", "zero_enrolled_75_plus"),
+        ([("< 18 years", "0"), (">= 18 years", "100")], "12 Years", "pediatric_representation_gap", "zero_enrolled_pediatric"),
+    ],
+)
+def test_rounded_percentage_zero_is_not_zero_enrollment(
+    rows: list[tuple[str, str]], min_age: str, gap_key: str, zero_key: str
+) -> None:
+    s = _study_with_age("NCT99000801", [_pct_cat_m(rows, 300)], min_age=min_age, max_age="N/A", enrollment=300)
+    aud = ar.audit_eligibility_vs_enrolled(s)
+    assert aud[zero_key] is False
+    assert aud[gap_key] is False
+
+    # The flattened row (parsed_brackets as dicts, n_unknown_max column) reads the same way.
+    row = ap.parse_trial([_pct_cat_m(rows, 300)]).to_dict()
+    aud_row = ar.audit_eligibility_vs_enrolled(s, parsed_age=row)
+    assert aud_row[zero_key] is False
+
+    # With 100 participants one person shows as 1%, so a whole-number 0% is an exact zero.
+    s_exact = _study_with_age("NCT99000802", [_pct_cat_m(rows, 100)], min_age=min_age, max_age="N/A", enrollment=100)
+    aud_exact = ar.audit_eligibility_vs_enrolled(s_exact)
+    assert aud_exact[zero_key] is True
+    assert aud_exact[gap_key] is True
+
+
+def test_rounded_percentages_widen_band_bounds() -> None:
+    # 10% of 300 is any of 29, 30 or 31 seniors (9.67% to 10.33%), not exactly 30.
+    p = ap.parse_trial([_pct_cat_m([("< 65 years", "90"), (">= 65 years", "10")], 300)])
+    b = ar.age_range_bounds(p.parsed_brackets, p.n_unknown, 65.0, None, n_unknown_max=p.n_unknown_max)
+    assert (b["min_count"], b["max_count"]) == (29.0, 31.0)
+    assert b["floor_pct"] == pytest.approx(100.0 * 29 / 300)
+    assert b["ceiling_pct"] == pytest.approx(100.0 * 31 / 300)
+    assert b["counts_from_rounded_percentages"] is True
+    assert b["of_classified"]["point_pct"] is None
+
+    # One decimal place pins the count: 10.0% of 300 is exactly 30.
+    p1 = ap.parse_trial([_pct_cat_m([("< 65 years", "90.0"), (">= 65 years", "10.0")], 300)])
+    b1 = ar.age_range_bounds(p1.parsed_brackets, p1.n_unknown, 65.0, None, n_unknown_max=p1.n_unknown_max)
+    assert (b1["min_count"], b1["max_count"]) == (30.0, 30.0)
+    assert b1["counts_from_rounded_percentages"] is False

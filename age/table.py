@@ -68,6 +68,7 @@ PARSER_COLUMNS: list[str] = [
     "parsed_brackets",
     "n_classified",
     "n_unknown",
+    "n_unknown_max",
     "n_total_parsed",
     "brackets_tile_cleanly",
     "has_reported_continuous",
@@ -135,6 +136,7 @@ LEAN_COLUMNS: list[str] = [
     "is_participant_count",
     "n_classified",
     "n_unknown",
+    "n_unknown_max",
     "n_total_parsed",
     "enrollment_minus_parsed",
     "brackets_tile_cleanly",
@@ -190,6 +192,7 @@ _FLOAT_COLUMNS: frozenset[str] = frozenset(
     {
         "n_classified",
         "n_unknown",
+        "n_unknown_max",
         "n_total_parsed",
         "central_value",
         "dispersion_value",
