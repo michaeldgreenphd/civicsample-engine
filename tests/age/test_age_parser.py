@@ -879,3 +879,17 @@ def test_an_unavailable_unmapped_row_is_not_dropped() -> None:
              "classes": base + [unmapped(male)]}
         p = ap.parse_trial([m])
         assert p.n_total_parsed is None and p.uninformative_reason == "partial_unmapped_categories", male
+
+
+def test_a_pooled_table_with_an_unavailable_row_is_not_attested_by_the_summed_denominator() -> None:
+    """Arms "<65 = 50, 30", ">=65 = 0, NA" with 40 per arm sum to 80, but arm one overcounts and arm
+    two is missing participants: no zero-senior distribution is published."""
+    m = _two_arm_brackets("NA")
+    m["classes"][0]["categories"][0]["measurements"][0]["value"] = "50"
+    m["classes"][0]["categories"][0]["measurements"][1]["value"] = "30"
+    denoms = [{"units": "Participants", "counts": [{"groupId": "BG000", "value": "40"}, {"groupId": "BG001", "value": "40"}]}]
+    p = ap.parse_trial([{**m, "denoms": denoms}], baseline_groups=_TWO_ARMS)
+    assert p.n_total_parsed is None and p.uninformative_reason == "incomplete_categorical_brackets"
+    # Every row posted: pooled arms read as before.
+    q = ap.parse_trial([{**_two_arm_brackets("0"), "denoms": denoms}], baseline_groups=_TWO_ARMS)
+    assert q.n_total_parsed == 80.0

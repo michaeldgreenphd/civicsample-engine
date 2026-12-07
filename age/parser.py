@@ -2071,6 +2071,14 @@ def parse_categorical_measure(
                 return res
             completeness_attested = partial_known_total <= 0.0
 
+    # Summed arms: agreement with the summed denominator does not show each arm is complete (one
+    # arm's overcount can cancel another's missing participants), and the arms are not checked one by
+    # one here. With an unavailable row, a pooled table is therefore never attested complete: it is
+    # refused as incomplete rather than read as zero in that row. Tables whose every row is posted
+    # are unaffected.
+    if gsel.strategy == "sum_disjoint_arms" and unavailable_brackets:
+        completeness_attested = False
+
     # A posted bracket whose count is unavailable, with nothing attesting that the other brackets
     # account for every participant: publishing them as the distribution would read as zero
     # participants in that bracket (for ">= 65 years = NA", a false older-adult gap). Refused
