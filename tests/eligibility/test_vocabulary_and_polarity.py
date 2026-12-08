@@ -1165,7 +1165,12 @@ def test_a_limit_given_to_gilberts_syndrome_stays_out_of_the_general_bound() -> 
         "Total bilirubin <= 1.5 x ULN or total bilirubin <= 3 x ULN for Gilbert's syndrome",
         "Total bilirubin <= 1.5 x ULN or total bilirubin <= 3 x ULN for patients with a history of Gilbert's syndrome",
     ):
-        assert extract_domain_thresholds("hepatic_function", spec, "inclusion")["bilirubin_max_uln"] == 1.5
+        out = extract_domain_thresholds("hepatic_function", spec, "inclusion")
+        assert out["bilirubin_max_uln"] == 1.5
+        # The Gilbert's allowance is that comparison's own value.
+        assert out["gilberts_bilirubin_max_uln"] == 3.0
+        p = parse_eligibility_text("Inclusion Criteria:\n- " + spec + "\n")
+        assert p.domains["hepatic_function"].extracted_thresholds["gilberts_bilirubin_max_uln"] == 3.0
     # A join between "for" and "Gilbert" ends the qualifier: the limit is the general one.
     spec = "Total bilirubin <= 1.5 x ULN for all participants and Gilbert's syndrome is excluded"
     assert extract_domain_thresholds("hepatic_function", spec, "inclusion")["bilirubin_max_uln"] == 1.5

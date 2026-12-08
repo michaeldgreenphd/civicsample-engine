@@ -2021,6 +2021,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # in the grouping but not in the general bound; gilberts_bilirubin_max_uln records it below.
         # A Gilbert's mention that does not qualify the limit ("and Gilbert's syndrome is not
         # permitted", "except for Gilbert's syndrome") leaves the general bound.
+        gilberts_comparison_uln: float | None = None
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
             for m_bili in COMPILED_THRESHOLDS[key].finditer(clause_text):
                 bv = _finite_float(m_bili.group("val"))
@@ -2028,6 +2029,8 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                     continue
                 if _GILBERTS_LIMIT_QUALIFIER_RX.match(clause_text, m_bili.end()):
                     enz.add(m_bili, f"_gilberts_bilirubin_{unit}", bv)
+                    if unit == "uln" and gilberts_comparison_uln is None:
+                        gilberts_comparison_uln = bv
                 elif _eligible_side(_comparator_before(m_bili), section_kind) == "above":
                     enz.add(m_bili, f"target_bilirubin_min_{unit}", bv)
                 else:
@@ -2047,6 +2050,11 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 gvf = _finite_float(gv) if gv is not None else None
                 if gvf is not None:
                     out["gilberts_bilirubin_max_uln"] = gvf
+            # A bilirubin comparison that the next words give to Gilbert's syndrome carries its own
+            # value; the pattern above can reach back across an "or" to the general cutoff
+            # ("<= 1.5 x ULN or total bilirubin <= 3 x ULN for Gilbert's" is 3, not 1.5).
+            if gilberts_comparison_uln is not None:
+                out["gilberts_bilirubin_max_uln"] = gilberts_comparison_uln
         if _cutoffs_are_alternatives(clause_text, section_kind, ("ast_alt_uln", "bilirubin_uln", "bilirubin_mg_dl")):
             out[ALTERNATIVES_FLAG] = True
         return out
