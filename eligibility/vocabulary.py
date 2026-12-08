@@ -1751,6 +1751,10 @@ def _joined_by_or(clause_text: str, prev_end: int | None, start: int) -> bool:
 
 ALTERNATIVES_FLAG = "cutoffs_are_alternatives"
 
+# The words right after a limit that give it to Gilbert's syndrome: "for", "in", "with" or "if",
+# then at most three words, then "Gilbert". "except for Gilbert's" does not match.
+_GILBERTS_LIMIT_QUALIFIER_RX = re.compile(r"\s*,?\s*(?:for|in|with|if)\s+(?:[\w'\u2019-]+\s+){0,3}?gilbert", re.IGNORECASE)
+
 
 def _cutoffs_are_alternatives(clause_text: str, section_kind: str, pattern_keys: Sequence[str]) -> bool:
     """Whether the clause offers its numeric cutoffs (matches of `pattern_keys`) as alternatives, so an
@@ -2006,18 +2010,17 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
 
         # As creatinine: an upper limit unless eligible values lie above the stated one. Bilirubin
         # joins the same grouping as AST and ALT, so "AST <= 2.5 x ULN or bilirubin <= 1.5 x ULN and
-        # AST <= 5 x ULN" keeps the "or". A bilirubin limit followed by a Gilbert's qualifier
-        # ("bilirubin <= 3 x ULN for Gilbert's") takes part in the grouping but not in the general
-        # bound; gilberts_bilirubin_max_uln records it below.
+        # AST <= 5 x ULN" keeps the "or". A bilirubin limit that the next words give to Gilbert's
+        # syndrome ("bilirubin <= 3 x ULN for Gilbert's", "in patients with Gilbert's") takes part
+        # in the grouping but not in the general bound; gilberts_bilirubin_max_uln records it below.
+        # A Gilbert's mention that does not qualify the limit ("and Gilbert's syndrome is not
+        # permitted", "except for Gilbert's syndrome") leaves the general bound.
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
             for m_bili in COMPILED_THRESHOLDS[key].finditer(clause_text):
                 bv = _finite_float(m_bili.group("val"))
                 if bv is None:
                     continue
-                bili_tail = _NEXT_ULN_VALUE_RX.split(
-                    clause_text[m_bili.end() : m_bili.end() + 55].split("(")[0], maxsplit=1
-                )[0]
-                if re.search(r"\bgilbert", bili_tail, re.IGNORECASE):
+                if _GILBERTS_LIMIT_QUALIFIER_RX.match(clause_text, m_bili.end()):
                     enz.add(m_bili, f"_gilberts_bilirubin_{unit}", bv)
                 elif _eligible_side(_comparator_before(m_bili), section_kind) == "above":
                     enz.add(m_bili, f"target_bilirubin_min_{unit}", bv)

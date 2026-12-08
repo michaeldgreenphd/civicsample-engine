@@ -1141,3 +1141,18 @@ def test_alternative_cutoffs_are_kept_as_written_and_flagged(
 def test_alternatives_flag_reaches_the_full_text_parse() -> None:
     p = parse_eligibility_text("Inclusion Criteria:\n- QTc < 450 ms or QTc > 500 ms\n")
     assert p.domains["cardiac_function"].extracted_thresholds == {"cutoffs_are_alternatives": True}
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        "Total bilirubin <= 1.5 x ULN and Gilbert's syndrome is not permitted.",
+        "Total bilirubin <= 1.5 x ULN except for Gilbert's syndrome",
+    ],
+)
+def test_a_gilberts_mention_that_does_not_qualify_the_limit_keeps_the_general_bound(spec: str) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds("hepatic_function", spec, "inclusion")["bilirubin_max_uln"] == 1.5
+    p = parse_eligibility_text("Inclusion Criteria:\n- " + spec + "\n")
+    assert p.domains["hepatic_function"].extracted_thresholds["bilirubin_max_uln"] == 1.5
