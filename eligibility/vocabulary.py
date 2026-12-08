@@ -1772,12 +1772,17 @@ def _cutoffs_are_alternatives(clause_text: str, section_kind: str, pattern_keys:
     return False
 
 
-def _drop_bounds_offered_both_ways(out: dict[str, Any], upper: str, lower: str, alternatives: bool) -> None:
-    """An upper and a lower limit of one measurement offered as alternatives ("QTc < 450 or > 500")
-    leave no bound on either side for everyone: publish neither, never an impossible range."""
-    if alternatives and upper in out and lower in out:
-        del out[upper]
-        del out[lower]
+def _keep_sides_every_alternative_bounds(out: dict[str, Any], sides: "_Branches", keys: Sequence[str]) -> None:
+    """Keep each bound in `keys` only if the clause bounds that side of the measurement in every
+    alternative. `sides` holds the clause's comparisons of both directions, grouped as the clause
+    reads (_Branches); the values themselves are set elsewhere (QTc keeps its largest upper limit).
+    "QTc < 450 or > 500" bounds neither side for everyone, so neither is published, never an
+    impossible range; "QTc >= 400 and <= 500 or >= 450 and <= 550" bounds both, so both stay."""
+    bounded: dict[str, Any] = {}
+    sides.write(bounded)
+    for key in keys:
+        if key in out and key not in bounded:
+            del out[key]
 
 
 def _is_upper_key(key: str) -> bool:
@@ -1978,6 +1983,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
 
     if domain == "hepatic_function":
         br_enz = _Branches(section_kind)
+        sides_enz = _Branches(section_kind)      # both directions, for which sides every alternative bounds
         prev_end_m_enz: int | None = None
         for m_enz in COMPILED_THRESHOLDS["ast_alt_uln"].finditer(clause_text):
             or_join = _joined_by_or(clause_text, prev_end_m_enz, m_enz.start())
@@ -2002,8 +2008,10 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # target minimum, not a maximum.
                 if has_ast:
                     br_enz.put(m_enz.start(), "target_ast_min_uln", val, or_join)
+                    sides_enz.put(m_enz.start(), "target_ast_min_uln", val, or_join)
                 if has_alt:
                     br_enz.put(m_enz.start(), "target_alt_min_uln", val, or_join)
+                    sides_enz.put(m_enz.start(), "target_alt_min_uln", val, or_join)
                 continue
             if is_liver_mets:
                 if has_ast:
@@ -2011,6 +2019,10 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 if has_alt:
                     out["alt_liver_mets_max_uln"] = val
             else:
+                if has_ast:
+                    sides_enz.put(m_enz.start(), "ast_max_uln", val, or_join)
+                if has_alt:
+                    sides_enz.put(m_enz.start(), "alt_max_uln", val, or_join)
                 if has_ast and "ast_max_uln" not in out:
                     out["ast_max_uln"] = val
                 if has_alt and "alt_max_uln" not in out:
@@ -2029,9 +2041,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                         if has_alt:
                             out["alt_liver_mets_max_uln"] = lm_v
         br_enz.write(out)
-        enz_alternatives = _cutoffs_are_alternatives(clause_text, section_kind, ("ast_alt_uln",))
-        _drop_bounds_offered_both_ways(out, "ast_max_uln", "target_ast_min_uln", enz_alternatives)
-        _drop_bounds_offered_both_ways(out, "alt_max_uln", "target_alt_min_uln", enz_alternatives)
+        _keep_sides_every_alternative_bounds(
+            out, sides_enz, ("ast_max_uln", "target_ast_min_uln", "alt_max_uln", "target_alt_min_uln")
+        )
 
         # As creatinine: an upper limit unless eligible values lie above the stated one.
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
@@ -2071,6 +2083,7 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # keep the largest, as before.
         qtc_vals: list[float] = []
         br_qtc = _Branches(section_kind)
+        sides_qtc = _Branches(section_kind)      # both directions, for which sides every alternative bounds
         prev_end_qtc: int | None = None
         for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
             or_join = _joined_by_or(clause_text, prev_end_qtc, m.start())
@@ -2080,21 +2093,21 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 continue
             if _eligible_side(_comparator_before(m), section_kind) == "above":
                 br_qtc.put(m.start(), "target_qtc_min_ms", qv, or_join)
+                sides_qtc.put(m.start(), "target_qtc_min_ms", qv, or_join)
             else:
                 qtc_vals.append(qv)
+                sides_qtc.put(m.start(), "qtc_max_ms", qv, or_join)
         br_qtc.write(out)
         if qtc_vals:
             out["qtc_max_ms"] = max(qtc_vals)
-        _drop_bounds_offered_both_ways(
-            out, "qtc_max_ms", "target_qtc_min_ms", _cutoffs_are_alternatives(clause_text, section_kind, ("qtc_ms",))
-        )
+        _keep_sides_every_alternative_bounds(out, sides_qtc, ("qtc_max_ms", "target_qtc_min_ms"))
         m_nyha = COMPILED_THRESHOLDS["nyha_class"].search(clause_text)
         if m_nyha and section_kind == "exclusion":
             spec = m_nyha.group("spec").lower()
             nums = [_ROMAN_TO_INT[t] for t in re.findall(r"\b(?:iv|iii|ii|i|[1234])\b", spec) if t in _ROMAN_TO_INT]
             if nums and min(nums) >= 2:
                 out["nyha_max_allowed"] = min(nums) - 1
-        if _cutoffs_are_alternatives(clause_text, section_kind, ("lvef_pct", "qtc_ms")):
+        if _cutoffs_are_alternatives(clause_text, section_kind, ("lvef_pct", "qtc_ms", "nyha_class")):
             out[ALTERNATIVES_FLAG] = True
         return out
 

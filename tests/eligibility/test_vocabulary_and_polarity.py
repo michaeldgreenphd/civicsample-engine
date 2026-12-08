@@ -1077,6 +1077,20 @@ def test_clause_logic_reaches_the_full_text_parse() -> None:
         # impossible range (QTc, AST/ALT).
         ("cardiac_function", "QTc < 450 ms or QTc > 500 ms", "inclusion", {"cutoffs_are_alternatives": True}),
         ("hepatic_function", "AST < 2.5 x ULN or AST > 5 x ULN", "inclusion", {"cutoffs_are_alternatives": True}),
+        # Excluded only where both hold, NYHA included: flagged.
+        (
+            "cardiac_function",
+            "LVEF < 50% and NYHA functional class III or IV heart failure",
+            "exclusion",
+            {"lvef_min_pct": 50.0, "nyha_max_allowed": 2, "cutoffs_are_alternatives": True},
+        ),
+        # Alternative ranges that each bound both sides keep both bounds (400 to 550).
+        (
+            "cardiac_function",
+            "QTc >= 400 ms and QTc <= 500 ms or QTc >= 450 ms and QTc <= 550 ms",
+            "inclusion",
+            {"target_qtc_min_ms": 400.0, "qtc_max_ms": 550.0, "cutoffs_are_alternatives": True},
+        ),
         # One cutoff, and an "or" inside a qualifier: no flag.
         ("renal_function", "eGFR >= 60 mL/min", "inclusion", {"egfr_min_ml_min": 60.0}),
         (
