@@ -1091,6 +1091,28 @@ def test_clause_logic_reaches_the_full_text_parse() -> None:
             "inclusion",
             {"target_qtc_min_ms": 400.0, "qtc_max_ms": 550.0, "cutoffs_are_alternatives": True},
         ),
+        # The grouping is read once over every comparison, so order within an alternative does not
+        # matter (400 to 550 either way).
+        (
+            "cardiac_function",
+            "QTc >= 400 ms and QTc <= 500 ms or QTc <= 550 ms and QTc >= 450 ms",
+            "inclusion",
+            {"target_qtc_min_ms": 400.0, "qtc_max_ms": 550.0, "cutoffs_are_alternatives": True},
+        ),
+        # Each analyte keeps its own cutoff when AST and ALT are alternatives.
+        (
+            "hepatic_function",
+            "AST <= 2.5 x ULN or ALT <= 3 x ULN",
+            "inclusion",
+            {"ast_max_uln": 2.5, "alt_max_uln": 3.0, "cutoffs_are_alternatives": True},
+        ),
+        # eGFR >= 30, or CrCl >= 40 with eGFR <= 60: neither eGFR side holds in both alternatives.
+        (
+            "renal_function",
+            "eGFR >= 30 mL/min or CrCl >= 40 mL/min and eGFR <= 60 mL/min",
+            "inclusion",
+            {"crcl_min_ml_min": 40.0, "cutoffs_are_alternatives": True},
+        ),
         # One cutoff, and an "or" inside a qualifier: no flag.
         ("renal_function", "eGFR >= 60 mL/min", "inclusion", {"egfr_min_ml_min": 60.0}),
         (

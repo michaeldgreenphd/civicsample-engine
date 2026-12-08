@@ -1757,7 +1757,7 @@ def _cutoffs_are_alternatives(clause_text: str, section_kind: str, pattern_keys:
     eligible participant need not meet every one: joined by "or" in an inclusion clause, by "and" in
     an exclusion clause (excluded only where both hold). An exclusion's "or" excludes either, so its
     cutoffs all apply. Within one measurement the published bound is the one that holds across the
-    alternatives (_Branches); bounds of different measurements are each the cutoff as written, and
+    alternatives (_Comparisons); bounds of different measurements are each the cutoff as written, and
     this flag says a participant may meet only one of them ("eGFR >= 60 or CrCl >= 50")."""
     spans = sorted({(m.start(), m.end()) for k in pattern_keys for m in COMPILED_THRESHOLDS[k].finditer(clause_text)})
     alternative_join = "and" if section_kind == "exclusion" else "or"
@@ -1770,19 +1770,6 @@ def _cutoffs_are_alternatives(clause_text: str, section_kind: str, pattern_keys:
             return True
         prev_end = end
     return False
-
-
-def _keep_sides_every_alternative_bounds(out: dict[str, Any], sides: "_Branches", keys: Sequence[str]) -> None:
-    """Keep each bound in `keys` only if the clause bounds that side of the measurement in every
-    alternative. `sides` holds the clause's comparisons of both directions, grouped as the clause
-    reads (_Branches); the values themselves are set elsewhere (QTc keeps its largest upper limit).
-    "QTc < 450 or > 500" bounds neither side for everyone, so neither is published, never an
-    impossible range; "QTc >= 400 and <= 500 or >= 450 and <= 550" bounds both, so both stay."""
-    bounded: dict[str, Any] = {}
-    sides.write(bounded)
-    for key in keys:
-        if key in out and key not in bounded:
-            del out[key]
 
 
 def _is_upper_key(key: str) -> bool:
@@ -1833,40 +1820,47 @@ def _any_of(bound_sets: list[dict[str, float]]) -> dict[str, float]:
     return out
 
 
-class _Branches:
-    """The comparisons of one measurement in one clause, combined as the clause's logic reads:
+class _Comparisons:
+    """Every threshold comparison of one domain in one clause, grouped once as the clause reads:
     "and" binds tighter than "or", so the comparisons fall into or-separated groups of and-joined
-    ones. Each comparison is recorded on its eligible side (_eligible_side).
+    ones, whatever their measurement. Each comparison is recorded on its eligible side
+    (_eligible_side). A measurement's bounds come from its own comparisons in those groups
+    (bounds); a group with none of them is an alternative that does not mention the measurement
+    and is left out, so cutoffs of different measurements stay as written (the owner's reading C)
+    and _cutoffs_are_alternatives flags them.
 
     Inclusion: a participant meets every comparison of at least one group, so a group's bounds all
     apply (_all_of) and the groups are alternatives (_any_of). Exclusion: a participant is excluded
     by meeting every comparison of any group, so is eligible by failing at least one comparison in
-    each group. A group's eligible sides are alternatives (_any_of) and every group applies
-    (_all_of): excluding "(eGFR < 30 and eGFR < 60) or eGFR > 90" leaves eGFR from 30 to 90, and
-    "creatinine > 1.5 or > 2" leaves at most 1.5."""
+    each group: a group's eligible sides are alternatives (_any_of) and every group applies
+    (_all_of). Excluding "(eGFR < 30 and eGFR < 60) or eGFR > 90" leaves eGFR from 30 to 90, and
+    "QTc >= 400 and <= 500 or <= 550 and >= 450" bounds QTc to 400 to 550 in either order."""
 
-    def __init__(self, section_kind: str) -> None:
+    def __init__(self, clause_text: str, section_kind: str) -> None:
+        self.clause_text = clause_text
         self.exclusion = section_kind == "exclusion"
-        self.groups: list[list[dict[str, float]]] = [[]]
-        self._last: int | None = None
+        self.items: dict[tuple[int, int], dict[str, float]] = {}
 
-    def put(self, match_start: int, key: str, value: float, joined_by_or: bool) -> None:
-        # One comparison's bounds stay together: a range ("15 to 59") is one comparison.
-        if match_start != self._last:
-            if joined_by_or and self.groups[-1]:
-                self.groups.append([])
-            self.groups[-1].append({})
-            self._last = match_start
-        self.groups[-1][-1].update(_all_of([self.groups[-1][-1], {key: value}]))
+    def add(self, match: re.Match[str], key: str, value: float) -> None:
+        # One comparison's bounds stay together: a range ("15 to 59") or "AST/ALT" is one comparison.
+        member = self.items.setdefault((match.start(), match.end()), {})
+        member.update(_all_of([member, {key: value}]))
 
-    def write(self, out: dict[str, Any]) -> None:
-        groups = [g for g in ([c for c in group if c] for group in self.groups) if g]
-        if not groups:
-            return
+    def bounds(self, keys: Sequence[str]) -> dict[str, float]:
+        groups: list[list[dict[str, float]]] = [[]]
+        prev_end: int | None = None
+        for (start, end), member in sorted(self.items.items()):
+            if groups[-1] and _joined_by_or(self.clause_text, prev_end, start):
+                groups.append([])
+            groups[-1].append(member)
+            prev_end = end if prev_end is None else max(prev_end, end)
+        projected = [[{k: v for k, v in m.items() if k in keys} for m in g] for g in groups]
+        projected = [g for g in ([m for m in g if m] for g in projected) if g]
+        if not projected:
+            return {}
         if self.exclusion:
-            out.update(_all_of([_any_of(group) for group in groups]))
-        else:
-            out.update(_any_of([_all_of(group) for group in groups]))
+            return _all_of([_any_of(g) for g in projected])
+        return _any_of([_all_of(g) for g in projected])
 
 
 def _eligible_side(op: str, section_kind: str) -> str | None:
@@ -1913,81 +1907,56 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         return out
 
     if domain == "renal_function":
-        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two) and grouped
-        # by the clause's "and" / "or" (_Branches, _joined_by_or).
-        br_egfr = _Branches(section_kind)
-        prev_end_m_egfr: int | None = None
-        for m_egfr in COMPILED_THRESHOLDS["egfr_value"].finditer(clause_text):
-            or_join = _joined_by_or(clause_text, prev_end_m_egfr, m_egfr.start())
-            prev_end_m_egfr = m_egfr.end()
-            v1 = _finite_float(m_egfr.group("v1"))
-            v2_s = m_egfr.group("v2")
-            v2 = _finite_float(v2_s) if v2_s is not None else None
-            op = (m_egfr.group("op") or "").strip().lower()
-            if v1 is not None:
+        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two), grouped once
+        # by the clause's "and" / "or" across eGFR, CrCl and creatinine (_Comparisons); each
+        # measurement's bounds come from its own comparisons.
+        renal = _Comparisons(clause_text, section_kind)
+        for pattern, name in (("egfr_value", "egfr"), ("crcl_value", "crcl")):
+            for m_gfr in COMPILED_THRESHOLDS[pattern].finditer(clause_text):
+                v1 = _finite_float(m_gfr.group("v1"))
+                v2_s = m_gfr.group("v2")
+                v2 = _finite_float(v2_s) if v2_s is not None else None
+                op = (m_gfr.group("op") or "").strip().lower()
+                if v1 is None:
+                    continue
                 # The comparator and the section decide the direction (_eligible_side): eligible
                 # values below the stated one ("< 90" included, ">= 60" excluded) are an upper bound,
-                # kept as target_egfr_max_ml_min; above it, a minimum. A bare value reads as before.
+                # kept as target_<name>_max_ml_min; above it, a minimum. A bare value reads as before.
                 side = _eligible_side(op, section_kind)
                 if v2 is not None and section_kind == "inclusion":
-                    br_egfr.put(m_egfr.start(), "target_egfr_min_ml_min", v1, or_join)
-                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v2, or_join)
+                    renal.add(m_gfr, f"target_{name}_min_ml_min", v1)
+                    renal.add(m_gfr, f"target_{name}_max_ml_min", v2)
                 elif side == "below":
-                    br_egfr.put(m_egfr.start(), "target_egfr_max_ml_min", v1, or_join)
+                    renal.add(m_gfr, f"target_{name}_max_ml_min", v1)
                 else:
-                    br_egfr.put(m_egfr.start(), "egfr_min_ml_min", v1, or_join)
-        br_egfr.write(out)
-        # Every comparison in the clause is read ("eGFR >= 30 and eGFR <= 60" has two) and grouped
-        # by the clause's "and" / "or" (_Branches, _joined_by_or).
-        br_crcl = _Branches(section_kind)
-        prev_end_m_crcl: int | None = None
-        for m_crcl in COMPILED_THRESHOLDS["crcl_value"].finditer(clause_text):
-            or_join = _joined_by_or(clause_text, prev_end_m_crcl, m_crcl.start())
-            prev_end_m_crcl = m_crcl.end()
-            v1 = _finite_float(m_crcl.group("v1"))
-            v2_s = m_crcl.group("v2")
-            v2 = _finite_float(v2_s) if v2_s is not None else None
-            op = (m_crcl.group("op") or "").strip().lower()
-            if v1 is not None:
-                # The comparator and the section decide the direction (_eligible_side): eligible
-                # values below the stated one ("< 90" included, ">= 60" excluded) are an upper bound,
-                # kept as target_crcl_max_ml_min; above it, a minimum. A bare value reads as before.
-                side = _eligible_side(op, section_kind)
-                if v2 is not None and section_kind == "inclusion":
-                    br_crcl.put(m_crcl.start(), "target_crcl_min_ml_min", v1, or_join)
-                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v2, or_join)
-                elif side == "below":
-                    br_crcl.put(m_crcl.start(), "target_crcl_max_ml_min", v1, or_join)
-                else:
-                    br_crcl.put(m_crcl.start(), "crcl_min_ml_min", v1, or_join)
-        br_crcl.write(out)
+                    renal.add(m_gfr, f"{name}_min_ml_min", v1)
         # Creatinine is an upper limit unless the comparator and section put eligible values above
         # the stated one (inclusion ">= 1.5 mg/dL"): then it is a target minimum, never a maximum.
         for key, unit in (("creatinine_uln", "uln"), ("creatinine_mg_dl", "mg_dl")):
-            br_cr = _Branches(section_kind)
-            prev_end_cr: int | None = None
             for m_cr in COMPILED_THRESHOLDS[key].finditer(clause_text):
-                or_join = _joined_by_or(clause_text, prev_end_cr, m_cr.start())
-                prev_end_cr = m_cr.end()
                 cr_v = _finite_float(m_cr.group("val"))
                 if cr_v is None:
                     continue
                 if _eligible_side(_comparator_before(m_cr), section_kind) == "above":
-                    br_cr.put(m_cr.start(), f"target_creatinine_min_{unit}", cr_v, or_join)
+                    renal.add(m_cr, f"target_creatinine_min_{unit}", cr_v)
                 else:
-                    br_cr.put(m_cr.start(), f"creatinine_max_{unit}", cr_v, or_join)
-            br_cr.write(out)
+                    renal.add(m_cr, f"creatinine_max_{unit}", cr_v)
+        for keys in (
+            ("egfr_min_ml_min", "target_egfr_min_ml_min", "target_egfr_max_ml_min"),
+            ("crcl_min_ml_min", "target_crcl_min_ml_min", "target_crcl_max_ml_min"),
+            ("creatinine_max_uln", "target_creatinine_min_uln"),
+            ("creatinine_max_mg_dl", "target_creatinine_min_mg_dl"),
+        ):
+            out.update(renal.bounds(keys))
         if _cutoffs_are_alternatives(clause_text, section_kind, ("egfr_value", "crcl_value", "creatinine_uln", "creatinine_mg_dl")):
             out[ALTERNATIVES_FLAG] = True
         return out
 
     if domain == "hepatic_function":
-        br_enz = _Branches(section_kind)
-        sides_enz = _Branches(section_kind)      # both directions, for which sides every alternative bounds
-        prev_end_m_enz: int | None = None
+        # AST and ALT comparisons are grouped once (_Comparisons); each analyte's bounds come from
+        # its own comparisons, so "AST <= 2.5 x ULN or ALT <= 3 x ULN" keeps both, flagged.
+        enz = _Comparisons(clause_text, section_kind)
         for m_enz in COMPILED_THRESHOLDS["ast_alt_uln"].finditer(clause_text):
-            or_join = _joined_by_or(clause_text, prev_end_m_enz, m_enz.start())
-            prev_end_m_enz = m_enz.end()
             analyte = m_enz.group("analyte").lower()
             val = _finite_float(m_enz.group("val"))
             if val is None:
@@ -2007,11 +1976,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 # Eligible enzymes above the stated multiple (inclusion "AST/ALT >= 2.5 x ULN"): a
                 # target minimum, not a maximum.
                 if has_ast:
-                    br_enz.put(m_enz.start(), "target_ast_min_uln", val, or_join)
-                    sides_enz.put(m_enz.start(), "target_ast_min_uln", val, or_join)
+                    enz.add(m_enz, "target_ast_min_uln", val)
                 if has_alt:
-                    br_enz.put(m_enz.start(), "target_alt_min_uln", val, or_join)
-                    sides_enz.put(m_enz.start(), "target_alt_min_uln", val, or_join)
+                    enz.add(m_enz, "target_alt_min_uln", val)
                 continue
             if is_liver_mets:
                 if has_ast:
@@ -2020,13 +1987,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                     out["alt_liver_mets_max_uln"] = val
             else:
                 if has_ast:
-                    sides_enz.put(m_enz.start(), "ast_max_uln", val, or_join)
+                    enz.add(m_enz, "ast_max_uln", val)
                 if has_alt:
-                    sides_enz.put(m_enz.start(), "alt_max_uln", val, or_join)
-                if has_ast and "ast_max_uln" not in out:
-                    out["ast_max_uln"] = val
-                if has_alt and "alt_max_uln" not in out:
-                    out["alt_max_uln"] = val
+                    enz.add(m_enz, "alt_max_uln", val)
                 m_lm = re.search(
                     r"(?:\(|\bor\b|,|;)\s*(?:<=|≤|<|up\s+to)?\s*(?P<lm_val>\d+(?:\.\d+)?)\s*(?:x|×|\*|times)\s*(?:the\s+)?uln"
                     r"[^\r\n()]{0,60}?\b(?:liver|hepatic)\s+(?:metastas[ei]s|involvement)",
@@ -2040,10 +2003,8 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                             out["ast_liver_mets_max_uln"] = lm_v
                         if has_alt:
                             out["alt_liver_mets_max_uln"] = lm_v
-        br_enz.write(out)
-        _keep_sides_every_alternative_bounds(
-            out, sides_enz, ("ast_max_uln", "target_ast_min_uln", "alt_max_uln", "target_alt_min_uln")
-        )
+        out.update(enz.bounds(("ast_max_uln", "target_ast_min_uln")))
+        out.update(enz.bounds(("alt_max_uln", "target_alt_min_uln")))
 
         # As creatinine: an upper limit unless eligible values lie above the stated one.
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
@@ -2082,25 +2043,22 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         # "QTc > 450 ms"): then a target minimum. Several upper limits in one clause (often by sex)
         # keep the largest, as before.
         qtc_vals: list[float] = []
-        br_qtc = _Branches(section_kind)
-        sides_qtc = _Branches(section_kind)      # both directions, for which sides every alternative bounds
-        prev_end_qtc: int | None = None
+        qtc = _Comparisons(clause_text, section_kind)
         for m in COMPILED_THRESHOLDS["qtc_ms"].finditer(clause_text):
-            or_join = _joined_by_or(clause_text, prev_end_qtc, m.start())
-            prev_end_qtc = m.end()
             qv = _finite_float(m.group("val"))
             if qv is None:
                 continue
             if _eligible_side(_comparator_before(m), section_kind) == "above":
-                br_qtc.put(m.start(), "target_qtc_min_ms", qv, or_join)
-                sides_qtc.put(m.start(), "target_qtc_min_ms", qv, or_join)
+                qtc.add(m, "target_qtc_min_ms", qv)
             else:
                 qtc_vals.append(qv)
-                sides_qtc.put(m.start(), "qtc_max_ms", qv, or_join)
-        br_qtc.write(out)
-        if qtc_vals:
+                qtc.add(m, "qtc_max_ms", qv)
+        qtc_bounds = qtc.bounds(("qtc_max_ms", "target_qtc_min_ms"))
+        if "target_qtc_min_ms" in qtc_bounds:
+            out["target_qtc_min_ms"] = qtc_bounds["target_qtc_min_ms"]
+        if "qtc_max_ms" in qtc_bounds:
+            # Bounded in every alternative: several upper limits (often by sex) keep the largest.
             out["qtc_max_ms"] = max(qtc_vals)
-        _keep_sides_every_alternative_bounds(out, sides_qtc, ("qtc_max_ms", "target_qtc_min_ms"))
         m_nyha = COMPILED_THRESHOLDS["nyha_class"].search(clause_text)
         if m_nyha and section_kind == "exclusion":
             spec = m_nyha.group("spec").lower()
