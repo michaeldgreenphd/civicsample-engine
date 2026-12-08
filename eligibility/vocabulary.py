@@ -1752,8 +1752,14 @@ def _joined_by_or(clause_text: str, prev_end: int | None, start: int) -> bool:
 ALTERNATIVES_FLAG = "cutoffs_are_alternatives"
 
 # The words right after a limit that give it to Gilbert's syndrome: "for", "in", "with" or "if",
-# then at most three words, then "Gilbert". "except for Gilbert's" does not match.
-_GILBERTS_LIMIT_QUALIFIER_RX = re.compile(r"\s*,?\s*(?:for|in|with|if)\s+(?:[\w'\u2019-]+\s+){0,3}?gilbert", re.IGNORECASE)
+# then at most six words, none of them a join or negation, then "Gilbert" ("for patients with a
+# history of Gilbert's"). "except for Gilbert's" and "for all participants and Gilbert's syndrome
+# is excluded" do not match.
+_GILBERTS_LIMIT_QUALIFIER_RX = re.compile(
+    r"\s*,?\s*(?:for|in|with|if)\s+"
+    r"(?:(?!(?:and|or|but|except|excluding|not|no)\b)[\w'\u2019-]+\s+){0,6}?gilbert",
+    re.IGNORECASE,
+)
 
 
 def _cutoffs_are_alternatives(clause_text: str, section_kind: str, pattern_keys: Sequence[str]) -> bool:
