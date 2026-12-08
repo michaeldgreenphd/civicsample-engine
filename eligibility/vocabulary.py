@@ -2003,19 +2003,33 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                             out["ast_liver_mets_max_uln"] = lm_v
                         if has_alt:
                             out["alt_liver_mets_max_uln"] = lm_v
-        out.update(enz.bounds(("ast_max_uln", "target_ast_min_uln")))
-        out.update(enz.bounds(("alt_max_uln", "target_alt_min_uln")))
 
-        # As creatinine: an upper limit unless eligible values lie above the stated one.
+        # As creatinine: an upper limit unless eligible values lie above the stated one. Bilirubin
+        # joins the same grouping as AST and ALT, so "AST <= 2.5 x ULN or bilirubin <= 1.5 x ULN and
+        # AST <= 5 x ULN" keeps the "or". A bilirubin limit followed by a Gilbert's qualifier
+        # ("bilirubin <= 3 x ULN for Gilbert's") takes part in the grouping but not in the general
+        # bound; gilberts_bilirubin_max_uln records it below.
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
-            m_bili = COMPILED_THRESHOLDS[key].search(clause_text)
-            if m_bili:
+            for m_bili in COMPILED_THRESHOLDS[key].finditer(clause_text):
                 bv = _finite_float(m_bili.group("val"))
-                if bv is not None:
-                    if _eligible_side(_comparator_before(m_bili), section_kind) == "above":
-                        out[f"target_bilirubin_min_{unit}"] = bv
-                    else:
-                        out[f"bilirubin_max_{unit}"] = bv
+                if bv is None:
+                    continue
+                bili_tail = _NEXT_ULN_VALUE_RX.split(
+                    clause_text[m_bili.end() : m_bili.end() + 55].split("(")[0], maxsplit=1
+                )[0]
+                if re.search(r"\bgilbert", bili_tail, re.IGNORECASE):
+                    enz.add(m_bili, f"_gilberts_bilirubin_{unit}", bv)
+                elif _eligible_side(_comparator_before(m_bili), section_kind) == "above":
+                    enz.add(m_bili, f"target_bilirubin_min_{unit}", bv)
+                else:
+                    enz.add(m_bili, f"bilirubin_max_{unit}", bv)
+        for keys in (
+            ("ast_max_uln", "target_ast_min_uln"),
+            ("alt_max_uln", "target_alt_min_uln"),
+            ("bilirubin_max_uln", "target_bilirubin_min_uln"),
+            ("bilirubin_max_mg_dl", "target_bilirubin_min_mg_dl"),
+        ):
+            out.update(enz.bounds(keys))
         if is_gilberts_allowance_in_clause(clause_text, section_kind):
             out["has_gilberts_exception"] = True
             m_g = COMPILED_THRESHOLDS["gilberts_uln"].search(clause_text)

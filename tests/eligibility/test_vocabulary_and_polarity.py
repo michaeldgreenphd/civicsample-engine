@@ -1106,6 +1106,13 @@ def test_clause_logic_reaches_the_full_text_parse() -> None:
             "inclusion",
             {"ast_max_uln": 2.5, "alt_max_uln": 3.0, "cutoffs_are_alternatives": True},
         ),
+        # Bilirubin joins the hepatic grouping: AST up to 2.5, or up to 5 with bilirubin <= 1.5.
+        (
+            "hepatic_function",
+            "AST <= 2.5 x ULN or bilirubin <= 1.5 x ULN and AST <= 5 x ULN",
+            "inclusion",
+            {"ast_max_uln": 5.0, "bilirubin_max_uln": 1.5, "cutoffs_are_alternatives": True},
+        ),
         # eGFR >= 30, or CrCl >= 40 with eGFR <= 60: neither eGFR side holds in both alternatives.
         (
             "renal_function",
