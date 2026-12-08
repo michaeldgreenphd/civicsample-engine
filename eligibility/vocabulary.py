@@ -1735,15 +1735,49 @@ def _comparator_before(match: re.Match[str], group: str = "val") -> str:
 _JOIN_WORD_RX = re.compile(r"\b(and|or)\b", re.IGNORECASE)
 
 
-def _joined_by_or(clause_text: str, prev_end: int | None, start: int) -> bool:
-    """Whether a comparison is joined to the previous one of its kind by "or".
-
-    The join is the last "and" / "or" between the two comparisons, so an "or" inside a qualifier
-    ("calculated using CKD-EPI or MDRD and eGFR >= 60") does not join them."""
+def _last_join(clause_text: str, prev_end: int | None, start: int) -> str | None:
+    """The last "and" / "or" between two comparisons, or None. Taking the last one means an "or"
+    inside a qualifier ("calculated using CKD-EPI or MDRD and eGFR >= 60") does not join them."""
     if prev_end is None:
-        return False
+        return None
     joins = [m.group(1).lower() for m in _JOIN_WORD_RX.finditer(clause_text[prev_end:start])]
-    return bool(joins) and joins[-1] == "or"
+    return joins[-1] if joins else None
+
+
+def _joined_by_or(clause_text: str, prev_end: int | None, start: int) -> bool:
+    """Whether a comparison is joined to the previous one of its kind by "or" (_last_join)."""
+    return _last_join(clause_text, prev_end, start) == "or"
+
+
+ALTERNATIVES_FLAG = "cutoffs_are_alternatives"
+
+
+def _cutoffs_are_alternatives(clause_text: str, section_kind: str, pattern_keys: Sequence[str]) -> bool:
+    """Whether the clause offers its numeric cutoffs (matches of `pattern_keys`) as alternatives, so an
+    eligible participant need not meet every one: joined by "or" in an inclusion clause, by "and" in
+    an exclusion clause (excluded only where both hold). An exclusion's "or" excludes either, so its
+    cutoffs all apply. Within one measurement the published bound is the one that holds across the
+    alternatives (_Branches); bounds of different measurements are each the cutoff as written, and
+    this flag says a participant may meet only one of them ("eGFR >= 60 or CrCl >= 50")."""
+    spans = sorted({(m.start(), m.end()) for k in pattern_keys for m in COMPILED_THRESHOLDS[k].finditer(clause_text)})
+    alternative_join = "and" if section_kind == "exclusion" else "or"
+    prev_end: int | None = None
+    for start, end in spans:
+        if prev_end is not None and start < prev_end:
+            prev_end = max(prev_end, end)          # nested in or overlapping the previous match
+            continue
+        if _last_join(clause_text, prev_end, start) == alternative_join:
+            return True
+        prev_end = end
+    return False
+
+
+def _drop_bounds_offered_both_ways(out: dict[str, Any], upper: str, lower: str, alternatives: bool) -> None:
+    """An upper and a lower limit of one measurement offered as alternatives ("QTc < 450 or > 500")
+    leave no bound on either side for everyone: publish neither, never an impossible range."""
+    if alternatives and upper in out and lower in out:
+        del out[upper]
+        del out[lower]
 
 
 def _is_upper_key(key: str) -> bool:
@@ -1938,6 +1972,8 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 else:
                     br_cr.put(m_cr.start(), f"creatinine_max_{unit}", cr_v, or_join)
             br_cr.write(out)
+        if _cutoffs_are_alternatives(clause_text, section_kind, ("egfr_value", "crcl_value", "creatinine_uln", "creatinine_mg_dl")):
+            out[ALTERNATIVES_FLAG] = True
         return out
 
     if domain == "hepatic_function":
@@ -1993,6 +2029,9 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                         if has_alt:
                             out["alt_liver_mets_max_uln"] = lm_v
         br_enz.write(out)
+        enz_alternatives = _cutoffs_are_alternatives(clause_text, section_kind, ("ast_alt_uln",))
+        _drop_bounds_offered_both_ways(out, "ast_max_uln", "target_ast_min_uln", enz_alternatives)
+        _drop_bounds_offered_both_ways(out, "alt_max_uln", "target_alt_min_uln", enz_alternatives)
 
         # As creatinine: an upper limit unless eligible values lie above the stated one.
         for key, unit in (("bilirubin_uln", "uln"), ("bilirubin_mg_dl", "mg_dl")):
@@ -2012,6 +2051,8 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 gvf = _finite_float(gv) if gv is not None else None
                 if gvf is not None:
                     out["gilberts_bilirubin_max_uln"] = gvf
+        if _cutoffs_are_alternatives(clause_text, section_kind, ("ast_alt_uln", "bilirubin_uln", "bilirubin_mg_dl")):
+            out[ALTERNATIVES_FLAG] = True
         return out
 
     if domain == "cardiac_function":
@@ -2044,12 +2085,17 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
         br_qtc.write(out)
         if qtc_vals:
             out["qtc_max_ms"] = max(qtc_vals)
+        _drop_bounds_offered_both_ways(
+            out, "qtc_max_ms", "target_qtc_min_ms", _cutoffs_are_alternatives(clause_text, section_kind, ("qtc_ms",))
+        )
         m_nyha = COMPILED_THRESHOLDS["nyha_class"].search(clause_text)
         if m_nyha and section_kind == "exclusion":
             spec = m_nyha.group("spec").lower()
             nums = [_ROMAN_TO_INT[t] for t in re.findall(r"\b(?:iv|iii|ii|i|[1234])\b", spec) if t in _ROMAN_TO_INT]
             if nums and min(nums) >= 2:
                 out["nyha_max_allowed"] = min(nums) - 1
+        if _cutoffs_are_alternatives(clause_text, section_kind, ("lvef_pct", "qtc_ms")):
+            out[ALTERNATIVES_FLAG] = True
         return out
 
     if domain == "performance_status":
@@ -2107,6 +2153,8 @@ def extract_domain_thresholds(domain: str, clause_text: str, section_kind: str) 
                 out[f"target_{name}_max_pct"] = sv
             else:
                 out[f"{name}_min_pct"] = sv
+        if _cutoffs_are_alternatives(clause_text, section_kind, ("ecog_score", "karnofsky_score", "lansky_score")):
+            out[ALTERNATIVES_FLAG] = True
         return out
 
     if domain == "prior_malignancy":

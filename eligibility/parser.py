@@ -26,6 +26,7 @@ from eligibility.vocabulary import (
     VOCABULARY_VERSION,
     CompiledRule,
     extract_clause_age_bounds,
+    ALTERNATIVES_FLAG,
     extract_domain_thresholds,
     is_gilberts_allowance_in_clause,
     parse_structured_age_years,
@@ -555,7 +556,8 @@ def _evaluate_clause_for_domain(
                 effect = "exception_permitted"
 
         thresholds = extract_domain_thresholds(domain, matched_seg_text, eff_section)
-        if matched_seg_text != clause.verbatim_text and not thresholds:
+        # The alternatives flag alone is no threshold: the whole clause is read again as before.
+        if matched_seg_text != clause.verbatim_text and not {k for k in thresholds if k != ALTERNATIVES_FLAG}:
             thresholds = extract_domain_thresholds(domain, clause.verbatim_text, eff_section)
         exc_note = _extract_exception_note(raw_text, clause, effect, thresholds)
         return _make_evidence_span(

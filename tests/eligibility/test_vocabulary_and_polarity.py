@@ -965,9 +965,9 @@ def test_every_renal_comparison_in_a_clause_is_read(spec: str) -> None:
 @pytest.mark.parametrize(
     "spec, expected",
     [
-        ("eGFR >= 30 mL/min for women or eGFR >= 60 mL/min for men.", {"egfr_min_ml_min": 30.0}),
+        ("eGFR >= 30 mL/min for women or eGFR >= 60 mL/min for men.", {"egfr_min_ml_min": 30.0, "cutoffs_are_alternatives": True}),
         ("eGFR >= 30 mL/min and eGFR >= 45 mL/min", {"egfr_min_ml_min": 45.0}),
-        ("Creatinine clearance >= 40 mL/min or creatinine clearance >= 50 mL/min", {"crcl_min_ml_min": 40.0}),
+        ("Creatinine clearance >= 40 mL/min or creatinine clearance >= 50 mL/min", {"crcl_min_ml_min": 40.0, "cutoffs_are_alternatives": True}),
     ],
 )
 def test_alternative_renal_comparisons_keep_the_looser_bound(spec: str, expected: dict[str, float]) -> None:
@@ -1001,9 +1001,9 @@ def test_the_join_and_the_section_decide_how_comparisons_combine(
     "spec, expected",
     [
         # Alternatives on opposite sides of one measurement: no bound holds for everyone.
-        ("eGFR < 30 mL/min or eGFR > 60 mL/min.", {}),
+        ("eGFR < 30 mL/min or eGFR > 60 mL/min.", {"cutoffs_are_alternatives": True}),
         # Alternative ranges: their envelope.
-        ("eGFR 15 to 29 mL/min or eGFR 45 to 59 mL/min", {"target_egfr_min_ml_min": 15.0, "target_egfr_max_ml_min": 59.0}),
+        ("eGFR 15 to 29 mL/min or eGFR 45 to 59 mL/min", {"target_egfr_min_ml_min": 15.0, "target_egfr_max_ml_min": 59.0, "cutoffs_are_alternatives": True}),
     ],
 )
 def test_alternative_branches_never_publish_an_impossible_interval(spec: str, expected: dict[str, float]) -> None:
@@ -1016,17 +1016,17 @@ def test_alternative_branches_never_publish_an_impossible_interval(spec: str, ex
     "domain, spec, section, expected",
     [
         # A target range and a barrier comparison as alternatives share one lower bound.
-        ("renal_function", "eGFR 15 to 29 mL/min or eGFR >= 45 mL/min", "inclusion", {"egfr_min_ml_min": 15.0}),
-        ("renal_function", "CrCl 15 to 29 mL/min or CrCl >= 45 mL/min", "inclusion", {"crcl_min_ml_min": 15.0}),
+        ("renal_function", "eGFR 15 to 29 mL/min or eGFR >= 45 mL/min", "inclusion", {"egfr_min_ml_min": 15.0, "cutoffs_are_alternatives": True}),
+        ("renal_function", "CrCl 15 to 29 mL/min or CrCl >= 45 mL/min", "inclusion", {"crcl_min_ml_min": 15.0, "cutoffs_are_alternatives": True}),
         # Exclusion: "and" binds tighter than "or"; eligible = (eGFR >= 30 or >= 60) and eGFR <= 90.
         (
             "renal_function",
             "(eGFR < 30 mL/min and eGFR < 60 mL/min) or eGFR > 90 mL/min",
             "exclusion",
-            {"egfr_min_ml_min": 30.0, "target_egfr_max_ml_min": 90.0},
+            {"egfr_min_ml_min": 30.0, "target_egfr_max_ml_min": 90.0, "cutoffs_are_alternatives": True},
         ),
         # Excluding only where both hold, an impossible pair, bounds nobody.
-        ("renal_function", "eGFR < 30 mL/min and eGFR > 90 mL/min", "exclusion", {}),
+        ("renal_function", "eGFR < 30 mL/min and eGFR > 90 mL/min", "exclusion", {"cutoffs_are_alternatives": True}),
     ],
 )
 def test_clause_logic_combines_bounds_by_side_and_grouping(
@@ -1039,4 +1039,62 @@ def test_clause_logic_combines_bounds_by_side_and_grouping(
 
 def test_clause_logic_reaches_the_full_text_parse() -> None:
     p = parse_eligibility_text("Inclusion Criteria:\n- eGFR 15 to 29 mL/min or eGFR >= 45 mL/min.\n")
-    assert p.domains["renal_function"].extracted_thresholds == {"egfr_min_ml_min": 15.0}
+    assert p.domains["renal_function"].extracted_thresholds == {"egfr_min_ml_min": 15.0, "cutoffs_are_alternatives": True}
+
+
+@pytest.mark.parametrize(
+    "domain, spec, section, expected",
+    [
+        # Owner's reading C (#134): different measurements keep their cutoffs as written, flagged as
+        # alternatives; a participant may meet only one of them.
+        (
+            "renal_function",
+            "eGFR >= 60 mL/min/1.73m2 or creatinine clearance >= 50 mL/min",
+            "inclusion",
+            {"egfr_min_ml_min": 60.0, "crcl_min_ml_min": 50.0, "cutoffs_are_alternatives": True},
+        ),
+        (
+            "performance_status",
+            "ECOG 0-1 or Karnofsky >= 70",
+            "inclusion",
+            {"ecog_max_allowed": 1, "karnofsky_min_pct": 70.0, "cutoffs_are_alternatives": True},
+        ),
+        # Excluded only where both hold: either eligible side admits a participant.
+        (
+            "renal_function",
+            "eGFR < 30 mL/min and serum creatinine > 2 mg/dL",
+            "exclusion",
+            {"egfr_min_ml_min": 30.0, "creatinine_max_mg_dl": 2.0, "cutoffs_are_alternatives": True},
+        ),
+        # An exclusion's "or" excludes either, so its cutoffs all apply: no flag.
+        (
+            "cardiac_function",
+            "QTcF > 470 ms or NYHA functional class III or IV heart failure",
+            "exclusion",
+            {"qtc_max_ms": 470.0, "nyha_max_allowed": 2},
+        ),
+        # An upper and a lower limit of one measurement offered as alternatives: neither, never an
+        # impossible range (QTc, AST/ALT).
+        ("cardiac_function", "QTc < 450 ms or QTc > 500 ms", "inclusion", {"cutoffs_are_alternatives": True}),
+        ("hepatic_function", "AST < 2.5 x ULN or AST > 5 x ULN", "inclusion", {"cutoffs_are_alternatives": True}),
+        # One cutoff, and an "or" inside a qualifier: no flag.
+        ("renal_function", "eGFR >= 60 mL/min", "inclusion", {"egfr_min_ml_min": 60.0}),
+        (
+            "renal_function",
+            "eGFR calculated using CKD-EPI or MDRD and eGFR >= 60 mL/min",
+            "inclusion",
+            {"egfr_min_ml_min": 60.0},
+        ),
+    ],
+)
+def test_alternative_cutoffs_are_kept_as_written_and_flagged(
+    domain: str, spec: str, section: str, expected: dict[str, object]
+) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    assert extract_domain_thresholds(domain, spec, section) == expected
+
+
+def test_alternatives_flag_reaches_the_full_text_parse() -> None:
+    p = parse_eligibility_text("Inclusion Criteria:\n- QTc < 450 ms or QTc > 500 ms\n")
+    assert p.domains["cardiac_function"].extracted_thresholds == {"cutoffs_are_alternatives": True}
