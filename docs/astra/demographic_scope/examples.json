@@ -1,0 +1,32 @@
+[
+  {
+    "version": 1, "submission_number": "K990001",
+    "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "cohort_id": "validation", "field": "sex", "reported": "Y",
+    "scope": "whole_cohort", "population": "All validation patients",
+    "denominator": 120, "unit": "patients", "unknown_count": 0,
+    "source_label": "Sex",
+    "quote": "Sex of all 120 validation patients: Female 70, Male 50, Unknown 0.",
+    "page": "Summary 6 of 8"
+  },
+  {
+    "version": 1, "submission_number": "K990001",
+    "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "cohort_id": "validation/site-2", "field": "race", "reported": "partial",
+    "scope": "subgroup", "population": "Validation patients at site 2 only",
+    "denominator": 30, "unit": "patients", "unknown_count": null,
+    "source_label": "Race",
+    "quote": "Race at site 2 (30 validation patients): Asian 20%, White 60%.",
+    "page": "Summary 7 of 8"
+  },
+  {
+    "version": 1, "submission_number": "DEN990002",
+    "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "cohort_id": "test-a-and-b", "field": "ethnicity", "reported": "Y",
+    "scope": "pooled", "population": "All validation images from test sets A and B",
+    "denominator": 900, "unit": "images", "unknown_count": 890,
+    "source_label": "Ethnicity",
+    "quote": "Ethnicity for all 900 images, test sets A and B combined: Hispanic 5, Non-Hispanic 5, Unknown 890.",
+    "page": "12"
+  }
+]
