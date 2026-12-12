@@ -1,0 +1,8 @@
+group,submission_number,category,fields,reason,document_url
+increment95,K262127,unreadable,sex age,"Sex and age evidence appears only on image pages 6-7 (no text layer), so no text-layer quote is possible.",https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262127.pdf
+increment95,K262452,unreadable,sex,"Sex: the only qualifying evidence (Gender Male/Female/Unknown subgroup DSC rows in Tables 4-5) is on PDF page 21, which has no text layer.",https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262452.pdf
+increment95,K260567,unreadable,sex race ethnicity age,"Summary pages 5-6 are scans with no text layer, so no N can be recorded without OCR.",https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260567.pdf
+increment95,K260852,out of scope,sex age,"Gender and age are reported only for pooled training and validation data of each AI feature, so it cannot be told whether they describe the validation sets. One feature's data recorded neither, so partial at most if pooled figures are accepted.",https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260852.pdf
+increment95,K260980,no summary document,sex race ethnicity age,"No summary document. The release page lists only a 510(k) Statement, which carries no study description.",
+increment95,K260382,other,sex race ethnicity age,"The summary prints K260328, not this submission number (K260382), so it cannot be verified as this submission's summary. Device name and predicate match, so a transposition typo is likely; needs a coordinator decision.",https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260382.pdf
+increment95,K260192,unreadable,sex race ethnicity age,"Summary pages 5-7 are scans with no text layer, so no quote can be checked and no N can be recorded without OCR.",https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260192.pdf

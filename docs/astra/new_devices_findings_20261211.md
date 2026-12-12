@@ -1,6 +1,6 @@
 # Demographic reporting in 281 FDA AI device submissions
 
-**All four gaps hold among assessed submissions. The evidence cannot establish them for all 281.** The latest 95 decisions account for 33.8% of the cohort, and all 95 await document review.
+**All four gaps hold among assessed submissions, and they now hold when every blank counts as no disclosure.** The latest 95 decisions account for 33.8% of the cohort. Their [original FDA PDFs](pdf_review/README.md) were read on December 12, and 88 of the 95 have all four fields assessed.
 
 ## 1. December 11 list
 
@@ -12,39 +12,39 @@ The [FDA CSV downloaded December 11, 2026](../../data/fda_source/README.md) matc
 
 ## 3. The 95 additions
 
-The [uncoded list](../../data/new_devices_astra_20261211_increment.csv) contains 94 510(k) submissions and one PMA. There were 37 decisions in July, 24 in August and 34 in September. Radiology accounts for 65 of 95.
+The [frozen list](../../data/new_devices_astra_20261211_increment.csv) contains 94 510(k) submissions and one PMA. There were 37 decisions in July, 24 in August and 34 in September. Radiology accounts for 65 of 95.
 
-The proxy denied a connection to FDA’s document host before FDA responded. No local copies were available. Each pending row records the reason and leaves the four demographic fields blank.
+FDA’s document host answered on December 12, 2026. The [PDF review](pdf_review/README.md) read all 95 from the original PDFs under the same evidence rules. Every decision falls between July 1 and September 30, after the September list’s newest decision on June 29, so none is an older device added late. **88 of 95 have all four fields assessed.** K260980 has no summary, K260192 and K260567 are scanned summaries without a text layer, and K260382’s summary prints another number. Three more have one or two blank fields.
 
 ## 4. Reporting rates and gaps
 
-Of the [281 submissions](../../data/new_devices_astra_20261211_all281.csv), 155 have all four fields assessed, one has age only and 125 have no assessment. The 95 additions increase the number of unknowns. They contribute no observations to the assessed rates.
+Of the [281 submissions](../../data/new_devices_astra_20261212_all281.csv), 243 have all four fields assessed, four have some and 34 have none. The 95 additions contribute 88 fully assessed submissions.
 
 | Field | New, reported/assessed (95% interval) | Historical sample, reported/assessed (95% interval) | New, blanks counted as N |
 |---|---:|---:|---:|
-| Sex or gender | 68/155 · 43.9% (36.3–51.7) | 38/132 · 28.8% (21.8–37.0) | 68/281 · 24.2% |
-| Race | 35/155 · 22.6% (16.7–29.8) | 15/132 · 11.4% (7.0–17.9) | 35/281 · 12.5% |
-| Ethnicity | 31/155 · 20.0% (14.5–27.0) | 13/132 · 9.8% (5.8–16.1) | 31/281 · 11.0% |
-| Age | 77/156 · 49.4% (41.6–57.1) | 47/132 · 35.6% (28.0–44.1) | 77/281 · 27.4% |
+| Sex or gender | 105/243 · 43.2% (37.1–49.5) | 38/132 · 28.8% (21.8–37.0) | 105/281 · 37.4% |
+| Race | 49/246 · 19.9% (15.4–25.4) | 15/132 · 11.4% (7.0–17.9) | 49/281 · 17.4% |
+| Ethnicity | 46/246 · 18.7% (14.3–24.0) | 13/132 · 9.8% (5.8–16.1) | 46/281 · 16.4% |
+| Age | 123/245 · 50.2% (44.0–56.4) | 47/132 · 35.6% (28.0–44.1) | 123/281 · 43.8% |
 
-The [stored review rates](december/rates.csv) count Y and partial as reported. Wilson intervals describe assessed submissions only. The [panel](december/panel.png) and [decision-year](december/year.png) figures show inventory totals alongside reporting counts and assessed denominators.
+The [stored review rates](pdf_review/rates.csv) count Y and partial as reported. Wilson intervals describe assessed submissions only. The [panel](pdf_review/panel.png) and [decision-year](pdf_review/year.png) figures show inventory totals alongside reporting counts and assessed denominators.
 
-**With one blinded coder on both sides**, the assessed gaps range from +11.6 to +16.2 percentage points. Counting all blanks as N in both groups brings every interval across zero. This sensitivity check shows how much the answer depends on unavailable evidence. It does not classify the missing documents.
+**With the blinded second reading for the 186 and the historical sample**, and one reading for the 95, the assessed gaps range from +9.1 to +16.7 percentage points. Counting all blanks as N in both groups no longer brings any interval across zero. In December it brought all four across. This sensitivity check shows how much the answer depends on unavailable evidence. It does not classify the missing documents.
 
 | Field | Assessed gap, points (95% interval) | All blanks as N, points (95% interval) |
 |---|---:|---:|
-| Sex or gender | +16.1 (5.1–26.4) | −0.4 (−9.3–7.8) |
-| Race | +11.6 (3.0–19.8) | +2.8 (−3.8–8.5) |
-| Ethnicity | +11.7 (3.6–19.5) | +3.7 (−2.5–9.0) |
-| Age | +16.2 (4.9–26.9) | −2.2 (−11.4–6.6) |
+| Sex or gender | +15.4 (5.3–24.6) | +12.7 (3.4–21.3) |
+| Race | +9.1 (1.4–15.9) | +7.7 (0.8–13.8) |
+| Ethnicity | +10.4 (3.1–16.8) | +9.0 (2.5–14.8) |
+| Age | +16.7 (6.4–26.4) | +14.2 (4.5–23.2) |
 
-[Differences](december/comparisons.csv) use the locked second reading, new minus historical, with Newcombe 95% intervals. Counting blanks as N uses 281 and 150 submissions. Requiring full reporting (Y only) leaves only the assessed sex gap above zero throughout its interval, +9.1 points (0.7–17.2).
+[Differences](pdf_review/comparisons.csv) use the locked second reading, new minus historical, with Newcombe 95% intervals. Counting blanks as N uses 281 and 150 submissions. Requiring full reporting (Y only) leaves the assessed sex gap above zero throughout its interval, +9.2 points (1.4–16.1). Race, +5.1 (0.21–9.3), and ethnicity, +5.0 (0.15–9.3), stay barely above zero. Age, +3.5 (−5.6–11.9), includes zero. The [December estimates](december/comparisons.csv) remain for comparison.
 
-![How unassessed fields affect the four reporting gaps](december/gaps.png)
+![How unassessed fields affect the four reporting gaps](pdf_review/gaps.png)
 
 ## 5. Source status
 
-The December 11 download replaces the September list for membership. **Original PDF verification remains open.** The [20 sampled findings](original_pdf_sample.csv) still have no original-page checks. All 211 stored positive or partial quotations matched archived text. A separate [random recheck](december/recheck.csv) confirmed 28 citations without rating or quote corrections.
+The December 11 download replaces the September list for membership. **The 20 original-page checks are complete.** [Nineteen archived quotes](pdf_review/original_pdf_check.csv) match the original PDFs, and one quote differs: DEN250014 race sits on printed page 9, not 8. The same pages suggest DEN250014 age could become Y, which awaits a separate recalculation. All 211 stored positive or partial quotations matched archived text. A separate [random recheck](december/recheck.csv) confirmed 28 citations without rating or quote corrections.
 
 <details>
 <summary>Earlier cohorts, agreement and schema proposal</summary>
