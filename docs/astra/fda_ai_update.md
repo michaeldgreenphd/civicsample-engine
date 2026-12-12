@@ -28,7 +28,7 @@ python scripts/fda_ai_update.py --out "$HOME/fda-review" --limit 150
 
 The default fetches the [list page](https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices) and follows its labelled CSV link. It requires a dated label, preferring an explicit last update over “Content current as of”. Check the recorded label in `run.json`. A footer dates the page and can lag a file revision. The directory name records the UTC download date, update date and raw digest prefix. The raw page and CSV, source URL, full SHA-256, code version, exclusions and counts stay together.
 
-- Add `--queue-only` for list and diff only. Use `--snapshot FILE --source-url URL --last-updated YYYY-MM-DD --downloaded-on YYYY-MM-DD` to reuse original list bytes and dates. A snapshot alone still requests documents.
+- Add `--queue-only` for list and diff only. Use `--snapshot FILE --source-url URL --last-updated YYYY-MM-DD --downloaded-on YYYY-MM-DD` to reuse original list bytes and dates. For a saved download with no verified page date, use `--update-date-unknown` in place of `--last-updated`. Supply `--expected-sha256 HEX` to check the source before parsing. A snapshot alone still requests documents.
 - Pass each **accepted** increment as `--completed ledger.csv`, a one-column file headed `submission_number`. Omit pending IDs so they return on the next run. Use a separate output root for a changed baseline or ledger. Never feed an unreviewed queue back as accepted.
 - Optionally use `--sample-existing 150 --seed 20261211` for a reproducible simple random comparison drawn from sorted unique baseline IDs before document retrieval. Keep the resulting draw. Use the same seed and unchanged baseline for a fixed comparison.
 - Verify row counts, `duplicates` and `absent_from_current`. Malformed IDs, invalid dates, conflicting duplicates, changed headers or a missing date label stop the run. Inspect the source before changing the parser. Disappearances never remove history.
@@ -53,6 +53,8 @@ python scripts/fda_ai_rates.py --existing data/ai-ml-enabled-devices-csv_2026030
 Set `RUN` to the directory printed by the update command. The evidence check validates source digests, text, page and length, then prints a 10% sample rounded up. Review each cited field before regenerating figures. The rates script uses only classified fields and also emits strict Y-only estimates. No output is automatically published.
 
 ## Replaying the December archive
+
+The [December 11 download](../../data/fda_source/README.md) supersedes the earlier list for current membership. The steps below reproduce the original September archive and its transcript review.
 
 The [run record](run_20261211.json) and [notes](../../data/new_devices_astra_20261211_notes.md) identify the exact list, transcript revision and exceptions. Four supplements have no transcript.
 

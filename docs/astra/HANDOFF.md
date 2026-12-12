@@ -1,30 +1,59 @@
-# FDA source verification · draft PR #136
+# December 11 FDA review · draft PR #136
 
-**Keep the September 4 caveat.** The [findings](new_devices_findings_20261211.md)
-use the archived list and transcripts. The required Chrome profile could not be reached for the live check.
+## 1. Source file
 
-## 1. Current list
+The [original download](../../data/fda_source/README.md) passed the supplied
+SHA-256 check. It contains 1,709 unique IDs with decisions from September 29,
+1995 through September 30, 2026. The attached file establishes membership for
+the December 11 download.
 
-Resume only in the connected Chrome profile after confirming the requested
-account. Stay on FDA and AccessData, with no sign-ins or forms. Stop at any
-bot check and record the page. Save the original file and its provenance
-in the [source directory](../../data/fda_source/README.md).
+## 2. Submission changes
 
-## 2. Missing submissions
+The [monthly update](../../scripts/fda_ai_update.py) found **281 missing from
+March**. All 186 prior additions remain listed. The [change record](december/list_changes.json)
+identifies 95 additions and zero removals since September 4. Rerun
+`python scripts/fda_ai_december.py` from the engine root to rebuild this review
+offline. Preserve the raw CSV bytes, including mixed line endings.
 
-The last confirmed count is 186. Stop the comparison if the list date is
-September 4, 2026 or earlier. For a newer list, use the offline comparison
-in the source README. Report additions, removals and the subset of the 186
-that disappeared. Retain prior records.
+## 3. Uncoded queue
 
-## 3. New reviews
+All [95 additions](../../data/new_devices_astra_20261211_increment.csv) await
+submission-specific evidence. A proxy refused the connection to
+`www.accessdata.fda.gov` for K254302 with HTTP 403 on both attempts. The
+same host serves the other 94 summaries. They were not requested individually.
 
-The new queue is undetermined. For each new ID, verify the submission on
-the original summary and apply the [review rules](fda_ai_update.md#evidence-rules).
-Give each Y or partial up to 40 verbatim words and a page. A negative needs
-a complete reading. Keep unresolved fields blank with a reason.
+Once that host is accessible, retrieve only the listed 95 summaries using
+the authorized script. Start with the 65 radiology and 10 cardiovascular IDs.
+Apply the [same evidence rules](fda_ai_update.md#evidence-rules), including a
+complete read for N and a verbatim quote of at most 40 words plus page for
+every Y or partial. Keep the frozen rows intact. Save subsequent decisions
+in a new keyed review and rerun the comparisons after checking the quotes.
 
-## 4. Original PDF check
+## 4. Reporting gaps
+
+All four full-or-partial gaps remain positive among assessed submissions.
+When every blank counts as N in both cohorts, all four intervals include zero.
+Use the [two estimates together](december/gaps.png). Avoid a claim about
+July–September reporting until those documents have been assessed.
+[Tables and figures](new_devices_findings_20261211.md) distinguish the
+stored labels from the single-coder comparison.
+
+## 5. Original documents
+
+The September list limitation is retired. **0 of 20 original PDF checks
+are complete.** This separate audit still requires the requested connected
+Chrome profile. Confirm the account first. Stay on FDA and AccessData,
+with no sign-ins or forms. Stop at any CAPTCHA or bot check and record the page.
+
+The separate [transcript recheck](december/recheck.csv) used seed 20261211
+to sample 29 of the 281 IDs in CSV order. Twenty transcripts were available
+and nine cases remained blank. All 28 positive citations matched their text
+and printed page markers. No ratings or quotes changed. For K253720, keep
+the 68-subject EF pool separate from the 50-patient Echo test on page 14.
+Check the differing Auto OB counts on pages 15–16 against the original before
+using them as patient denominators.
+
+### How to resume the PDF check
 
 [Twenty findings](original_pdf_sample.csv) are fixed before retrieval.
 Reproduce the draw with Python 3.11 from the repository root, using a new
@@ -53,10 +82,3 @@ printed page with the original label. Cover letters can shift file pages.
 Blank outcomes mean unchecked. Record corrections in the sample by submission
 and field, leaving the original rows intact. If a correction changes a rating,
 flag it for a separate recalculation before release.
-
-## 5. Disagreements
-
-Resolved. The [27 field differences](agreement/disagreements.csv) comprise
-seven differences in assigned ratings and 20 with only one rating. Use
-the 524 jointly rated pairs for the three-category agreement analysis and
-all 600 pairs for the comparison that includes unassessed.

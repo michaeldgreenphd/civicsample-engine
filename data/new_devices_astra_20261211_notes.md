@@ -1,8 +1,8 @@
 # FDA device update · December 11, 2026
 
-**Original 150-submission review.** The [follow-up](../docs/astra/new_devices_findings_20261211.md) covers [all 186](new_devices_astra_20261211_all186.csv), with [submission-level reasons](../docs/astra/agreement/unassessed.csv) and [recheck results](../docs/astra/agreement/recheck.csv). Counts below describe the first pass.
+**Current update.** The [December 11 download](fda_source/README.md) expands the [review queue to 281](new_devices_astra_20261211_all281.csv). The [95 additions](new_devices_astra_20261211_increment.csv) await documents. See the [findings](../docs/astra/new_devices_findings_20261211.md) for current intervals and the [handoff](../docs/astra/HANDOFF.md) for outstanding PDF checks.
 
-**Provisional.** No live FDA download or original PDF was possible. The cloud proxy returned HTTP 403 for both FDA hosts. The running environment could not grant an exception. “New” means absent from the March inventory and present in the September archive. The newest 150 as of December could differ.
+**Original review record.** The counts below describe the first 150 of [186 September additions](new_devices_astra_20261211_all186.csv). The [individual reasons](../docs/astra/agreement/unassessed.csv) and [recheck results](../docs/astra/agreement/recheck.csv) cover that review. Its evidence comes from archived transcripts.
 
 [150 selected submissions](new_devices_astra_20261211.csv) · [36 remaining](new_devices_astra_20261211_remaining.csv) · [Findings](../docs/astra/new_devices_findings_20261211.md) · [Monthly procedure and three example rows](../docs/astra/fda_ai_update.md) · [Run metadata](../docs/astra/run_20261211.json)
 

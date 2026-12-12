@@ -1,33 +1,55 @@
-# Demographic reporting in 186 FDA device submissions
+# Demographic reporting in 281 FDA AI device submissions
 
-**All four reporting gaps survived the blinded comparison** when partial disclosures counted. Across all 186, **only sex** retained a clear gap when one coder rated both groups and we required full reporting.
+**All four gaps hold among assessed submissions. The evidence cannot establish them for all 281.** The latest 95 decisions account for 33.8% of the cohort, and all 95 await document review.
 
-## FDA source verification
+## 1. December 11 list
 
-### 1. Current list
+The [FDA CSV downloaded December 11, 2026](../../data/fda_source/README.md) matched the supplied SHA-256. It contains 1,709 distinct submission numbers with final decisions from September 29, 1995 through September 30, 2026.
 
-**Keep the September 4 caveat.** The required Chrome profile was unavailable.
-No live [FDA list or download metadata](../../data/fda_source/README.md) was obtained.
-The [September 4, 2026 archive](../../data/new_devices_astra_20261211_notes.md) remains the source for these estimates. Do not publish them as verified FDA results.
+## 2. Changes since September 4
 
-### 2. Missing submissions
+**281 IDs are missing from the March inventory**, up from 186. The December file retained all 1,614 September IDs, including all 186 under review. [All 95 additions](december/list_changes.json) are new to the review. None dropped off. Two March IDs, DEN200030 and K243042, remain absent from both later lists.
 
-Of the 1,614 September IDs, 1,428 were already in the March inventory and **186 were missing from March**.
-The current count, additions, removals and continued listing of the 186 are unknown.
+## 3. The 95 additions
 
-### 3. Newly found submissions
+The [uncoded list](../../data/new_devices_astra_20261211_increment.csv) contains 94 510(k) submissions and one PMA. There were 37 decisions in July, 24 in August and 34 in September. Radiology accounts for 65 of 95.
 
-No new comparison was possible. The review still covers the [186 archived submissions](../../data/new_devices_astra_20261211_all186.csv).
+The proxy denied a connection to FDA’s document host before FDA responded. No local copies were available. Each pending row records the reason and leaves the four demographic fields blank.
 
-### 4. Original PDF check
+## 4. Reporting rates and gaps
 
-**0 of 20 verified.** The [fixed sample](original_pdf_sample.csv) spans 20 submissions.
-All outcomes are pending. No correction is supported by an original PDF yet.
-The earlier [transcript rechecks](agreement/recheck.csv) remain separate.
+Of the [281 submissions](../../data/new_devices_astra_20261211_all281.csv), 155 have all four fields assessed, one has age only and 125 have no assessment. The 95 additions increase the number of unknowns. They contribute no observations to the assessed rates.
 
-We sampled without replacement from the original 170 findings (92 Y and 78 partial) using Python seed 20261212. The 41 findings added later were outside the draw.
+| Field | New, reported/assessed (95% interval) | Historical sample, reported/assessed (95% interval) | New, blanks counted as N |
+|---|---:|---:|---:|
+| Sex or gender | 68/155 · 43.9% (36.3–51.7) | 38/132 · 28.8% (21.8–37.0) | 68/281 · 24.2% |
+| Race | 35/155 · 22.6% (16.7–29.8) | 15/132 · 11.4% (7.0–17.9) | 35/281 · 12.5% |
+| Ethnicity | 31/155 · 20.0% (14.5–27.0) | 13/132 · 9.8% (5.8–16.1) | 31/281 · 11.0% |
+| Age | 77/156 · 49.4% (41.6–57.1) | 47/132 · 35.6% (28.0–44.1) | 77/281 · 27.4% |
 
-### 5. Why 27 disagreements appear as seven
+The [stored review rates](december/rates.csv) count Y and partial as reported. Wilson intervals describe assessed submissions only. The [panel](december/panel.png) and [decision-year](december/year.png) figures show inventory totals alongside reporting counts and assessed denominators.
+
+**With one blinded coder on both sides**, the assessed gaps range from +11.6 to +16.2 percentage points. Counting all blanks as N in both groups brings every interval across zero. This sensitivity check shows how much the answer depends on unavailable evidence. It does not classify the missing documents.
+
+| Field | Assessed gap, points (95% interval) | All blanks as N, points (95% interval) |
+|---|---:|---:|
+| Sex or gender | +16.1 (5.1–26.4) | −0.4 (−9.3–7.8) |
+| Race | +11.6 (3.0–19.8) | +2.8 (−3.8–8.5) |
+| Ethnicity | +11.7 (3.6–19.5) | +3.7 (−2.5–9.0) |
+| Age | +16.2 (4.9–26.9) | −2.2 (−11.4–6.6) |
+
+[Differences](december/comparisons.csv) use the locked second reading, new minus historical, with Newcombe 95% intervals. Counting blanks as N uses 281 and 150 submissions. Requiring full reporting (Y only) leaves only the assessed sex gap above zero throughout its interval, +9.1 points (0.7–17.2).
+
+![How unassessed fields affect the four reporting gaps](december/gaps.png)
+
+## 5. Source status
+
+The December 11 download replaces the September list for membership. **Original PDF verification remains open.** The [20 sampled findings](original_pdf_sample.csv) still have no original-page checks. All 211 stored positive or partial quotations matched archived text. A separate [random recheck](december/recheck.csv) confirmed 28 citations without rating or quote corrections.
+
+<details>
+<summary>Earlier cohorts, agreement and schema proposal</summary>
+
+### Why 27 disagreements appear as seven
 
 **Seven ratings differed where both readings assigned a label.** Five differed
 between Y and partial. Two ethnicity ratings changed from partial to N because
@@ -45,7 +67,7 @@ only one reading, bringing the total to **27 across 12 submissions**.
 
 [Three-category κ](agreement/agreement.csv) uses only paired Y, partial or N ratings and 20,000 paired bootstrap draws per field. The full comparison includes 56 pairs left blank by both readings and the 20 one-sided ratings, giving 573/600 matches overall.
 
-## Reporting in the original 150 and the historical sample
+### Reporting in the original 150 and the historical sample
 
 | Field | Original new | Existing stored | Existing recoded | New recoded | One coder, new minus existing in points (95% interval) |
 |---|---:|---:|---:|---:|---:|
@@ -58,7 +80,7 @@ Five blinded assistant readers prepared evidence. One separate blinded assistant
 
 Holding the original new group fixed, replacing the historical labels changed the gaps from +13.6 to +14.5 points for sex, +11.8 to +12.8 for race, +11.8 to +13.4 for ethnicity and +12.8 to +14.3 for age. [All three comparisons](agreement/comparisons.csv) cleared zero on all four fields.
 
-## What happens when unassessed fields count as missing disclosures?
+### What happens when unassessed fields count as missing disclosures?
 
 [Individual reasons and affected fields](agreement/unassessed.csv) cover the original 43 submissions and six additional cases. Most “other” cases lack a printed page or have conflicting identifiers.
 
@@ -78,7 +100,7 @@ Holding the original new group fixed, replacing the historical labels changed th
 
 The [sensitivity check](agreement/sensitivity.csv) uses the original labels and changes only the denominator. K253649 retains its age evidence while the other three fields remain unresolved.
 
-## The remaining 36 and all 186
+### The remaining 36 and all 186
 
 Thirty of the final 36 were assessable. Three PMA supplements lacked transcripts, one table was missing and two studies pooled training and validation. In the [expanded cohort](../../data/new_devices_astra_20261211_all186.csv), **23/155** disclosed something about every field. Only **6/155** reported all four fully, and **79/155** disclosed none.
 
@@ -95,9 +117,11 @@ The [panel](agreement/figures/panel.png) and [decision-year](agreement/figures/y
 
 All 41 positive fields in the final 36 matched the archived text and had a page label. Reopening four randomly selected transcripts confirmed all eight positive citations.
 
-## Scope, denominators and unknown counts
+### Scope, denominators and unknown counts
 
 [Draft PR #137](https://github.com/michaeldgreenphd/civicsample-engine/pull/137) adds a proposed schema, migration note and three fictional rows. K254131 reported ethnicity but marked it unknown for **849 of 850** full-field mammography images. A field can be fully tabulated yet tell readers almost nothing about representation.
+
+</details>
 
 ## HANDOFF.md
 

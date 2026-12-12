@@ -188,15 +188,21 @@ def transcript(sn: str, texts: Path, directory: Path, base_url: str) -> Row:
 def run(args: argparse.Namespace, session: requests.Session) -> Path:
     if args.snapshot:
         page, raw, url = b'', args.snapshot.read_bytes(), args.source_url
-        updated, downloaded, label = args.last_updated, args.downloaded_on, 'supplied from archive'
+        updated, downloaded = args.last_updated, args.downloaded_on
+        if not updated and not getattr(args, 'update_date_unknown', False):
+            raise ValueError('missing list update date')
+        label = 'supplied from archive' if updated else 'FDA update date not supplied'
     else:
         page, raw, url, updated, label = download(session)
         downloaded = datetime.fromisoformat(acquire.now()).date()
-    if updated > downloaded:
+    if updated and updated > downloaded:
         raise ValueError('list update postdates download')
     digest = acquire.sha256(raw)
+    if getattr(args, 'expected_sha256', None) and digest != args.expected_sha256:
+        raise ValueError('FDA snapshot SHA-256 mismatch')
     mode = 'transcripts' if args.texts else 'queue' if args.queue_only else 'pdf'
-    directory = args.out / f'downloaded_{downloaded}_updated_{updated}_{digest[:12]}' / mode
+    stamp = updated.isoformat() if updated else 'unknown'
+    directory = args.out / f'downloaded_{downloaded}_updated_{stamp}_{digest[:12]}' / mode
     source = directory / 'list.csv'
     acquire.write_atomic(source, raw)
     if page:
@@ -233,7 +239,7 @@ def run(args: argparse.Namespace, session: requests.Session) -> Path:
                 code_sha256={p.name: inventory.sha256_file(p) for p in code},
                 baseline_sample=len(historical), seed=args.seed, mode=mode,
                 source_url=url, page_url=LIST_PAGE if page else None, downloaded_on=str(downloaded),
-                last_updated=str(updated), update_label=label, sha256=digest,
+                last_updated=updated.isoformat() if updated else None, update_label=label, sha256=digest,
                 source_rows=sum(x['n_source_rows'] for x in current.values()), unique=len(current),
                 baseline_sha256=inventory.sha256_file(args.baseline), baseline_unique=len(existing),
                 completed_sha256=[inventory.sha256_file(p) for p in args.completed],
@@ -274,7 +280,11 @@ def main() -> None:
     parser.add_argument('--sample-existing', type=int, default=0, help='simple random baseline comparison')
     parser.add_argument('--seed', type=int, help='required when sampling existing submissions')
     parser.add_argument('--snapshot', type=Path, help='replay saved FDA CSV instead of downloading')
-    parser.add_argument('--last-updated', type=date.fromisoformat)
+    stamp = parser.add_mutually_exclusive_group()
+    stamp.add_argument('--last-updated', type=date.fromisoformat)
+    stamp.add_argument('--update-date-unknown', action='store_true',
+                       help='saved snapshot with a known download date but no FDA publication date')
+    parser.add_argument('--expected-sha256', help='verify the exact list bytes before parsing or saving')
     parser.add_argument('--downloaded-on', type=date.fromisoformat)
     parser.add_argument('--source-url')
     mode = parser.add_mutually_exclusive_group()
@@ -286,8 +296,11 @@ def main() -> None:
         parser.error('use a nonnegative sample size and provide --seed for a sample')
     if args.limit < 0:
         parser.error('negative review count')
-    if args.snapshot and not (args.last_updated and args.downloaded_on and args.source_url):
-        parser.error('--snapshot requires --last-updated, --downloaded-on and --source-url')
+    if args.update_date_unknown and not args.snapshot:
+        parser.error('--update-date-unknown is only for a saved snapshot')
+    if args.snapshot and not ((args.last_updated or args.update_date_unknown)
+                              and args.downloaded_on and args.source_url):
+        parser.error('supply --downloaded-on, --source-url and either --last-updated or --update-date-unknown')
     with requests.Session() as session:
         session.headers['User-Agent'] = acquire.USER_AGENT
         print(run(args, session))
