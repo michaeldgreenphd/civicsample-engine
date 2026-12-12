@@ -47,6 +47,14 @@ the industry-sponsor female-enrollment analyses from the standalone R pipeline
     - compact per-trial rows so the frontend can recompute the heatmap and
       time-trend medians under the dashboard's global filters,
     - the top-10 sponsor list (by cohort volume) + "Other Industry",
+    - the full company list for the Sponsors menu, in which a sponsor that
+      reads as an individual person is listed by category, not by name:
+      "Individual sponsors" once a person has reviewed it, "Names not shown
+      (may be people)" while the screen flags it and nobody has
+      (sponsors/individual_sponsors.py, reviewed list
+      sponsors/individual_sponsor_reviews.csv). The top ten are never
+      hidden; the build stops instead. The individual_sponsors block records
+      the counts by state, the screen version and the list's sha256,
     - the heatmap's condition axis (top secondary categories by volume,
       excluding sex-specific categories, mirroring the Rmd's exclusion of
       sex-specific conditions),
@@ -77,6 +85,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src import condition_placements, full_records  # noqa: E402
+from sponsors import individual_sponsors  # noqa: E402
 
 MIN_CELL = 10          # heatmap cells below this many trials are uncolored (Rmd ppr_min_cell)
 TOP_N_SPONSORS = 10
@@ -228,6 +237,76 @@ def assign_industry_company(rec):
     return None, None
 
 
+def industry_company_literals(rec: dict[str, Any], company: str) -> list[str]:
+    """The registered sponsor names behind `company` on this trial: the lead
+    sponsor's name when the company came from the lead, else every INDUSTRY
+    collaborator name that canonicalizes to it. The individual-sponsor screen
+    reads these because canon_sponsor strips the legal suffix ("Acme Inc" ->
+    "Acme") that marks a name as an organization."""
+    if (rec.get("sponsor_class") or "").upper() == "INDUSTRY" and rec.get("lead_sponsor_name"):
+        return [rec["lead_sponsor_name"]]
+    return sorted({c.get("name") for c in (rec.get("collaborators") or [])
+                   if (c.get("class") or "").upper() == "INDUSTRY" and c.get("name")
+                   and canon_sponsor(c.get("name")) == company})
+
+
+def shown_companies(rows: list[dict[str, Any]], reviews: dict[str, individual_sponsors.Review],
+                    reviews_sha256: str) -> tuple[list[str], list[int], dict[str, str], dict[str, Any]]:
+    """The volume-ranked company list as the site shows it.
+
+    The first TOP_N_SPONSORS companies by cohort volume are the named-sponsor
+    set and are listed by name; the build stops if the individual-sponsor rule
+    would hide one of them, because the adjusted models name them. Below them,
+    a company that a person reviewed as an individual is listed in the pooled
+    entry "Individual sponsors", and one the screen flags that nobody has
+    reviewed yet in "Names not shown (may be people)"
+    (sponsors/individual_sponsors.py). Those entries take their place in the
+    volume ranking below the top ten. Only the list changes: every entry below
+    the top ten already pools into "Other Industry" in every statistic.
+
+    Returns (companies, company_n, shown name of each company, report). The
+    report holds counts by state, never a name.
+    """
+    counts: dict[str, int] = defaultdict(int)
+    literals: dict[str, set[str]] = defaultdict(set)
+    for r in rows:
+        counts[r["company"]] += 1
+        literals[r["company"]].update(r.get("company_literals") or ())
+    clash = sorted(c for c in counts if c in individual_sponsors.CATEGORY_LABELS)
+    if clash:
+        raise ValueError(f"a company is named like a category label and would merge into it: {clash}")
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    top = [c for c, _ in ranked[:TOP_N_SPONSORS]]
+    state = {c: individual_sponsors.classify(c, literals[c], reviews) for c in counts}
+    hidden = (individual_sponsors.REVIEWED_PERSON, individual_sponsors.UNREVIEWED_CANDIDATE)
+    hidden_top = [c for c in top if state[c] in hidden]
+    if hidden_top:
+        raise ValueError(
+            f"the individual-sponsor rule would hide {len(hidden_top)} of the top {TOP_N_SPONSORS} sponsors "
+            f"({hidden_top}); record a review for each in {os.path.relpath(individual_sponsors.DEFAULT_REVIEWS_PATH)}")
+    shown = {c: (c if c in top else individual_sponsors.label(c, state[c], pooled=True)) for c in counts}
+    rest: dict[str, int] = defaultdict(int)
+    for c, n in ranked[TOP_N_SPONSORS:]:
+        rest[shown[c]] += n
+    ranked_rest = sorted(rest.items(), key=lambda kv: (-kv[1], kv[0]))
+    companies = top + [c for c, _ in ranked_rest]
+    company_n = [counts[c] for c in top] + [n for _, n in ranked_rest]
+    names_by_state = {s: 0 for s in individual_sponsors.STATES}
+    trials_by_state = {s: 0 for s in individual_sponsors.STATES}
+    for c, n in counts.items():
+        names_by_state[state[c]] += 1
+        trials_by_state[state[c]] += n
+    report = {
+        "rule": "sponsors/individual_sponsors.py",
+        "screen_version": individual_sponsors.SCREEN_VERSION,
+        "reviews_sha256": reviews_sha256,
+        "companies_by_state": names_by_state,
+        "trials_by_state": trials_by_state,
+        "companies_before_pooling": len(counts),
+    }
+    return companies, company_n, shown, report
+
+
 def load_records(path: str) -> tuple[str | None, str | None, list[dict]]:
     """(extracted_at, pipeline_commit, records) from the week's full records."""
     records, extracted_at, source_commit = full_records.load(path)
@@ -265,6 +344,7 @@ def build_cohort(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         rows.append({
             "nct_id": r.get("nct_id"),
             "company": company,
+            "company_literals": industry_company_literals(r, company),
             "via_lead": bool(via_lead),
             "pf": pf,
             "results_year": results.year if results else None,
@@ -370,6 +450,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--no-placements", action="store_true",
                     help="leave Uncategorized trials as the keyword classifier filed them, "
                          "for a before/after comparison; the output then records condition_placements null")
+    ap.add_argument("--individual-sponsor-reviews", default=individual_sponsors.DEFAULT_REVIEWS_PATH,
+                    help="person-checked individual-sponsor decisions (default: %(default)s)")
     a = ap.parse_args(argv)
     data_dir = a.data_dir
     demographics = a.demographics or os.path.join(data_dir, "demographics.json")
@@ -397,16 +479,17 @@ def main(argv: list[str] | None = None) -> None:
     # alphabetical). The first TOP_N_SPONSORS entries are the named-sponsor
     # set the adjusted models use; everything below them pools into the
     # frontend's derived "Other Industry" bucket (company index >= 10).
-    counts = defaultdict(int)
-    for r in rows:
-        counts[r["company"]] += 1
-    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    companies = [c for c, _ in ranked]
-    company_n = [n for _, n in ranked]
+    # A sponsor that reads as an individual person is listed by category,
+    # not by name (shown_companies; sponsors/individual_sponsors.py).
+    reviews, reviews_sha256 = individual_sponsors.load_reviews(a.individual_sponsor_reviews)
+    companies, company_n, shown, individual_report = shown_companies(rows, reviews, reviews_sha256)
     top10 = companies[:TOP_N_SPONSORS]
     for r in rows:
         r["bucket"] = r["company"] if r["company"] in top10 else "Other Industry"
-    print(f"Industry sponsors after canonical grouping: {len(companies):,}")
+    print(f"Industry sponsors after canonical grouping: {individual_report['companies_before_pooling']:,}; "
+          f"listed: {len(companies):,}")
+    print(f"Individual-sponsor rule (screen {individual_report['screen_version']}): companies by state "
+          f"{individual_report['companies_by_state']}; trials by state {individual_report['trials_by_state']}")
     print("Top 10 industry sponsors:", top10)
 
     # Heatmap condition axis: top secondary categories by cohort volume,
@@ -479,9 +562,11 @@ def main(argv: list[str] | None = None) -> None:
 
     # Compact per-trial rows: [company_idx, pf(1dp), results_year, pcd_year,
     # primary_idx, secondary_idx, has_explicit_unknown, via_lead]. company_idx
-    # points at the REAL company in the volume-ranked companies list; indices
-    # >= TOP_N_SPONSORS pool into "Other Industry" on the frontend.
-    trials = [[company_idx[r["company"]], (round(r["pf"], 1) if r["pf"] is not None else None), r["results_year"] or 0,
+    # points at the company's entry in the volume-ranked companies list: the
+    # real company, or the pooled individual-sponsor entry it is listed in
+    # (shown_companies); indices >= TOP_N_SPONSORS pool into "Other Industry"
+    # on the frontend.
+    trials = [[company_idx[shown[r["company"]]], (round(r["pf"], 1) if r["pf"] is not None else None), r["results_year"] or 0,
                r["pcd_year"], p_idx[r["primary"]], s_idx[r["secondary"]], r["has_unknown"],
                1 if r["via_lead"] else 0, r["race_shares"], r["eth_shares"]]
               for r in rows]
@@ -495,6 +580,10 @@ def main(argv: list[str] | None = None) -> None:
         "companies": companies,
         "company_n": company_n,
         "top_n": TOP_N_SPONSORS,
+        # How many companies and trials each individual-sponsor state holds
+        # (counts only, never a name), with the screen version and the
+        # reviewed list's sha256 that decided them.
+        "individual_sponsors": individual_report,
         "primaries": primaries,
         "secondaries": secondaries,
         # What the reviewed placements changed in `primaries` (null when the
