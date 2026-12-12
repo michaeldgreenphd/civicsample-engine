@@ -2,18 +2,50 @@
 
 **All four reporting gaps survived the blinded comparison** when partial disclosures counted. Across all 186, **only sex** retained a clear gap when one coder rated both groups and we required full reporting.
 
-## 1. Agreement on the 150 historical submissions
+## FDA source verification
 
-The two readings matched on 573 of 600 field decisions. Of the [27 disagreements across 12 submissions](agreement/disagreements.csv), 20 concerned whether a field could be assessed, five changed between full and partial, and two changed from partial to N. Those two ethnicity claims described the population as representative (K240697) or diverse (K221738) without naming groups.
+### 1. Current list
 
-| Field | All states matched | Both assessed, exact matches | Cohen’s κ (95% interval) |
-|---|---:|---:|---:|
-| Sex or gender | 143/150 | 129/132 | 0.950 (0.888–1.000) |
-| Race | 145/150 | 131/131 | 1.000 (1.000–1.000) |
-| Ethnicity | 142/150 | 128/130 | 0.910 (0.747–1.000) |
-| Age | 143/150 | 129/131 | 0.970 (0.924–1.000) |
+**Keep the September 4 caveat.** The required Chrome profile was unavailable.
+No live [FDA list or download metadata](../../data/fda_source/README.md) was obtained.
+The [September 4, 2026 archive](../../data/new_devices_astra_20261211_notes.md) remains the source for these estimates. Do not publish them as verified FDA results.
 
-Unweighted κ uses Y, partial and N with 20,000 paired bootstrap draws. Every resample preserved the observed perfect race agreement. [Additional estimates](agreement/agreement.csv) include unassessed as a fourth state and collapse Y and partial.
+### 2. Missing submissions
+
+Of the 1,614 September IDs, 1,428 were already in the March inventory and **186 were missing from March**.
+The current count, additions, removals and continued listing of the 186 are unknown.
+
+### 3. Newly found submissions
+
+No new comparison was possible. The review still covers the [186 archived submissions](../../data/new_devices_astra_20261211_all186.csv).
+
+### 4. Original PDF check
+
+**0 of 20 verified.** The [fixed sample](original_pdf_sample.csv) spans 20 submissions.
+All outcomes are pending. No correction is supported by an original PDF yet.
+The earlier [transcript rechecks](agreement/recheck.csv) remain separate.
+
+We sampled without replacement from the original 170 findings (92 Y and 78 partial) using Python seed 20261212. The 41 findings added later were outside the draw.
+
+### 5. Why 27 disagreements appear as seven
+
+**Seven ratings differed where both readings assigned a label.** Five differed
+between Y and partial. Two ethnicity ratings changed from partial to N because
+K240697 and K221738 described representativeness or diversity without naming groups.
+The [full table](agreement/disagreements.csv) also counts 20 fields assessed by
+only one reading, bringing the total to **27 across 12 submissions**.
+
+| Field | Both rated, matches | Ratings differ | One rating missing | All differences | Cohen’s κ (95% interval) |
+|---|---:|---:|---:|---:|---:|
+| Sex or gender | 129/132 | 3 | 4 | 7 | 0.950 (0.888–1.000) |
+| Race | 131/131 | 0 | 5 | 5 | 1.000 (1.000–1.000) |
+| Ethnicity | 128/130 | 2 | 6 | 8 | 0.910 (0.747–1.000) |
+| Age | 129/131 | 2 | 5 | 7 | 0.970 (0.924–1.000) |
+| **Total** | **517/524** | **7** | **20** | **27** | — |
+
+[Three-category κ](agreement/agreement.csv) uses only paired Y, partial or N ratings and 20,000 paired bootstrap draws per field. The full comparison includes 56 pairs left blank by both readings and the 20 one-sided ratings, giving 573/600 matches overall.
+
+## Reporting in the original 150 and the historical sample
 
 | Field | Original new | Existing stored | Existing recoded | New recoded | One coder, new minus existing in points (95% interval) |
 |---|---:|---:|---:|---:|---:|
@@ -26,7 +58,7 @@ Five blinded assistant readers prepared evidence. One separate blinded assistant
 
 Holding the original new group fixed, replacing the historical labels changed the gaps from +13.6 to +14.5 points for sex, +11.8 to +12.8 for race, +11.8 to +13.4 for ethnicity and +12.8 to +14.3 for age. [All three comparisons](agreement/comparisons.csv) cleared zero on all four fields.
 
-## 2. What happens when unassessed fields count as missing disclosures?
+## What happens when unassessed fields count as missing disclosures?
 
 [Individual reasons and affected fields](agreement/unassessed.csv) cover the original 43 submissions and six additional cases. Most “other” cases lack a printed page or have conflicting identifiers.
 
@@ -46,7 +78,7 @@ Holding the original new group fixed, replacing the historical labels changed th
 
 The [sensitivity check](agreement/sensitivity.csv) uses the original labels and changes only the denominator. K253649 retains its age evidence while the other three fields remain unresolved.
 
-## 3. The remaining 36 and all 186
+## The remaining 36 and all 186
 
 Thirty of the final 36 were assessable. Three PMA supplements lacked transcripts, one table was missing and two studies pooled training and validation. In the [expanded cohort](../../data/new_devices_astra_20261211_all186.csv), **23/155** disclosed something about every field. Only **6/155** reported all four fully, and **79/155** disclosed none.
 
@@ -61,17 +93,15 @@ The first three columns append the 36 to the unchanged original reviews. The las
 
 The [panel](agreement/figures/panel.png) and [decision-year](agreement/figures/year.png) plots show why the comparison group matters. Race reporting was 35/155 (22.6%) versus 6/26 (23.1%) in the **2025** historical sample. The pooled gap does not establish a year-over-year improvement. [Counts and intervals](agreement/figures/rates.csv) use the full inventory for historical totals and the random sample for rates.
 
-All 41 positive fields in the final 36 passed the quote and page-label check. Reopening four randomly selected submissions confirmed all eight positive citations. [Recheck logs](agreement/recheck.csv) show no rating or quote corrections.
+All 41 positive fields in the final 36 matched the archived text and had a page label. Reopening four randomly selected transcripts confirmed all eight positive citations.
 
-## 4. FDA list currency
-
-The cloud proxy blocked both FDA hosts. This analysis uses a checksum-verified copy of the **September 4** list and archived plain text. December currency, transcript completeness and the original PDF pages remain unverified. The [source notes and recheck](../../data/new_devices_astra_20261211_notes.md) identify unresolved submissions. Do not publish these as verified FDA results.
-
-## 5. Scope, denominators and unknown counts
+## Scope, denominators and unknown counts
 
 [Draft PR #137](https://github.com/michaeldgreenphd/civicsample-engine/pull/137) adds a proposed schema, migration note and three fictional rows. K254131 reported ethnicity but marked it unknown for **849 of 850** full-field mammography images. A field can be fully tabulated yet tell readers almost nothing about representation.
 
 ## HANDOFF.md
+
+The [verification handoff](HANDOFF.md) records the outstanding source checks and the correction procedure.
 
 - **Headline measure** — Decide whether to lead with full or any reporting. I recommend replacing the frequency tiles with both rates by decision year, labelled with counts on a common 0–100% scale and filterable by panel.
 - **Evidence threshold** — Decide whether to accept section-only citations. I recommend keeping these pending, retrying orders and checking contradictory IDs such as K254016 against FDA originals.
