@@ -1,0 +1,116 @@
+submission_number,lists,document_status,document_type,document_url,sha256,n_pages,reason
+K254302,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254302.pdf,ca250a613fc6631c481a195fce91710d43ed9fcef739aa48eab973ab1389d47d,10,
+K262257,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262257.pdf,8ca992abeff4dd7c10caf494e283e5990f21ee094b2f1c4da956f8c806cfc5e2,14,check unread PDF pages 4
+K261225,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261225.pdf,41a4e2bd6b5bbcd872963b0304f459ffe4bb643d229f92c3ebcccdb9de094521,22,check unread PDF pages 4
+K262015,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262015.pdf,86aa50622e806e992f41cb1dabf5db0cf01ab844192bba9d1cda7e59442eaa1f,9,
+K254230,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254230.pdf,cdde319d3385e303f2e6b2fec15d2e7664dab7417fdf5470c5b1ceac81afac90,28,"check unread PDF pages 4, 15, 24, 25"
+K254255,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254255.pdf,742ed9f57e8814d032289392e8f7fdeeb52809b5b4161b55afe048b64294f4cd,10,
+K254297,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254297.pdf,b778533f8594fa511312ff020b3939298c793348850069bc7a480059043ee11d,11,
+K260023,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260023.pdf,0b3ae9c7185eab9a31a79edd25709415c097bc5a455ecd83395740dde57ce2ec,16,
+K260055,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260055.pdf,caef5ef6c722c23de540264a4a735df01ae38cc4aa01d2c58ecbde1da1d14c0c,12,check unread PDF pages 4
+K260140,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260140.pdf,7d12c605753cc1126f5099533cc14e762cfceb9bb987df9b8c48bb0eecf43277,12,
+K262196,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262196.pdf,ea093fbd5a25fbf998a9fae63b36a0a708ca92955e7fe09e3006986cc8d515e1,8,
+K262548,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262548.pdf,ed0a2c9b007f1be7b933cabe5d12fee66290e4df8e39faeb5e54d424f1b63284,11,"check unread PDF pages 4, 5"
+K260597,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260597.pdf,e945f6b706eeaa05d680310a5ef56db3127bd80bffefee44c8ef5cf500db89c5,10,check unread PDF pages 4
+K262390,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262390.pdf,f3db83e4bd6053465e753543c5ac790d1e24af2d02c1a82dae42b63fae452162,9,
+K261368,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261368.pdf,5ebe623ad3c579c8d5f67d5ef7e20993318cc751ae78253e5f1a7bed73495cb3,12,check unread PDF pages 4
+K261725,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261725.pdf,79cdface7b514954c3560ec90b71f5ed347bea4c1548d51417a5ac9e8e1407df,8,
+K260008,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260008.pdf,5f29b408024a20f8bea45cceaf6fe97ca868cf44a2874ef67f4d3f8ddba8f1d2,14,check unread PDF pages 4
+K261229,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261229.pdf,65aee7e5840eff40685d7850ed6dfeeb4caff9fbe80f4fdb464d300286ee4be2,11,
+K261729,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261729.pdf,91ae666339c8a4d3f73e18d9e1b518beb8a0d5e5870936b644457176fe2cc450,7,check unread PDF pages 4
+K260906,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260906.pdf,af95f76afad02785951d26789e1f28d5d17cf38db9e19016fc53894f9be57a38,14,
+K261283,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261283.pdf,306ee3e9ce6142a7d562352f7d2814a0c549aabaf8fac133558f7b1fff360e50,14,
+K261623,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261623.pdf,0cf27331a93128eda9622e9c9d71be21457128b973e4d92dfc51b00840b32cb3,11,
+K261677,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261677.pdf,1ae0d7df3cabc58a8397f86be82ef572991f83463b8536677ecabe93abd7eb06,12,check unread PDF pages 4
+K261861,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261861.pdf,4943d60fae3206455ed7edd0b3280171c2dc2c91662ed0aee16760e281c6451c,15,"check unread PDF pages 4, 5"
+K261517,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261517.pdf,d994672279bd7cf1593ae0530f7d252b572eac4672561bdab6f00f44d81476b3,14,
+K260133,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260133.pdf,a5099737ac0f5dc49ba660e6645c616a840849d65d4a38db54bb3a6f9f484109,18,check unread PDF pages 4
+K260879,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260879.pdf,5f7e939f19d2004a0f2bd10b6842f7f37cee9f3932a20d997a88a33782de8f50,18,
+K261795,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261795.pdf,97a831dc33d1351ad3f64b9bbab5c42fe83af7c86d69e775df04f839ae466646,8,
+K251417,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251417.pdf,7778fb37440c9643efc03307519c7374edd5ff4a79f13b1370cccb85576ca542,13,check unread PDF pages 4
+K252486,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252486.pdf,c7bea9367e096119c8eab57a18754a002bb429565c99b4d5a6778e14898fbf94,15,check unread PDF pages 4
+K253836,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253836.pdf,fa40a951680b39c85e20ea48dc068c49dc1f7d3d4fc927d1e60cfb518424b151,12,
+K260525,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260525.pdf,e41cd92373373787c49d0db2f62c97378f6ee4272f1b9cf770144b30f6d34394,14,check unread PDF pages 4
+K261313,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261313.pdf,23f1f0eb3599cac3b6129afb268eaaebbabfdeb9fb05511f8951cf0218a27019,20,"check unread PDF pages 4, 5"
+K260758,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260758.pdf,f451a61bd626c34d97087136d088da2ba003624deda297841a01b088a51693fc,11,
+K260488,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260488.pdf,2784dca2d28b1c94747862b25c8714ca182f717ece816bb2e735602c0052b2aa,16,
+K261378,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261378.pdf,612ff11ed8858bc2b4e5b744a95f75afeaa1f381f310b457ef9765a365617411,20,check unread PDF pages 4
+K260811,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260811.pdf,040f7509618ec1f8dafcd93b48255fd081c43d6744e9fd7f70d3f9e37d4b477e,16,
+K261595,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261595.pdf,41dd18212ea9b821dac347d9e1e1104be80d78d112f45c21aab384240790261c,10,check unread PDF pages 4
+K253699,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253699.pdf,b2ce4953b6abe0395fbfed6719da4fe4e991fa69db9efe9d2b5bb5a98b43a140,12,
+K253726,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253726.pdf,e414176b095c58bad5da634e35a3e3743ab697154f68d7732b0b71bb5d3f4169,14,check unread PDF pages 4
+K260584,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260584.pdf,c6667fe1b9f505d36f2f3746e67a7d34e38779890d833de6a2cfeb7930c38de7,10,check unread PDF pages 4
+K262127,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262127.pdf,07c8293c7588b1871d7e738823df9840ab551606d7eb50003fa4c8832be2b745,7,"check unread PDF pages 4, 6, 7"
+K262622,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262622.pdf,e1cca0c824d4290cf22dc9b430c4813fdb54b7efb35b1854c2332c346833bc08,13,
+K261641,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261641.pdf,6900b364f0a988f12ef55248d50507df6cf79f2e7e4e3917fb53158856c40b5f,12,check unread PDF pages 4
+K260563,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260563.pdf,084587d959a441b82ae80c8c74d8f30079493ce07f7661f511b55a56ab1b33e8,16,
+K260898,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260898.pdf,124764d508f17a7eb1331985129f65e3eab40267a35e4fd72901cc979217d5a5,13,check unread PDF pages 4
+K262452,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262452.pdf,cad2f7c9151c0c52819f0c491089840c4817569236563d8bef6b7062c48b4e0c,36,"check unread PDF pages 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 24, 28, 31"
+K253808,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253808.pdf,acd0ec6d4a472ed438e21c87ca0efb22a072ad0cf8285e346c9bee43991f80ee,8,
+K260086,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260086.pdf,988a8d7fcb8c928b3dc328d0bbfc59885015a2e1497268734fe9afae06e8a5c8,21,check unread PDF pages 4
+K253794,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253794.pdf,47ce8ed42b9b7b065efb6c539bb2c68c9a93f7f51a187e9917a42296b7851599,15,check unread PDF pages 4
+K252571,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252571.pdf,34155683fddf26c19f4a3698e2aa63d834f3104bbd684545b5a9f13c7110555b,13,
+K253561,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253561.pdf,9bdc30397718defc49c73ed4f4787e3de62e3b60bf247e10797b1e02504cfeee,18,
+K260567,increment95,needs_review,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260567.pdf,8046ca1193238bd7791453eee258bba85427534df0b8850bfaf5231cc02fdc4f,6,"FDA labels the file a 510k_summary, but only its letter has a text layer; the summary pages are scans and need OCR first"
+K261668,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261668.pdf,b67051f64084e4a0cb9faa64d38187e8207714c5b26029f4865e9773314cdb10,16,check unread PDF pages 4
+K261059,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261059.pdf,748465ab56fb55905ad47083cf7f5ed7fc43ac7de7b2fda01c69324b19cec156,13,check unread PDF pages 4
+K252853,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252853.pdf,70b537bbf0f5a0d6844e5a097063385a462295e244732b51c4fa68496d1d6bc5,22,check unread PDF pages 4
+K253902,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253902.pdf,ec113b333e0e75b7ee586c4c8de6f22468d9b290313b3e8b6425aa801307023a,9,check unread PDF pages 4
+K262311,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262311.pdf,c6a356f1019c21cfbae5c68761f6a9f1ff84be0d0e22280521b869e563ac1656,8,check unread PDF pages 4
+K253835,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253835.pdf,c8728d512dda02ff6b49d11496f428e89dc124a13910a92d0189d67719372981,12,
+K254042,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254042.pdf,2d2e552ae52ec2f12df91af4d06d449f1da6077bd4fa3e99645d54d419b41acb,12,
+K260852,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260852.pdf,930be4634f0905df3e393c2165ccb8e8dbb80109be6b6830c1a7961901f545a1,19,
+K260980,increment95,unavailable,,,,,no matching summary link for this submission
+K261835,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261835.pdf,eda3ef220fc89cb42f0afa0af2f7673e2d0b21aa0ff244449ed422371cf48f85,11,check unread PDF pages 4
+K261210,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261210.pdf,46618af4e0b81a94cb00805e32b8944b616d8a68457608eea8d080bb34a539f7,9,check unread PDF pages 4
+K260303,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260303.pdf,ede109c8b727d4d41309c2ac8aa74b007788c95ff7cf14f42e9a1cac00434999,24,check unread PDF pages 4
+K261412,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261412.pdf,1a5bee35e691fd6bdd345255ebdd4821e5de132872a65ea76ba279d46e268193,13,"check unread PDF pages 4, 5"
+K261427,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261427.pdf,7500058fa4989803619f12d1b0a411cec83ff281aa5d8b906d1fc06083cfe628,19,check unread PDF pages 4
+K261211,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261211.pdf,2ca4c7af81a34423c6a38866288b4d71693927e2933d4b39eca2c40a875f1532,15,check unread PDF pages 4
+K253576,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253576.pdf,ce38eb35d3d498fbb60f97daee27f7c457dc090b780c9968f6aad4268b9899f8,14,
+K260382,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260382.pdf,5fc90b8fc5a592184913ac82cc57aa4688514beeb68015f2f5bc3e23c3d27e43,13,check unread PDF pages 4
+K253452,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253452.pdf,a06c43b8cef03b031714de3aa42a6f856898981c47d1a1f3eac3d19f60919433,8,check unread PDF pages 4
+K260192,increment95,needs_review,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260192.pdf,e8a48d7b2b2ace18280d9ee67489681d4642e0266f0028d3dc55700483e49f74,7,"FDA labels the file a 510k_summary, but only its letter has a text layer; the summary pages are scans and need OCR first"
+K261349,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261349.pdf,b1d39a7ed74ace6a4c58ee529977a821c952932c3332f9ae38b66541325194e4,12,check unread PDF pages 4
+P250029,increment95,ready,pma_ssed,https://www.accessdata.fda.gov/cdrh_docs/pdf25/P250029B.pdf,9b56d685bd981cf1267946c69a982553c1135cff844152130ab049e47d377eed,51,
+K254096,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254096.pdf,9d5450db336c017e926f323086cc6f9b049cf94aacb2d4a22f781585e172577c,9,
+K253770,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253770.pdf,e0a27efd48ac1abb8672df9743304bcc17f7fa222e0deca7ba3c66e9e81a02cf,16,
+K261011,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261011.pdf,877a157ec2e4f0432a6f6bd9309499cc677d3662e21dc788a84e5e17a8ad1201,13,
+K261535,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261535.pdf,371107e2350f9c272d7135b48fbb3f9675611d808b90490df4adaf5c4b42b891,11,check unread PDF pages 4
+K253694,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253694.pdf,a10e7a6c9711d4ec766ff10e1118f492e0f83b8dd2f03cbb35d1a5dd0b40d097,11,check unread PDF pages 4
+K260050,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260050.pdf,95d22ee02ad4f75c466fcb7881fbb2f57281d042170163dea98ae8461e322ce9,18,check unread PDF pages 4
+K260206,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260206.pdf,2d90b3333399229a19fc5f7f9a61e921ead0030bcaf4d861d14ebff64b654015,9,
+K260338,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260338.pdf,881cac0792bcc87ec7a9a2f2dc64ab9446af5a3b31cb78ae8ffb295ee826bffc,12,check unread PDF pages 4
+K260851,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260851.pdf,7844ce4ca77021e3a93e3d376f16cd1782a359db21e14ac76491a7e156446b9b,27,
+K261085,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261085.pdf,cad8c29194e5811e111c4d9854b49e86c1be886db01ecbfa414cee753d0919db,11,check unread PDF pages 4
+K261306,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261306.pdf,b4eb13b0254ee59bad0b95f246509333b5062aba1025882af15ec1ba01202055,28,check unread PDF pages 4
+K252978,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252978.pdf,f6b539ac6b6addcef19951342e0d36264eb0e1d47cf6ecc64d07b2e990adea0c,21,
+K253899,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253899.pdf,6c0ee50a6cd9a6e3b94f525609b67eab21bbe3d6ea4d1973fe6ec56a28f20e14,9,
+K260723,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260723.pdf,96e407b2293f4c44c13ec8949af2f458d7d72c37016c08b86c48577933510ad9,7,check unread PDF pages 4
+K253751,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253751.pdf,edd8ab84d9a7d90bb7618100fcb066f1fe8b3d70aeedd468fe242373bbacd8ee,20,check unread PDF pages 4
+K260973,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260973.pdf,a194693ec008c6351a640a2618dba77aa59277b0a52ccae214f9fd484f8e48c0,11,check unread PDF pages 4
+K253463,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253463.pdf,b4bb498a47a1ee158580a77231bcd82b3fe2a31c987a3c45bf2f5d70cdd75d45,15,
+K253704,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253704.pdf,526acbb6cdf0507bdc4331535f14ad5d697f210d8f67bbf6e79277c050aca5ef,17,check unread PDF pages 4
+K253884,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253884.pdf,00e8b50a4308addd0f9ef5618e72350ab8c15967366050b72c7481eeac8bed7c,82,"check unread PDF pages 4, 38, 39, 40, 41, 42, 46, 57, 58, 64"
+K260528,increment95,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260528.pdf,951bfb77527e5279e89a4bdf5e18215a7624ff93c526d0437b31e735f40e829d,13,
+K261852,increment95,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261852.pdf,582d8669da92a10be7a106ff3b825c2d535f62ffa97979b4a3166f48c5a7d4e4,13,check unread PDF pages 4
+K253716,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253716.pdf,7244277a947675ff45b1dd06326464d88ed6c9b5073b5658c1178df7180e45ca,27,
+K252558,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252558.pdf,a889968f362913b8c0ca634c25c974be86e4fa323b08a5416fc9ffedbeefcca3,12,
+K254120,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254120.pdf,12f7a12e22e1a5154f3c2bbe23d5fdfe47af405e85146d7c74b061750525df5e,14,
+K253172,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253172.pdf,5cb9c538ec78b27d4ce3d64476cb7c2bb348292f29349fd9cd9ab2e01607c092,10,
+DEN250057,pdf_sample20,partial_text,de_novo_decision_summary,https://www.accessdata.fda.gov/cdrh_docs/reviews/DEN250057.pdf,3593ecb565c3295b72f8d287e2367a678128ae87146529ea65d201c3af4a447c,10,check unread PDF pages 8
+K252084,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252084.pdf,e97da9d2dfba37408b44e4a4383b3f6de3afb0a21cdc7cfd3eb3853c08cd432d,13,
+K253595,pdf_sample20,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253595.pdf,695930206940645d301256b917d48f8d1e2f3dae54bf80baa0c7f3c0cf39cbf1,13,"check unread PDF pages 4, 5"
+K253564,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253564.pdf,53e0788857a2933c7fc77fde6807146b18ac5d0a022d650f163a5a1bb773e435,23,
+DEN250014,pdf_sample20,partial_text,de_novo_decision_summary,https://www.accessdata.fda.gov/cdrh_docs/reviews/DEN250014.pdf,bc60245e10ed40726a9d952ba5c6a947557438e17acabf9063f7dbac6e119723,16,"check unread PDF pages 7, 8, 9, 10, 11, 12"
+P250008,pdf_sample20,ready,pma_ssed,https://www.accessdata.fda.gov/cdrh_docs/pdf25/P250008B.pdf,8a883919a132fbc45810219b15d5529c2774a885166ed3037927ba154da73931,27,
+K260667,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260667.pdf,618520f7eacbe8598918d08a3b140b73e2ea8228354edd4cd602b054ce94f12e,13,
+K260729,pdf_sample20,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260729.pdf,9a224f618841bd533b9970cf82ab57bbab47bcdded1ff3ea202c045e84e70a03,13,check unread PDF pages 4
+K260332,pdf_sample20,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260332.pdf,0fa0adacc6b6da1a79b01c50f8168bbab3b37168b7c540326387996710a134a4,11,check unread PDF pages 4
+K253502,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253502.pdf,5b3fe31a6b9046c5fbcb6fe4beffe7248d855160c90d38427c32d0bee4a9c306,9,
+K252148,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252148.pdf,e3f452be2e73e126f8914f1976a3f34926757df7a6105f8707189253990688cd,13,
+K253596,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253596.pdf,6581ed5b628059b24a82f0b7f0114c0ec796379b16e9c23a184ca60834039d1a,12,
+K253649,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253649.pdf,1da8c140a2eb8b39a2403ea5b2acbf8f58af4fd7b3f64c3e3af4fb78fb920eae,37,
+K252190,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252190.pdf,0cca7073ebb414163e5937482289e1110614276b5db743cec984d57a71df7d35,13,
+K260032,pdf_sample20,ready,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260032.pdf,48724050e331e7706477538f3b2d8b271fce8950e45a2fb9b0a8e95d866354e5,14,
+K260169,pdf_sample20,partial_text,510k_summary,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260169.pdf,8eca5c3309eea7ca8acd7956a831b7605d2d33396c212998a7095b57848957c4,12,check unread PDF pages 4
