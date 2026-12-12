@@ -15,35 +15,37 @@ identifies 95 additions and zero removals since September 4. Rerun
 `python scripts/fda_ai_december.py` from the engine root to rebuild this review
 offline. Preserve the raw CSV bytes, including mixed line endings.
 
-## 3. Uncoded queue
+## 3. The 95 additions
 
-All [95 additions](../../data/new_devices_astra_20261211_increment.csv) await
-submission-specific evidence. A proxy refused the connection to
-`www.accessdata.fda.gov` for K254302 with HTTP 403 on both attempts. The
-same host serves the other 94 summaries. They were not requested individually.
+All [95 additions](../../data/new_devices_astra_20261211_increment.csv) were read
+from FDA's original PDFs on December 12, 2026. The [PDF review](pdf_review/README.md)
+records the retrieval, the readings and the checks. The decisions are in a
+[new keyed review](../../data/new_devices_astra_20261212_increment_review.csv); the
+frozen rows are unchanged. **88 of 95 have all four fields assessed.** K260980 has
+no summary, two summaries are scans without a text layer and K260382's summary
+prints another number. The evidence checker passed all 95 against the PDFs.
 
-Once that host is accessible, retrieve only the listed 95 summaries using
-the authorized script. Start with the 65 radiology and 10 cardiovascular IDs.
-Apply the [same evidence rules](fda_ai_update.md#evidence-rules), including a
-complete read for N and a verbatim quote of at most 40 words plus page for
-every Y or partial. Keep the frozen rows intact. Save subsequent decisions
-in a new keyed review and rerun the comparisons after checking the quotes.
+The coordinator changed 11 reader ratings to follow three precedents from the
+earlier coding. [Each change](pdf_review/coordinator_changes.csv) names its reason.
+Decide whether to keep them; every full-or-partial interval excludes zero either way.
 
 ## 4. Reporting gaps
 
 All four full-or-partial gaps remain positive among assessed submissions.
-When every blank counts as N in both cohorts, all four intervals include zero.
-Use the [two estimates together](december/gaps.png). Avoid a claim about
-July–September reporting until those documents have been assessed.
+With the 95 read, they also stay above zero when every blank counts as N in
+both cohorts. Use the [two estimates together](pdf_review/gaps.png). Under full
+disclosure (Y only), race and ethnicity sit barely above zero and age includes it.
 [Tables and figures](new_devices_findings_20261211.md) distinguish the
 stored labels from the single-coder comparison.
 
 ## 5. Original documents
 
-The September list limitation is retired. **0 of 20 original PDF checks
-are complete.** This separate audit still requires the requested connected
-Chrome profile. Confirm the account first. Stay on FDA and AccessData,
-with no sign-ins or forms. Stop at any CAPTCHA or bot check and record the page.
+The September list limitation is retired. **All 20 original PDF checks are
+complete.** The PDFs came directly from `www.accessdata.fda.gov`, without a
+browser. In the [results](pdf_review/original_pdf_check.csv), 19 match and one
+quote differs: DEN250014 race sits on printed page 9, not 8. The same pages move
+three other [DEN250014 locators](pdf_review/additional_corrections.csv). Its age
+could become Y; that flag awaits a separate recalculation.
 
 The separate [transcript recheck](december/recheck.csv) used seed 20261211
 to sample 29 of the 281 IDs in CSV order. Twenty transcripts were available
@@ -53,7 +55,7 @@ the 68-subject EF pool separate from the 50-patient Echo test on page 14.
 Check the differing Auto OB counts on pages 15–16 against the original before
 using them as patient denominators.
 
-### How to resume the PDF check
+### How the PDF check was drawn
 
 [Twenty findings](original_pdf_sample.csv) are fixed before retrieval.
 Reproduce the draw with Python 3.11 from the repository root, using a new
@@ -79,6 +81,7 @@ printed page with the original label. Cover letters can shift file pages.
 | quote differs | The passage is identifiable but the wording differs. Record the verbatim correction and any page change. |
 | not found | A completed lookup failed to locate the correct summary or passage. Explain which in the note. |
 
-Blank outcomes mean unchecked. Record corrections in the sample by submission
+The drawn sample keeps its blank outcomes. The
+[results](pdf_review/original_pdf_check.csv) record each outcome by submission
 and field, leaving the original rows intact. If a correction changes a rating,
 flag it for a separate recalculation before release.
