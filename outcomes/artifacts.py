@@ -32,7 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from outcomes import evidence as E  # noqa: E402
-from outcomes.attribution import display_name  # noqa: E402
+from outcomes.attribution import is_hidden, public_sponsor, shown_name  # noqa: E402
 from src import condition_classifier  # noqa: E402
 
 SCHEMA_VERSION = 1
@@ -269,7 +269,8 @@ def build(studies: list[dict[str, Any]], acquisition: dict[str, Any], cutoff: da
         assessment = assessments.get(n)
         prim = f['registered_primary_outcomes'][0]['measure'] if f['registered_primary_outcomes'] else None
         rows.append({
-            'nct_id': n, 'title': f['brief_title'], 'sponsor': display_name(a), 'sponsor_state': a['review_state'],
+            'nct_id': n, 'title': f['brief_title'], 'sponsor': shown_name(a), 'sponsor_state': a['review_state'],
+            'sponsor_individual_state': a['individual_sponsor_state'],
             'recode_differs': a['differs_from_industry_recode'],
             'area': cls['primary_condition'], 'area_secondary': cls['secondary_condition'],
             'primary_objective': (prim[:200] + '…') if prim and len(prim) > 200 else prim,
@@ -283,15 +284,16 @@ def build(studies: list[dict[str, Any]], acquisition: dict[str, Any], cutoff: da
             'record': shard_name(n)})
         records.setdefault(shard_name(n), {})[n] = {
             'nct_id': n, 'registry_url': f'https://clinicaltrials.gov/study/{n}',
-            'facts': {k: f[k] for k in ('brief_title', 'lead_sponsor_name', 'lead_sponsor_class', 'conditions', 'phases',
-                                        'allocation', 'enrollment', 'enrollment_type', 'overall_status', 'why_stopped',
-                                        'start_date', 'primary_completion_date', 'primary_completion_type',
-                                        'study_first_submit_date', 'results_first_post_date',
-                                        'certification_first_submit_date', 'last_update_post_date',
-                                        'registered_primary_outcomes', 'documents')},
-            'sponsor': {'display': display_name(a), **{k: a[k] for k in ('lead_literal', 'review_state', 'companies',
-                                                                          'industry_recode_company',
-                                                                          'differs_from_industry_recode')}},
+            'facts': {**{k: f[k] for k in ('brief_title', 'lead_sponsor_name', 'lead_sponsor_class', 'conditions', 'phases',
+                                           'allocation', 'enrollment', 'enrollment_type', 'overall_status', 'why_stopped',
+                                           'start_date', 'primary_completion_date', 'primary_completion_type',
+                                           'study_first_submit_date', 'results_first_post_date',
+                                           'certification_first_submit_date', 'last_update_post_date',
+                                           'registered_primary_outcomes', 'documents')},
+                      # The registered lead sponsor name, unless it is published by category.
+                      'lead_sponsor_name': shown_name(a) if is_hidden(a)
+                      else f['lead_sponsor_name']},
+            'sponsor': public_sponsor(a),
             'area': {'primary': cls['primary_condition'], 'secondary': cls['secondary_condition']},
             'results': {'state': state, 'sub_reason': sub, 'as_of': cutoff.isoformat()},
             'collections': {'audit': n in audit_ids, 'human_reviewed': n in reviewed},

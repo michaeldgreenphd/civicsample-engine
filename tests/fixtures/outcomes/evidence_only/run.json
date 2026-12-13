@@ -77,7 +77,19 @@
    "reviewed_excluded": 0,
    "unreviewed": 0
   },
-  "industry_recode": "scripts/generate_industry_sponsors.py assign_industry_company (unchanged)"
+  "industry_recode": "scripts/generate_industry_sponsors.py assign_industry_company (unchanged)",
+  "individual_sponsors": {
+   "rule": "sponsors/individual_sponsors.py",
+   "screen_version": "1.0.0",
+   "reviews_sha256": "ab9e78f489525529e879c4e5e8071e5169389a7339b7fb421af6eda394b39970",
+   "curated_attribution_counts_as": "reviewed_organization",
+   "lead_trials_by_state": {
+    "reviewed_person": 0,
+    "reviewed_organization": 5,
+    "unreviewed_candidate": 0,
+    "not_screened": 1
+   }
+  }
  },
  "demographics_link": {
   "state": "COMPUTED",
@@ -96,13 +108,13 @@
   "demographics_snapshot": "2026-11-08"
  },
  "files": {
-  "index.json": "eb1afddbd8c14151db5d4689853f03e36858238bdcc33e4ab7f3ea9e68649ce5",
-  "records/r00.json": "d1f838dec2ca244c0e546a124ff4c5171c9ef0119b784c3055dfa08ca192301d",
-  "records/r01.json": "32f5f7cbe04a3d16d75cff79cff92c739fed61486b4c46a3681fb995f8d6682c",
-  "records/r02.json": "b4f835e700f0622f0a6bfebb5e0e316237e06103886d1b9ed48323b91dfcdb19",
-  "records/r03.json": "33349bb840909a3a843669174e7d7b8f923121d227ddb6832bfd33496464414b",
-  "records/r04.json": "5d329cc1ea12baaf4ab194880aa9b8ad75c91d1da7d7b40eec08b2cd03526234",
-  "records/r07.json": "7c103b5fa73ab89ddf5599a2035a81506aad819637b36dd26b1a7b81c03a9147",
+  "index.json": "e4eca5805c829ba30d90c80096d8855da4affe480abf548a9af9b1a83676b857",
+  "records/r00.json": "a2e7658f9e50e6f694cdfaf7e575c9903c3fefc897581012004dd1225b197baf",
+  "records/r01.json": "86c7a7558575f2db3a6793c9b2505f4ae1066e9cdbddee2684e93f9f92ee0208",
+  "records/r02.json": "2414291f1d8f602bd2067b060fd4bcde75946d8d18e19e1a8bfb037b1193619c",
+  "records/r03.json": "d4ddc3bbcd4b7a71af46ebe20d339d53abca65bb7dc6cecac50dc44941441886",
+  "records/r04.json": "9e9f9d86a2422dd83980a8a093e27d67c25152d6472febb2476dd07daadd251e",
+  "records/r07.json": "72dda2ce7255be3dce84199bfa42f107e6ee1289848af0ec5a3af3fd689da6cb",
   "summary.json": "41da0c05a591e3314247ab09d2a60b850ad5a7929d1240907b6ba12e19e2d66a"
  }
 }

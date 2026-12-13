@@ -98,5 +98,8 @@ def export(mode: str = 'evidence_only') -> dict[str, Any]:
             'assessments': rows}
 
 
+# An empty individual-sponsor reviewed list (sponsors/individual_sponsors.py), fixed for fixtures.
+INDIVIDUAL_REVIEWS_CSV = 'name_sha256,decision,name,note\n'
+
 RULES_CSV = ('canonical,rule_type,pattern,status,shared,note\n'
              'Fictional Pharma,exact_normalized,fictional pharma,attribute,no,fictional rule for tests\n')

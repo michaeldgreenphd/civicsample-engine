@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fixture as F  # noqa: E402
 from outcomes import acquire, artifacts, attribution, contract, evidence, link  # noqa: E402
+from sponsors import individual_sponsors  # noqa: E402
 
 sys.path.insert(0, str(ROOT / 'scripts'))
 import build_outcomes_beta  # noqa: E402
@@ -169,6 +170,60 @@ def test_attribution_keeps_review_states_and_shows_unreviewed_literals_verbatim(
     assert summary['rules_sha256'] == hashlib.sha256(rules.read_bytes()).hexdigest()
     # the Industry recode is computed alongside, not replaced
     assert out['NCT99000002']['industry_recode_company'] == 'Other Fictional Bio'
+
+
+def _person_reviews(tmp_path: Path) -> Path:
+    reviews = tmp_path / 'individual_sponsor_reviews.csv'
+    reviews.write_text(F.INDIVIDUAL_REVIEWS_CSV
+                       + f'{individual_sponsors.name_key("Sam Sample, MD")},person,,fictional person sponsor\n')
+    return reviews
+
+
+def test_a_lead_sponsor_that_reads_as_a_person_is_published_by_category(tmp_path: Path) -> None:
+    rules = tmp_path / 'rules.csv'
+    rules.write_text(F.RULES_CSV)
+    fs = [evidence.facts(F.study(1)), evidence.facts(F.study(2, sponsor='Jane Example')),
+          evidence.facts(F.study(3, sponsor='Sam Sample, MD')), evidence.facts(F.study(4, sponsor='Other Fictional Bio'))]
+    out, summary = attribution.attribute(fs, rules, reviews_path=str(_person_reviews(tmp_path)))
+    a1, a2, a3, a4 = (out[f'NCT9900000{i}'] for i in range(1, 5))
+    # A literal the curated rules attribute to a company counts as a reviewed organization.
+    assert a1['review_state'] == 'attributed' and a1['individual_sponsor_state'] == 'reviewed_organization'
+    assert a2['individual_sponsor_state'] == 'unreviewed_candidate'
+    assert a3['individual_sponsor_state'] == 'reviewed_person'
+    assert a4['individual_sponsor_state'] == 'not_screened'
+    assert attribution.shown_name(a1) == 'Fictional Pharma'
+    assert attribution.shown_name(a2) == 'Name not shown (may be a person)'
+    assert attribution.shown_name(a3) == 'Individual sponsor'
+    assert attribution.shown_name(a4) == 'Other Fictional Bio'
+    for a, name in ((a2, 'Jane Example'), (a3, 'Sam Sample')):
+        block = attribution.public_sponsor(a)
+        assert block['display'] == block['lead_literal'] == block['industry_recode_company']
+        assert name not in json.dumps(block)
+    assert attribution.public_sponsor(a4)['lead_literal'] == 'Other Fictional Bio'
+    assert summary['individual_sponsors']['lead_trials_by_state'] == {
+        'reviewed_person': 1, 'reviewed_organization': 1, 'unreviewed_candidate': 1, 'not_screened': 1}
+    assert summary['individual_sponsors']['reviews_sha256'] == hashlib.sha256(
+        (tmp_path / 'individual_sponsor_reviews.csv').read_bytes()).hexdigest()
+
+
+def test_no_published_file_names_a_hidden_lead_sponsor(tmp_path: Path) -> None:
+    rules = tmp_path / 'rules.csv'
+    rules.write_text(F.RULES_CSV)
+    studies = [F.study(1), F.study(2, sponsor='Jane Example', has_results=False, docs=False),
+               F.study(8, sponsor='Sam Sample, MD', has_results=False, docs=False, disp='2021-05-01')]
+    elig = [evidence.facts(s) for s in studies if not evidence.eligibility(evidence.facts(s))]
+    attr = attribution.attribute(elig, rules, reviews_path=str(_person_reviews(tmp_path)))
+    files = artifacts.build(studies, {}, F.CUTOFF, None, None, attr, ({}, {}), {'commit': 'c'},
+                            generated_at='2026-11-10T00:00:00Z')
+    text = json.dumps(files)
+    assert 'Jane Example' not in text and 'Sam Sample' not in text
+    rows = {r['nct_id']: r for r in files['index.json']['rows']}
+    assert rows['NCT99000002']['sponsor'] == 'Name not shown (may be a person)'
+    assert rows['NCT99000002']['sponsor_individual_state'] == 'unreviewed_candidate'
+    assert rows['NCT99000008']['sponsor'] == 'Individual sponsor'
+    rec = next(r for path, f in files.items() if path.startswith('records/')
+               for n, r in f['records'].items() if n == 'NCT99000008')
+    assert rec['facts']['lead_sponsor_name'] == rec['sponsor']['display'] == 'Individual sponsor'
 
 
 def write_site(tmp_path: Path, records: list[dict[str, Any]], total_parts: int = 1, stamp: str = 'x') -> Path:

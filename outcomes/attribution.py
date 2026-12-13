@@ -8,6 +8,13 @@ Industry demographics view is not changed.
 Every lead literal keeps one of the three review states (attributed, reviewed_excluded,
 unreviewed); an unreviewed or excluded literal is shown verbatim, never coerced to a company.
 A literal attributed to several companies by shared rules lists all of them.
+
+A lead sponsor that reads as an individual person is published by category, not by name (the
+owner's rule for civicsample.com, 2026-12-11; sponsors/individual_sponsors.py). A literal the
+curated rules attribute to a company was reviewed there as an organization, so it is
+reviewed_organization without consulting the screen; any other literal is classified by the
+individual-sponsor reviews and screen. public_sponsor() is the only path from an attribution to
+the published sponsor fields.
 """
 from __future__ import annotations
 
@@ -20,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from sponsors import adapter, audit_states, sponsor_roles  # noqa: E402
+from sponsors import adapter, audit_states, individual_sponsors, sponsor_roles  # noqa: E402
 
 RULES_PATH = ROOT / 'sponsors' / 'company_aliases.csv'
 
@@ -41,9 +48,13 @@ def stored_record(f: dict[str, Any]) -> dict[str, Any]:
             'collaborators': [{'name': c['name'] or '', 'class': c['class'] or ''} for c in f['collaborators']]}
 
 
-def attribute(facts_list: list[dict[str, Any]], rules_path: Path = RULES_PATH) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def attribute(facts_list: list[dict[str, Any]], rules_path: Path = RULES_PATH, *,
+              reviews_path: str = individual_sponsors.DEFAULT_REVIEWS_PATH) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """({nct_id: attribution}, summary). attribution: lead literal, review state, curated
-    canonical companies, the Industry recode's company and whether the two differ."""
+    canonical companies, the Industry recode's company, whether the two differ, and the lead
+    literal's individual-sponsor state."""
+    reviews, reviews_sha256 = individual_sponsors.load_reviews(reviews_path)
+    individual_counts = {st: 0 for st in individual_sponsors.STATES}
     records = [stored_record(f) for f in facts_list]
     frame, _log = adapter.records_to_frame(records)
     rules = sponsor_roles.load_rules(str(rules_path))
@@ -72,9 +83,12 @@ def attribute(facts_list: list[dict[str, Any]], rules_path: Path = RULES_PATH) -
         differs = recode not in shown
         n_differ += differs
         differ_by_state[state] += differs
+        individual = (individual_sponsors.REVIEWED_ORGANIZATION if state == 'attributed' and companies
+                      else individual_sponsors.classify(lit, [lit], reviews))
+        individual_counts[individual] += 1
         out[rec['nct_id']] = {'lead_literal': lit, 'review_state': state, 'companies': companies,
                               'industry_recode_company': recode, 'industry_recode_via_lead': via_lead,
-                              'differs_from_industry_recode': differs}
+                              'differs_from_industry_recode': differs, 'individual_sponsor_state': individual}
     summary = {'method': 'curated lead-sponsor rules (sponsors/company_aliases.csv)',
                'rules_sha256': hashlib.sha256(rules_path.read_bytes()).hexdigest(),
                'lead_review_states': counts,
@@ -83,9 +97,41 @@ def attribute(facts_list: list[dict[str, Any]], rules_path: Path = RULES_PATH) -
                # (registered entity vs parent); unreviewed/excluded: the literal is shown as
                # registered where the recode assigns a company.
                'n_differs_by_review_state': differ_by_state,
-               'industry_recode': 'scripts/generate_industry_sponsors.py assign_industry_company (unchanged)'}
+               'industry_recode': 'scripts/generate_industry_sponsors.py assign_industry_company (unchanged)',
+               # Lead trials by individual-sponsor state (counts only, never a name).
+               'individual_sponsors': {'rule': 'sponsors/individual_sponsors.py',
+                                       'screen_version': individual_sponsors.SCREEN_VERSION,
+                                       'reviews_sha256': reviews_sha256,
+                                       'curated_attribution_counts_as': individual_sponsors.REVIEWED_ORGANIZATION,
+                                       'lead_trials_by_state': individual_counts}}
     return out, summary
 
 
 def display_name(a: dict[str, Any]) -> str:
     return ' / '.join(a['companies']) if a['review_state'] == 'attributed' and a['companies'] else a['lead_literal']
+
+
+def is_hidden(a: dict[str, Any]) -> bool:
+    """True when the lead sponsor is published by category instead of by name."""
+    return a['individual_sponsor_state'] in (individual_sponsors.REVIEWED_PERSON, individual_sponsors.UNREVIEWED_CANDIDATE)
+
+
+def shown_name(a: dict[str, Any]) -> str:
+    """The sponsor name the site shows: the category when hidden, else display_name."""
+    return individual_sponsors.label(a['lead_literal'], a['individual_sponsor_state']) if is_hidden(a) else display_name(a)
+
+
+def public_sponsor(a: dict[str, Any]) -> dict[str, Any]:
+    """The record's published sponsor block. When the lead sponsor is hidden, every field that
+    would repeat its name carries the category instead: the display, the lead literal and the
+    Industry recode's company when the recode came from that lead (a recode from an industry
+    collaborator names a different sponsor and is kept)."""
+    out = {'display': shown_name(a), 'lead_literal': a['lead_literal'], 'review_state': a['review_state'],
+           'companies': a['companies'], 'industry_recode_company': a['industry_recode_company'],
+           'differs_from_industry_recode': a['differs_from_industry_recode'],
+           'individual_sponsor_state': a['individual_sponsor_state']}
+    if is_hidden(a):
+        out['lead_literal'] = out['display']
+        if a['industry_recode_via_lead']:
+            out['industry_recode_company'] = out['display']
+    return out
