@@ -16,7 +16,11 @@ can be wired later with no surprises.
 Also here: `acquisitions.csv` (ownership timeline — dates blank until a
 primary source is recorded; the module refuses to use it until then),
 `alias_review_queue.csv` (the seed review queue from the bundle),
-`audit_states.py` (the three-state partition), `baseline.py` (the CI
+`audit_states.py` (the three-state partition),
+`individual_sponsors.py` with `individual_sponsor_reviews.csv` (which sponsor
+names the industry list shows by category because they read as a person; a
+person is recorded only as a SHA-256 of the name; used by
+`scripts/generate_industry_sponsors.py`, not by the attribution above), `baseline.py` (the CI
 regression baseline, keyed by rules sha256), `concordance.py` (parity
 harness), `company_filter.js` (browser filter, not loaded by the site yet).
 

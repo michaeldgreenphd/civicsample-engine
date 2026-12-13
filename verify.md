@@ -163,6 +163,13 @@ replacing the full CI gates above before completion.
   `tests/test_condition_placements.py`); `--no-placements` reproduces the
   output without them, which is the before side of any count comparison. Changes need explicit count comparisons
   and targeted cases rather than relying only on a green packaging suite.
+  Its company list shows a sponsor that reads as an individual person by
+  category, not by name (`shown_companies`, `sponsors/individual_sponsors.py`,
+  tested in `tests/sponsors/test_individual_sponsors.py`): only the list and
+  each trial's list index change, never a statistic. A screen-flagged name
+  among the top ten stops the build until `sponsors/individual_sponsor_reviews.csv`
+  records a review for it; that list holds a person only as a SHA-256, and its
+  loader refuses a person row that carries a name.
 - The deterministic pipeline does not randomly sample and has no RNG seed.
   Registry eligibility is results posted, optionally filtered by condition
   and date (`src/api_client.py`); the weekly command uses results since
