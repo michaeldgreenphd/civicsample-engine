@@ -89,6 +89,14 @@ def test_the_committed_list_loads() -> None:
     assert all(r.name == "" for r in reviews.values() if r.state == ind.REVIEWED_PERSON)
 
 
+def test_the_committed_list_keeps_the_flagged_top_ten_sponsor_listed() -> None:
+    # On the 2026-11-22 records the screen flags one top-ten sponsor; without
+    # this review the weekly build stops (shown_companies' top-ten guard).
+    reviews, _ = ind.load_reviews()
+    assert ind.screen("Boehringer Ingelheim") == "name_shape"
+    assert ind.classify("Boehringer Ingelheim", [], reviews) == ind.REVIEWED_ORGANIZATION
+
+
 def test_a_valid_list_loads_both_decisions(tmp_path: pathlib.Path) -> None:
     path = _write(tmp_path / "r.csv", [
         [ind.name_key("Jane Example"), "person", "", "registered as an individual"],
