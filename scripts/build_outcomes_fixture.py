@@ -29,7 +29,10 @@ def family(mode: str) -> dict[str, object]:
     with tempfile.TemporaryDirectory() as d:
         rules = Path(d) / 'rules.csv'
         rules.write_text(F.RULES_CSV)
-        attr = attribution.attribute(eligible, rules)
+        # A fixed reviewed list, so the fixture does not move when the real one does.
+        reviews = Path(d) / 'individual_sponsor_reviews.csv'
+        reviews.write_text(F.INDIVIDUAL_REVIEWS_CSV)
+        attr = attribution.attribute(eligible, rules, reviews_path=str(reviews))
     links = {f['nct_id']: {'in_dataset': f['nct_id'] == 'NCT99000001', 'sex_reported': True, 'race_reported': True,
                            'ethnicity_reported': False, 'in_industry_demographics_cohort': f['nct_id'] == 'NCT99000001'}
              for f in eligible}
