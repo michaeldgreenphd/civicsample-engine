@@ -1,367 +1,370 @@
 level,label,bucket,reason,consequential,n_occurrences,n_trials,example_nct,parser_rules_version
-category,Female,female,mapped,True,80111,79167,NCT02481947,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Male,male,mapped,True,80101,79158,NCT02481947,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female,female,mapped,True,1539,1524,NCT00770289,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male,male,mapped,True,1470,1456,NCT00770289,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gender,,structural_or_group,False,175,175,NCT06638840,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown,unknown,mapped,True,180,174,NCT05082935,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Other,gender_diverse,mapped,True,160,153,NCT03950791,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex,,structural_or_group,True,124,124,NCT03539055,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Other,gender_diverse,mapped,True,117,112,NCT05018689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Unknown,unknown,mapped,True,112,88,NCT05168878,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Missing,unknown,mapped,True,82,81,NCT03771638,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non-binary,gender_diverse,mapped,True,58,58,NCT03699748,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Bisexual,,sexual_orientation,True,53,53,NCT02751983,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Missing,unknown,mapped,True,64,50,NCT05018689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender,gender_diverse,mapped,True,49,49,NCT05140915,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Woman,female,mapped,True,49,49,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Man,male,mapped,True,48,48,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex/Gender,,unrecognized,False,41,41,NCT05426902,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregivers,,unrecognized,False,34,34,NCT05722743,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Non-binary,gender_diverse,mapped,True,34,33,NCT06605391,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Man,male,mapped,True,32,32,NCT06172907,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,female,female,mapped,True,32,32,NCT04206397,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Woman,female,mapped,True,30,30,NCT06172907,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,male,male,mapped,True,30,30,NCT01146288,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Women,female,mapped,True,28,28,NCT05402137,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Females,female,mapped,True,27,27,NCT03077737,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Patients,,structural_or_group,False,27,27,NCT06061965,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Prefer not to answer,unknown,mapped,True,27,25,NCT04873401,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender,gender_diverse,mapped,True,24,24,NCT03565497,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Males,male,mapped,True,23,23,NCT03077737,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non-Binary,gender_diverse,mapped,True,23,23,NCT05140915,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefer not to answer,unknown,mapped,True,24,23,NCT05080972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Bisexual,,sexual_orientation,True,22,22,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Heterosexual,,sexual_orientation,True,22,22,NCT02751983,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,FEMALE,female,mapped,True,21,21,NCT02256488,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,MALE,male,mapped,True,21,21,NCT02256488,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Nonbinary,gender_diverse,mapped,True,21,21,NCT04091659,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gender Identity,,unrecognized,False,19,19,NCT04959461,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part A,,unrecognized,False,19,19,NCT01669343,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,No,,unrecognized,True,23,18,NCT02983877,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not Reported,unknown,mapped,True,19,18,NCT03707158,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown or Not Reported,unknown,mapped,True,18,18,NCT04087798,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part B,,unrecognized,False,17,17,NCT01669343,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Queer,,sexual_orientation,True,18,17,NCT03803683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unspecified,unknown,mapped,True,17,17,NCT00922987,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Female,female,mapped,True,80230,79280,NCT01016652,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Male,male,mapped,True,80220,79271,NCT01016652,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female,female,mapped,True,1543,1528,NCT05683821,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male,male,mapped,True,1474,1460,NCT05683821,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender,,structural_or_group,False,175,175,NCT04935710,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown,unknown,mapped,True,180,174,NCT01754688,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Other,gender_diverse,mapped,True,160,153,NCT03489707,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex,,structural_or_group,True,124,124,NCT06644924,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Other,gender_diverse,mapped,True,117,112,NCT03234608,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Unknown,unknown,mapped,True,112,88,NCT05533918,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Missing,unknown,mapped,True,82,81,NCT04758637,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non-binary,gender_diverse,mapped,True,58,58,NCT03489707,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Bisexual,,sexual_orientation,True,53,53,NCT03261700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Missing,unknown,mapped,True,64,50,NCT02649894,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender,gender_diverse,mapped,True,49,49,NCT05966454,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Woman,female,mapped,True,49,49,NCT05090683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Man,male,mapped,True,48,48,NCT03489707,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex/Gender,,unrecognized,False,41,41,NCT05890586,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregivers,,unrecognized,False,35,35,NCT04392440,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Non-binary,gender_diverse,mapped,True,34,33,NCT06050083,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Man,male,mapped,True,32,32,NCT05958888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,female,female,mapped,True,32,32,NCT03488849,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Woman,female,mapped,True,30,30,NCT05958888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,male,male,mapped,True,30,30,NCT03488849,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Patients,,structural_or_group,False,28,28,NCT03658642,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Women,female,mapped,True,28,28,NCT01208324,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Females,female,mapped,True,27,27,NCT01381679,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Prefer not to answer,unknown,mapped,True,27,25,NCT02332239,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender,gender_diverse,mapped,True,24,24,NCT04176796,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Males,male,mapped,True,23,23,NCT01381679,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non-Binary,gender_diverse,mapped,True,23,23,NCT06002958,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefer not to answer,unknown,mapped,True,24,23,NCT03819686,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Bisexual,,sexual_orientation,True,22,22,NCT01687218,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Heterosexual,,sexual_orientation,True,22,22,NCT03261700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,FEMALE,female,mapped,True,21,21,NCT02262754,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,MALE,male,mapped,True,21,21,NCT02262754,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Nonbinary,gender_diverse,mapped,True,21,21,NCT05247229,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender Identity,,unrecognized,False,19,19,NCT03464422,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part A,,unrecognized,False,19,19,NCT04362761,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,No,,unrecognized,True,23,18,NCT05797961,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not Reported,unknown,mapped,True,19,18,NCT01381679,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown or Not Reported,unknown,mapped,True,18,18,NCT04560920,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,No,,unrecognized,True,24,17,NCT00640653,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part B,,unrecognized,False,17,17,NCT04362761,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Queer,,sexual_orientation,True,18,17,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unspecified,unknown,mapped,True,17,17,NCT01354990,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Yes,,unrecognized,True,24,17,NCT00640653,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Men,male,mapped,True,16,16,NCT05402137,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,No,,unrecognized,True,23,16,NCT00592124,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Yes,,unrecognized,True,21,16,NCT02983877,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Yes,,unrecognized,True,23,16,NCT00592124,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Asexual,,sexual_orientation,True,15,15,NCT06281171,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Children,,structural_or_group,False,15,15,NCT03830177,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gay,,sexual_orientation,True,15,15,NCT04589559,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not reported,unknown,mapped,True,15,15,NCT03055897,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Parents,,structural_or_group,False,15,15,NCT05277194,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part 1,,unrecognized,False,15,15,NCT03924947,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Unknown or Not Reported,unknown,mapped,True,16,15,NCT05426902,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,female,female,mapped,True,15,15,NCT01056276,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,unknown,unknown,mapped,True,15,15,NCT01561989,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Parent,,structural_or_group,False,14,14,NCT04777864,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part 2,,unrecognized,False,14,14,NCT05261191,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,male,male,mapped,True,14,14,NCT01056276,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Intersex,gender_diverse,mapped,True,13,13,NCT05180383,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Men,male,mapped,True,14,13,NCT03550131,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefer not to say,unknown,mapped,True,13,13,NCT04916314,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender Female,ambiguous,mapped,True,13,13,NCT06094647,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Women,female,mapped,True,14,13,NCT03550131,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Pansexual,,sexual_orientation,True,12,12,NCT05540652,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Phase 2,,unrecognized,False,12,12,NCT03170375,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gay,,sexual_orientation,True,11,11,NCT03771638,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Heterosexual,,sexual_orientation,True,11,11,NCT04562649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Not reported,unknown,mapped,True,11,11,NCT06141850,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Parents,,structural_or_group,False,16,16,NCT03986190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Yes,,unrecognized,True,21,16,NCT01559389,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Asexual,,sexual_orientation,True,15,15,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Children,,structural_or_group,False,15,15,NCT05048433,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gay,,sexual_orientation,True,15,15,NCT04276779,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not reported,unknown,mapped,True,15,15,NCT05247229,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part 1,,unrecognized,False,15,15,NCT03655236,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Unknown or Not Reported,unknown,mapped,True,16,15,NCT06459401,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,female,female,mapped,True,15,15,NCT01022268,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,unknown,unknown,mapped,True,15,15,NCT00129701,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Intersex,gender_diverse,mapped,True,14,14,NCT04498143,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Parent,,structural_or_group,False,14,14,NCT05965323,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part 2,,unrecognized,False,14,14,NCT03655236,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,male,male,mapped,True,14,14,NCT01022268,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Men,male,mapped,True,14,13,NCT03655132,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefer not to say,unknown,mapped,True,13,13,NCT03826173,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Female,ambiguous,mapped,True,13,13,NCT03671239,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Women,female,mapped,True,14,13,NCT03655132,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Pansexual,,sexual_orientation,True,12,12,NCT03261700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Phase 2,,unrecognized,False,12,12,NCT02384954,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gay,,sexual_orientation,True,11,11,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Heterosexual,,sexual_orientation,True,11,11,NCT03760731,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Not reported,unknown,mapped,True,11,11,NCT04141839,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Undifferentiated,unknown,mapped,True,17,11,NCT06042855,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,sex,,structural_or_group,False,11,11,NCT04994444,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregiver,,unrecognized,False,10,10,NCT03709472,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Non-Binary,gender_diverse,mapped,True,12,10,NCT05590910,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Queer,,sexual_orientation,True,10,10,NCT03771638,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender Male,ambiguous,mapped,True,10,10,NCT00865566,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Adolescent,,unrecognized,False,9,9,NCT03709472,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child,,structural_or_group,False,9,9,NCT03982511,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Homosexual,,sexual_orientation,True,9,9,NCT05193318,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Intersex,gender_diverse,mapped,True,10,9,NCT03709472,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Missing data,unknown,mapped,True,9,9,NCT00727259,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not collected,unknown,mapped,True,9,9,NCT00729521,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Undifferentiated,unknown,mapped,True,9,9,NCT05507450,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Unknown or not reported,unknown,mapped,True,11,9,NCT04857060,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cohort 2,,structural_or_group,False,8,8,NCT04340362,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gender identity,,unrecognized,False,8,8,NCT04935931,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,sex,,structural_or_group,False,11,11,NCT04487145,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregiver,,unrecognized,False,10,10,NCT04593472,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Non-Binary,gender_diverse,mapped,True,12,10,NCT06713642,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Queer,,sexual_orientation,True,10,10,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Male,ambiguous,mapped,True,10,10,NCT03671239,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Unknown or not reported,unknown,mapped,True,14,10,NCT04347291,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Adolescent,,unrecognized,False,9,9,NCT03580356,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child,,structural_or_group,False,9,9,NCT03442114,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Homosexual,,sexual_orientation,True,9,9,NCT01887210,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Intersex,gender_diverse,mapped,True,10,9,NCT04743908,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Missing data,unknown,mapped,True,9,9,NCT00223080,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not collected,unknown,mapped,True,9,9,NCT00122187,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Undifferentiated,unknown,mapped,True,9,9,NCT00909779,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cohort 2,,structural_or_group,False,8,8,NCT04768686,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender identity,,unrecognized,False,8,8,NCT05958888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Genderqueer,gender_diverse,mapped,True,8,8,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Lesbian,,sexual_orientation,True,8,8,NCT04589559,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Missing Data,unknown,mapped,True,8,8,NCT01987752,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Not Reported,unknown,mapped,True,16,8,NCT04855357,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Phase 1,,unrecognized,False,8,8,NCT03170375,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Lesbian,,sexual_orientation,True,8,8,NCT03884478,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Missing Data,unknown,mapped,True,8,8,NCT00761527,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Not Reported,unknown,mapped,True,16,8,NCT03892200,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Overall,,structural_or_group,False,8,8,NCT03243422,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Phase 1,,unrecognized,False,8,8,NCT02384954,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Prefer Not to Answer,unknown,mapped,True,8,8,NCT03610698,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Stage 1,,unrecognized,False,8,8,NCT03337698,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Stage 2,,unrecognized,False,8,8,NCT03337698,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Straight,,sexual_orientation,True,8,8,NCT05505435,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Total,,structural_or_group,False,8,8,NCT06027593,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown or not reported,unknown,mapped,True,9,8,NCT04766996,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown/Not Reported,unknown,mapped,True,8,8,NCT05434013,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Stage 1,,unrecognized,False,8,8,NCT03280563,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Stage 2,,unrecognized,False,8,8,NCT03280563,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Straight,,sexual_orientation,True,8,8,NCT02332239,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Total,,structural_or_group,False,8,8,NCT03376516,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown or not reported,unknown,mapped,True,9,8,NCT05752721,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown/Not Reported,unknown,mapped,True,8,8,NCT04317053,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Adolescents,,unrecognized,False,7,7,NCT03986190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,All Participants,,unrecognized,False,7,7,NCT00799812,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child Participants,,unrecognized,False,7,7,NCT02531594,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Cisgender,gender_diverse,mapped,True,7,7,NCT05630885,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cohort 1,,structural_or_group,False,7,7,NCT04340362,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Mothers,,structural_or_group,False,7,7,NCT03573830,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Nonbinary,gender_diverse,mapped,True,8,7,NCT04066959,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Not disclosed,unknown,mapped,True,7,7,NCT05554237,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Overall,,structural_or_group,False,7,7,NCT04268004,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,All Participants,,unrecognized,False,7,7,NCT01035073,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child Participants,,unrecognized,False,7,7,NCT06012851,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Cisgender,gender_diverse,mapped,True,7,7,NCT05534984,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cohort 1,,structural_or_group,False,7,7,NCT04768686,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Mothers,,structural_or_group,False,7,7,NCT03101891,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Nonbinary,gender_diverse,mapped,True,8,7,NCT05328362,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Not disclosed,unknown,mapped,True,7,7,NCT04543188,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Participants,,structural_or_group,False,7,7,NCT03567291,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Prefer not to say,unknown,mapped,True,7,7,NCT04589559,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Straight/Heterosexual,,sexual_orientation,True,7,7,NCT05838027,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender Female,ambiguous,mapped,True,7,7,NCT04950816,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown/Not reported,unknown,mapped,True,7,7,NCT03418675,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male or Female,female,mapped,True,6,6,NCT02946229,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Prefer not to say,unknown,mapped,True,7,7,NCT03559205,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Straight/Heterosexual,,sexual_orientation,True,7,7,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender Female,ambiguous,mapped,True,7,7,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown/Not reported,unknown,mapped,True,7,7,NCT04978350,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male or Female,female,mapped,True,6,6,NCT01410799,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Patient,,structural_or_group,True,6,6,NCT06226649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefer Not to Answer,unknown,mapped,True,6,6,NCT06476496,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Providers,,structural_or_group,False,6,6,NCT02922738,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex at Birth,,unrecognized,False,6,6,NCT03982043,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,"Sex: Female, Male",female,mapped,True,6,6,NCT02629692,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender Male,ambiguous,mapped,True,6,6,NCT04950816,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender Man,ambiguous,mapped,True,6,6,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefer Not to Answer,unknown,mapped,True,6,6,NCT05160532,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Providers,,structural_or_group,False,6,6,NCT01825057,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex at Birth,,unrecognized,False,6,6,NCT06050083,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,"Sex: Female, Male",female,mapped,True,6,6,NCT06301516,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender Male,ambiguous,mapped,True,6,6,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Man,ambiguous,mapped,True,6,6,NCT04597190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown/Missing,unknown,mapped,True,6,6,NCT03386773,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Adults,,unrecognized,False,5,5,NCT03830177,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregiver Sex,,unrecognized,False,5,5,NCT03786471,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cisgender Male,ambiguous,mapped,True,5,5,NCT06094647,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Females,female,mapped,True,5,5,NCT01905423,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gay/Lesbian,,sexual_orientation,True,5,5,NCT05505435,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Genderqueer,gender_diverse,mapped,True,5,5,NCT04757649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Main Study,,unrecognized,False,5,5,NCT01970410,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male and Female,female,mapped,True,5,5,NCT01020903,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Missing data,unknown,mapped,True,5,5,NCT05736211,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not Specified,unknown,mapped,True,5,5,NCT05358951,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Not sure,unknown,mapped,True,5,5,NCT03954535,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Others,gender_diverse,mapped,True,5,5,NCT00589563,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Parent Participants,,unrecognized,False,5,5,NCT03506880,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefer not to disclose,unknown,mapped,True,5,5,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender Woman,ambiguous,mapped,True,5,5,NCT04036500,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender female,ambiguous,mapped,True,5,5,NCT04974580,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender women,ambiguous,mapped,True,5,5,NCT04180020,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Adults,,unrecognized,False,5,5,NCT05029687,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregiver Sex,,unrecognized,False,5,5,NCT02395120,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cisgender Male,ambiguous,mapped,True,5,5,NCT04216589,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Females,female,mapped,True,5,5,NCT07694531,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gay/Lesbian,,sexual_orientation,True,5,5,NCT04974645,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Genderqueer,gender_diverse,mapped,True,5,5,NCT02870101,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Main Study,,unrecognized,False,5,5,NCT04625725,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male and Female,female,mapped,True,5,5,NCT00657618,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Missing data,unknown,mapped,True,5,5,NCT03374683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not Specified,unknown,mapped,True,5,5,NCT05249582,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Not sure,unknown,mapped,True,5,5,NCT05396014,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Others,gender_diverse,mapped,True,5,5,NCT06274723,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Parent Participants,,unrecognized,False,5,5,NCT02374138,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefer not to disclose,unknown,mapped,True,5,5,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Woman,ambiguous,mapped,True,5,5,NCT03620708,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender female,ambiguous,mapped,True,5,5,NCT03606213,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender women,ambiguous,mapped,True,5,5,NCT02720094,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown/Not Reported,unknown,mapped,True,5,5,NCT06132763,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unspecified,unknown,mapped,True,5,5,NCT02674386,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,gender,,structural_or_group,False,5,5,NCT01022268,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,missing,unknown,mapped,True,5,5,NCT00802178,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,other,gender_diverse,mapped,True,5,5,NCT05471349,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Agender,gender_diverse,mapped,True,4,4,NCT03516513,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Asexual,,sexual_orientation,True,4,4,NCT03844321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Baseline,,unrecognized,False,4,4,NCT04427527,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child Sex,,unrecognized,False,4,4,NCT04528732,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,other,gender_diverse,mapped,True,5,5,NCT04548544,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Agender,gender_diverse,mapped,True,4,4,NCT05372913,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Asexual,,sexual_orientation,True,4,4,NCT04108988,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Baseline,,unrecognized,False,4,4,NCT04129450,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child Sex,,unrecognized,False,4,4,NCT03499600,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Child participants,,unrecognized,False,4,4,NCT05374837,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child sex,,unrecognized,False,4,4,NCT05586269,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,China Cohort,,structural_or_group,False,4,4,NCT01844986,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cisgender male,ambiguous,mapped,True,4,4,NCT04865341,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Clinicians,,structural_or_group,False,4,4,NCT05799794,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Did not answer,unknown,mapped,True,4,4,NCT03548779,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female (Comparison 1),female,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female (Comparison 2),female,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female (Comparison 3),female,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child sex,,unrecognized,False,4,4,NCT05806450,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,China Cohort,,structural_or_group,False,4,4,NCT03043872,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cisgender male,ambiguous,mapped,True,4,4,NCT05389657,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Clinicians,,structural_or_group,False,4,4,NCT03885232,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Did not answer,unknown,mapped,True,4,4,NCT00223080,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female (Comparison 1),female,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female (Comparison 2),female,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female (Comparison 3),female,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender not reported,unknown,mapped,True,4,4,NCT01079195,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Global cohort,,structural_or_group,False,4,4,NCT04269200,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Heterosexual/straight,,sexual_orientation,True,4,4,NCT03624972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Homosexual,,sexual_orientation,True,4,4,NCT04562649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Global cohort,,structural_or_group,False,4,4,NCT04305496,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Heterosexual/straight,,sexual_orientation,True,4,4,NCT05359952,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Homosexual,,sexual_orientation,True,4,4,NCT04233372,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Infants,,structural_or_group,False,4,4,NCT03388294,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Lesbian,,sexual_orientation,True,4,4,NCT05080972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,MALE,male,mapped,True,4,4,NCT01836458,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male (Comparison 1),male,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male (Comparison 2),male,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male (Comparison 3),male,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male Participants,male,mapped,True,4,4,NCT03507608,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Males,male,mapped,True,4,4,NCT01905423,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Lesbian,,sexual_orientation,True,4,4,NCT03751020,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,MALE,male,mapped,True,4,4,NCT02140762,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male (Comparison 1),male,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male (Comparison 2),male,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male (Comparison 3),male,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male Participants,male,mapped,True,4,4,NCT02611154,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Males,male,mapped,True,4,4,NCT07694531,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Mother,,structural_or_group,False,4,4,NCT03797898,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,NA,,structural_or_group,False,4,4,NCT02127931,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not Collected,unknown,mapped,True,4,4,NCT06637878,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Not Disclosed,unknown,mapped,True,8,4,NCT05526781,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Other Gender,gender_diverse,mapped,True,4,4,NCT05752721,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part C,,unrecognized,False,4,4,NCT02565914,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Period 1,,unrecognized,False,4,4,NCT05032196,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Questioning,gender_diverse,mapped,True,4,4,NCT03844321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,NA,,structural_or_group,False,4,4,NCT03229356,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not Collected,unknown,mapped,True,4,4,NCT00812916,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Not Disclosed,unknown,mapped,True,8,4,NCT05580003,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Other Gender,gender_diverse,mapped,True,4,4,NCT03671239,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part C,,unrecognized,False,4,4,NCT02855164,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Period 1,,unrecognized,False,4,4,NCT04581629,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Questioning,gender_diverse,mapped,True,4,4,NCT05247229,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,"Sex/Gender, Customized",,unrecognized,False,4,4,NCT05135767,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Sex/gender,,unrecognized,False,4,4,NCT05018689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Straight or heterosexual,,sexual_orientation,True,4,4,NCT05386329,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Teachers,,unrecognized,False,4,4,NCT03132805,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Trans Man,ambiguous,mapped,True,4,4,NCT02759939,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Trans Woman,ambiguous,mapped,True,4,4,NCT02759939,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Trans male,ambiguous,mapped,True,4,4,NCT06634342,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Teachers,,unrecognized,False,4,4,NCT05048433,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Teens,,unrecognized,False,4,4,NCT04247191,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Trans Man,ambiguous,mapped,True,4,4,NCT03489707,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Trans Woman,ambiguous,mapped,True,4,4,NCT03489707,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Trans male,ambiguous,mapped,True,4,4,NCT04376346,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender spectrum,gender_diverse,mapped,True,4,4,NCT05534984,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender woman,ambiguous,mapped,True,4,4,NCT03897049,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown or Not Reported (Comparison 1),unknown,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown or Not Reported (Comparison 2),unknown,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown or Not Reported (Comparison 3),unknown,mapped,True,4,4,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Veterans,,unrecognized,False,4,4,NCT05340478,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,caregivers,,unrecognized,False,4,4,NCT04261985,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,unknown,unknown,mapped,True,4,4,NCT01056276,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Adult,,unrecognized,False,3,3,NCT03580369,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Ambiguous,gender_diverse,mapped,True,3,3,NCT03844321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Boy,male,mapped,True,3,3,NCT04734015,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child Gender,,unrecognized,False,3,3,NCT04622969,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,China cohort,,structural_or_group,False,3,3,NCT04269200,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender woman,ambiguous,mapped,True,4,4,NCT01761643,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown or Not Reported (Comparison 1),unknown,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown or Not Reported (Comparison 2),unknown,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown or Not Reported (Comparison 3),unknown,mapped,True,4,4,NCT07708610,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Veterans,,unrecognized,False,4,4,NCT04241094,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,caregivers,,unrecognized,False,4,4,NCT03046121,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,unknown,unknown,mapped,True,4,4,NCT04505969,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Adult,,unrecognized,False,3,3,NCT03580356,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Ambiguous,gender_diverse,mapped,True,3,3,NCT00074412,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Boy,male,mapped,True,3,3,NCT03374683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child Gender,,unrecognized,False,3,3,NCT02713659,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,China cohort,,structural_or_group,False,3,3,NCT04305496,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender,gender_diverse,mapped,True,3,3,NCT03512210,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender female,ambiguous,mapped,True,3,3,NCT05389657,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,De-identified,unknown,mapped,True,3,3,NCT05677347,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Decline to Answer,unknown,mapped,True,3,3,NCT03498287,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Decline to Answer,unknown,mapped,True,3,3,NCT03910218,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Decline to answer,unknown,mapped,True,3,3,NCT03932097,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Declined to answer,unknown,mapped,True,3,3,NCT04937504,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,De-identified,unknown,mapped,True,3,3,NCT04544956,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Decline to Answer,unknown,mapped,True,3,3,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Decline to Answer,unknown,mapped,True,3,3,NCT04023487,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Decline to answer,unknown,mapped,True,3,3,NCT02870101,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Declined to answer,unknown,mapped,True,3,3,NCT03320512,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Don't know,,unrecognized,True,3,3,NCT05359952,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,FEMALE,female,mapped,True,3,3,NCT06132282,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,FEMALE,female,mapped,True,3,3,NCT02140762,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Female (Comparison 4),female,mapped,True,3,3,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female only,female,mapped,True,3,3,NCT00379197,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female participants,female,mapped,True,3,3,NCT03801252,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Full analysis set,,unrecognized,False,3,3,NCT02472795,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female only,female,mapped,True,3,3,NCT03451071,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female participants,female,mapped,True,3,3,NCT05280691,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Full analysis set,,unrecognized,False,3,3,NCT03384966,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Gay or Lesbian,,sexual_orientation,True,3,3,NCT03045341,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gay/homosexual,,sexual_orientation,True,3,3,NCT04718194,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gay/homosexual,,sexual_orientation,True,3,3,NCT03803683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender : Female,female,mapped,True,3,3,NCT01552408,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender : Male,male,mapped,True,3,3,NCT01552408,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gender Fluid,gender_diverse,mapped,True,3,3,NCT06032546,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gender Fluid,gender_diverse,mapped,True,3,3,NCT04757649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Queer,gender_diverse,mapped,True,3,3,NCT04952402,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Unknown,unknown,mapped,True,3,3,NCT03599687,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Girl,female,mapped,True,3,3,NCT04734015,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Global Cohort,,structural_or_group,False,3,3,NCT01844986,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Heterosexual or Straight,,sexual_orientation,True,3,3,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Girl,female,mapped,True,3,3,NCT03374683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Global Cohort,,structural_or_group,False,3,3,NCT03043872,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Heterosexual or Straight,,sexual_orientation,True,3,3,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Lesbian/Gay,,sexual_orientation,True,3,3,NCT03261700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Maintenance Phase,,unrecognized,False,3,3,NCT04995029,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Maintenance Phase,,unrecognized,False,3,3,NCT01559935,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Male (Comparison 4),male,mapped,True,3,3,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Missing/declined to answer,unknown,mapped,True,8,3,NCT05132322,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non-binary or gender fluid,gender_diverse,mapped,True,3,3,NCT04600414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non-binary/third gender,gender_diverse,mapped,True,3,3,NCT03352713,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,None,,unrecognized,True,3,3,NCT05617820,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Missing/declined to answer,unknown,mapped,True,8,3,NCT05805657,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non-binary or gender fluid,gender_diverse,mapped,True,3,3,NCT04597190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non-binary/third gender,gender_diverse,mapped,True,3,3,NCT04909229,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,None,,unrecognized,True,4,3,NCT03332303,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not Available,unknown,mapped,True,3,3,NCT01167608,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not Listed,unknown,mapped,True,3,3,NCT04867382,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Number of Enrolled Females,female,mapped,True,3,3,NCT05193500,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Number of Enrolled Males,male,mapped,True,3,3,NCT05193500,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Other Gender,gender_diverse,mapped,True,3,3,NCT04792645,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,None,,unrecognized,True,3,3,NCT03500172,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not Available,unknown,mapped,True,3,3,NCT00630331,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not Listed,unknown,mapped,True,3,3,NCT03653390,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Number of Enrolled Females,female,mapped,True,3,3,NCT05192109,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Number of Enrolled Males,male,mapped,True,3,3,NCT05192109,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Other Gender,gender_diverse,mapped,True,3,3,NCT05229406,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Other or unknown,unknown,mapped,True,3,3,NCT04939519,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Other/Prefer not to answer,unknown,mapped,True,3,3,NCT07214805,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Pansexual,,sexual_orientation,True,3,3,NCT03751020,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Pansexual,,sexual_orientation,True,3,3,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Parent Female,female,mapped,True,3,3,NCT03592186,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Parent Male,male,mapped,True,3,3,NCT03592186,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Partner,,unrecognized,False,3,3,NCT05958615,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Parent gender,,unrecognized,False,3,3,NCT01332851,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Partner,,unrecognized,False,3,3,NCT03846505,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Period 2,,unrecognized,False,3,3,NCT05032196,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Phase I,,unrecognized,False,3,3,NCT02008877,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Phase II,,unrecognized,False,3,3,NCT05124691,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Prefer Not to Answer the Question,unknown,mapped,True,9,3,NCT04885530,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefer Not to Say,unknown,mapped,True,3,3,NCT04979858,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Prefer not to disclose,unknown,mapped,True,4,3,NCT04096274,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefers not to identify,unknown,mapped,True,3,3,NCT03636490,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Refuse to answer,unknown,mapped,True,4,3,NCT03150173,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,SEX,,structural_or_group,False,3,3,NCT00614822,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex : Female,female,mapped,True,3,3,NCT01968356,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex : Male,male,mapped,True,3,3,NCT01968356,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Phase I,,unrecognized,False,3,3,NCT01897714,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Phase II,,unrecognized,False,3,3,NCT01897714,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Prefer Not to Answer the Question,unknown,mapped,True,9,3,NCT05890586,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefer Not to Say,unknown,mapped,True,3,3,NCT04927845,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Prefer not to disclose,unknown,mapped,True,4,3,NCT05047627,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefers not to identify,unknown,mapped,True,3,3,NCT02606279,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Refuse to answer,unknown,mapped,True,4,3,NCT01687218,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,SEX,,structural_or_group,False,3,3,NCT03495115,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex : Female,female,mapped,True,3,3,NCT02488551,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex : Male,male,mapped,True,3,3,NCT02488551,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Sex assigned at birth,,unrecognized,False,3,3,NCT05866367,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Sex at birth,,unrecognized,False,3,3,NCT04936724,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,"Sex, Female",female,mapped,True,3,3,NCT04660331,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,"Sex/Gender, Customized",,unrecognized,False,3,3,NCT04469569,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Something Else,gender_diverse,mapped,True,3,3,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Straight,,sexual_orientation,True,3,3,NCT05080972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Straight/heterosexual,,sexual_orientation,True,3,3,NCT03803683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Teens,,unrecognized,False,3,3,NCT03932097,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Something Else,gender_diverse,mapped,True,3,3,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Straight,,sexual_orientation,True,3,3,NCT03844321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Straight/heterosexual,,sexual_orientation,True,3,3,NCT06425458,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender Woman,ambiguous,mapped,True,3,3,NCT05514509,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unavailable,unknown,mapped,True,3,3,NCT00704808,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Undisclosed,unknown,mapped,True,3,3,NCT03450980,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unavailable,unknown,mapped,True,3,3,NCT00726557,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Undisclosed,unknown,mapped,True,3,3,NCT04589689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or Not Reported (Comparison 4),unknown,mapped,True,3,3,NCT07465926,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Unknown/Not reported,unknown,mapped,True,3,3,NCT05537441,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Unknown/Not reported,unknown,mapped,True,3,3,NCT03251495,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Youth,,unrecognized,False,3,3,NCT05029687,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,mITT,,unrecognized,False,3,3,NCT03861169,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,males,male,mapped,True,3,3,NCT01280617,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,males,male,mapped,True,3,3,NCT01811355,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,0,,unrecognized,True,2,2,NCT00655057,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,1,,unrecognized,True,2,2,NCT00865566,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,2,,unrecognized,True,2,2,NCT00865566,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Adolescent Female,female,mapped,True,2,2,NCT02678455,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Adolescent Male,male,mapped,True,2,2,NCT02678455,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Adolescent Sex,,unrecognized,False,2,2,NCT03845465,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,All female,female,mapped,True,2,2,NCT02058420,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,All participants,,unrecognized,False,2,2,NCT02542293,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,All patients,,unrecognized,False,2,2,NCT04561778,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,All female,female,mapped,True,2,2,NCT02038023,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,All participants,,unrecognized,False,2,2,NCT03559010,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,All patients,,unrecognized,False,2,2,NCT02891837,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Another gender,gender_diverse,mapped,True,2,2,NCT04621877,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Another identity,gender_diverse,mapped,True,2,2,NCT05372042,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Another identity,gender_diverse,mapped,True,2,2,NCT04597190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Any STI,,unrecognized,True,2,2,NCT01836445,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Baseline (12 months),,unrecognized,False,2,2,NCT05423756,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Bisexual Males,,sexual_orientation,True,2,2,NCT05797961,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Boy/Man,male,mapped,True,2,2,NCT05521906,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Boys,male,mapped,True,2,2,NCT00968149,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Boys,male,mapped,True,2,2,NCT06017050,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Care Partners,,unrecognized,False,2,2,NCT04058886,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Care partners,,unrecognized,False,2,2,NCT02729311,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregiver Gender,,unrecognized,False,2,2,NCT00927264,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregiver Participants,,unrecognized,False,2,2,NCT02531594,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregiver Sex Demographics,,unrecognized,False,2,2,NCT04446910,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Caregiver sex,,unrecognized,False,2,2,NCT04528732,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child Female,female,mapped,True,2,2,NCT02678455,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child Male,male,mapped,True,2,2,NCT02678455,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,China,,unrecognized,False,2,2,NCT02763579,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Choose not to disclose,unknown,mapped,True,2,2,NCT05142618,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Chose not to answer,unknown,mapped,True,2,2,NCT06268730,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cisgender Female,ambiguous,mapped,True,2,2,NCT06094647,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cisgender Man,ambiguous,mapped,True,2,2,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregiver Gender,,unrecognized,False,2,2,NCT03740113,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregiver Participants,,unrecognized,False,2,2,NCT03773757,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregiver Sex Demographics,,unrecognized,False,2,2,NCT04506437,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Caregiver sex,,unrecognized,False,2,2,NCT05586269,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child Female,female,mapped,True,2,2,NCT06408818,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child Male,male,mapped,True,2,2,NCT06408818,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Child gender,,unrecognized,False,2,2,NCT01816074,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,China,,unrecognized,False,2,2,NCT03434379,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Choose not to disclose,unknown,mapped,True,2,2,NCT04625686,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Chose not to answer,unknown,mapped,True,2,2,NCT06096506,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cisgender Female,ambiguous,mapped,True,2,2,NCT04216589,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Cisgender Man,ambiguous,mapped,True,2,2,NCT03464422,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cisgender Man,ambiguous,mapped,True,2,2,NCT05374525,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Cisgender Woman,ambiguous,mapped,True,2,2,NCT05514509,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Cisgender male,ambiguous,mapped,True,2,2,NCT04797221,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cisgender man or boy,ambiguous,mapped,True,2,2,NCT05140421,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Cisgender woman or girl,ambiguous,mapped,True,2,2,NCT05140421,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Cisgender male,ambiguous,mapped,True,2,2,NCT04036396,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cisgender man or boy,ambiguous,mapped,True,2,2,NCT03628287,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Cisgender woman or girl,ambiguous,mapped,True,2,2,NCT03628287,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender women,ambiguous,mapped,True,2,2,NCT03721276,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Declined to respond,unknown,mapped,True,2,2,NCT05533190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Did not answer,unknown,mapped,True,2,2,NCT05130281,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Different Identity,gender_diverse,mapped,True,2,2,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Did not answer,unknown,mapped,True,2,2,NCT05421754,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Different Identity,gender_diverse,mapped,True,2,2,NCT04153864,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Different identity,gender_diverse,mapped,True,2,2,NCT04734015,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Different identity,gender_diverse,mapped,True,2,2,NCT05906784,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Different identity,gender_diverse,mapped,True,2,2,NCT03194256,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Enrolled,,unrecognized,False,2,2,NCT03081117,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Expansion Phase,,unrecognized,False,2,2,NCT04676529,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,F-F,,unrecognized,True,2,2,NCT02793544,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,F-M,,unrecognized,True,2,2,NCT02793544,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Family Members,,unrecognized,False,2,2,NCT05340478,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Family Members,,unrecognized,False,2,2,NCT05780918,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Father,,structural_or_group,False,2,2,NCT03797898,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Female (at birth),female,mapped,True,3,2,NCT05875974,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Female (at birth),female,mapped,True,3,2,NCT03964415,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Female Donor, Female Recipient",female,mapped,True,2,2,NCT02266888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Female Donor, Male Recipient",female,mapped,True,2,2,NCT02266888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female gender,female,mapped,True,2,2,NCT05339659,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female gender,female,mapped,True,2,2,NCT06331403,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Female patients,female,mapped,True,2,2,NCT05627596,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Female sex,female,mapped,True,2,2,NCT01154296,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Female to Male Transgender,ambiguous,mapped,True,2,2,NCT04646369,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Female to Male Transgender,ambiguous,mapped,True,2,2,NCT04672798,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Full Analysis Set,,unrecognized,False,2,2,NCT02603809,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,GA28948 & GA28949 Pooled Population,,unrecognized,False,2,2,NCT02163759,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gay or Lesbian,,sexual_orientation,True,2,2,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,GA28948 & GA28949 Pooled Population,,unrecognized,False,2,2,NCT02171429,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gay or Lesbian,,sexual_orientation,True,2,2,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gay or lesbian,,sexual_orientation,True,2,2,NCT05897827,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gay/Homosexual,,sexual_orientation,True,2,2,NCT03213366,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gay/Homosexual,,sexual_orientation,True,2,2,NCT04041414,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Identification,,unrecognized,False,2,2,NCT05720897,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Identity : Other,gender_diverse,mapped,True,2,2,NCT05462652,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Gender Non-Conforming,gender_diverse,mapped,True,2,2,NCT04757649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gender Nonconforming,gender_diverse,mapped,True,2,2,NCT05080426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gender Nonconforming/Gender Variant,gender_diverse,mapped,True,2,2,NCT04047420,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gender Nonconforming/Gender Variant,gender_diverse,mapped,True,2,2,NCT03670355,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gender fluid,gender_diverse,mapped,True,2,2,NCT03954535,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Gender nonconforming,gender_diverse,mapped,True,2,2,NCT06001346,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender Nonconforming,gender_diverse,mapped,True,2,2,NCT03873337,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender Nonconforming/Gender Variant,gender_diverse,mapped,True,2,2,NCT04692077,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gender Nonconforming/Gender Variant,gender_diverse,mapped,True,2,2,NCT04811664,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gender fluid,gender_diverse,mapped,True,2,2,NCT06552325,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Gender nonconforming,gender_diverse,mapped,True,2,2,NCT06487390,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender queer,gender_diverse,mapped,True,2,2,NCT01327651,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Gender unknown,unknown,mapped,True,2,2,NCT03225170,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Genderfluid,gender_diverse,mapped,True,2,2,NCT05408858,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Genderqueer/Gender Nonconforming,gender_diverse,mapped,True,2,2,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender unknown,unknown,mapped,True,2,2,NCT05535777,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Genderfluid,gender_diverse,mapped,True,2,2,NCT04317274,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Genderqueer/Gender Nonconforming,gender_diverse,mapped,True,2,2,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Girl/Woman,female,mapped,True,2,2,NCT05521906,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Girls,female,mapped,True,2,2,NCT00968149,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Global,,unrecognized,False,2,2,NCT02763579,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Healthcare Workers,,unrecognized,False,2,2,NCT04088656,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Girls,female,mapped,True,2,2,NCT06017050,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Global,,unrecognized,False,2,2,NCT03434379,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Healthcare Workers,,unrecognized,False,2,2,NCT05343390,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Heterosexual/Straight,,sexual_orientation,True,2,2,NCT04559698,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,ITT Population,,unrecognized,False,2,2,NCT03622580,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,ITT Population,,unrecognized,False,2,2,NCT03622593,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Identified Patient,,unrecognized,False,2,2,NCT03846505,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Induction Phase,,unrecognized,False,2,2,NCT04995029,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Infant sex,,unrecognized,False,2,2,NCT03621943,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Infant sex,,unrecognized,False,2,2,NCT02901665,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Initial Treatment,,unrecognized,False,2,2,NCT02360579,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Intervention (12 months),,unrecognized,False,2,2,NCT05423756,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Kappa FLC Subtype,,unrecognized,False,2,2,NCT04512235,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Lambda FLC Subtype,,unrecognized,False,2,2,NCT04512235,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Lesbian or Gay,,sexual_orientation,True,2,2,NCT02459769,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Lesbian or gay,,sexual_orientation,True,2,2,NCT05393869,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Lesbian or Gay,,sexual_orientation,True,2,2,NCT06554431,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Lesbian or gay,,sexual_orientation,True,2,2,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,M-F,,unrecognized,True,2,2,NCT02793544,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,M-M,,unrecognized,True,2,2,NCT02793544,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Main,,unrecognized,False,2,2,NCT02338960,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Main,,unrecognized,False,2,2,NCT02333071,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Main Study Phase,,unrecognized,False,2,2,NCT03970733,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Male (Cisgender male),ambiguous,mapped,True,2,2,NCT05044013,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Male (at birth),male,mapped,True,3,2,NCT05875974,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Male (at birth),male,mapped,True,3,2,NCT03964415,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Male Donor, Female Recipient",female,mapped,True,2,2,NCT02266888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Male Donor, Male Recipient",male,mapped,True,2,2,NCT02266888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male Gender,male,mapped,True,2,2,NCT01579214,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male gender,male,mapped,True,2,2,NCT05339659,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Male only,male,mapped,True,2,2,NCT04550221,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male Gender,male,mapped,True,2,2,NCT02067039,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male gender,male,mapped,True,2,2,NCT01053741,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Male only,male,mapped,True,2,2,NCT04363320,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Male patients,male,mapped,True,2,2,NCT05627596,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male to Female Transgender,ambiguous,mapped,True,2,2,NCT04646369,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Male/Female,female,mapped,True,2,2,NCT00916305,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male to Female Transgender,ambiguous,mapped,True,2,2,NCT03003403,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Male/Female,female,mapped,True,2,2,NCT01743131,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Males who have sex with Men,male,mapped,True,2,2,NCT05797961,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Men who have sex with men,male,mapped,True,2,2,NCT02720094,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Mild,,unrecognized,True,2,2,NCT03332303,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -369,112 +372,113 @@ category,Missing Data,unknown,mapped,True,2,2,NCT03523962,parsers.R@2026-08-17 /
 class,Missing value,unknown,mapped,True,2,2,NCT01663636,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Missing/Unknown,unknown,mapped,True,2,2,NCT03373110,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Moderate,,unrecognized,True,3,2,NCT03332303,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Multiple,,structural_or_group,True,2,2,NCT03741725,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Neonatal Sex,,unrecognized,False,2,2,NCT03631940,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Multiple,,structural_or_group,True,2,2,NCT04811664,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Neonatal Sex,,unrecognized,False,2,2,NCT03798093,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Nephrologists,,unrecognized,False,2,2,NCT04392440,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Never,,unrecognized,True,2,2,NCT05396014,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,No data,unknown,mapped,True,2,2,NCT02624947,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,No response,unknown,mapped,True,2,2,NCT03854734,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non Binary,gender_diverse,mapped,True,2,2,NCT04458181,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non binary,gender_diverse,mapped,True,2,2,NCT04901624,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non-Binary/Other,gender_diverse,mapped,True,2,2,NCT04567888,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Non-binary or other,gender_diverse,mapped,True,2,2,NCT04251273,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,No data,unknown,mapped,True,2,2,NCT03281200,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,No response,unknown,mapped,True,2,2,NCT03808883,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non Binary,gender_diverse,mapped,True,2,2,NCT04088097,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non binary,gender_diverse,mapped,True,2,2,NCT04233372,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non-Binary/Other,gender_diverse,mapped,True,2,2,NCT05191030,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Non-binary or other,gender_diverse,mapped,True,2,2,NCT05227027,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Non-binary/ Queer,gender_diverse,mapped,True,2,2,NCT04672798,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Non-binary/Gender Diverse,gender_diverse,mapped,True,2,2,NCT04783519,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Not available,unknown,mapped,True,2,2,NCT00770289,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Not collected,unknown,mapped,True,2,2,NCT01272999,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Non-binary/Gender Diverse,gender_diverse,mapped,True,2,2,NCT05521321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Not available,unknown,mapped,True,2,2,NCT02627144,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Not collected,unknown,mapped,True,2,2,NCT04912895,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Not specified,unknown,mapped,True,2,2,NCT00659295,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Number Prefer not to Answer,unknown,mapped,True,2,2,NCT05192109,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,OLE,,unrecognized,False,2,2,NCT02338960,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,OLE,,unrecognized,False,2,2,NCT02333071,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Other Sexual Orientation,gender_diverse,mapped,True,2,2,NCT04757649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Other or unknown,unknown,mapped,True,2,2,NCT04939532,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Other/Missing,unknown,mapped,True,2,2,NCT02788903,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Other/Unknown,unknown,mapped,True,2,2,NCT03628287,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Overall (All Randomized Participants),,unrecognized,False,2,2,NCT04512235,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Overall Study,,unrecognized,False,2,2,NCT06127524,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,PP,,unrecognized,False,2,2,NCT04796935,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Parent gender,,unrecognized,False,2,2,NCT01332851,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Parent participants,,unrecognized,False,2,2,NCT03766906,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Parents/Caregivers,,unrecognized,False,2,2,NCT05019144,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Overall Study,,unrecognized,False,2,2,NCT04104022,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,PP,,unrecognized,False,2,2,NCT06403605,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Parent participants,,unrecognized,False,2,2,NCT05229120,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Parents/Caregivers,,unrecognized,False,2,2,NCT03388294,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Part A (15 Days),,unrecognized,False,2,2,NCT03691779,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Part B (24 Weeks),,unrecognized,False,2,2,NCT03691779,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part I,,unrecognized,False,2,2,NCT02065882,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Part II,,unrecognized,False,2,2,NCT02065882,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Participants with dementia,,unrecognized,False,2,2,NCT04621448,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Partners,,unrecognized,False,2,2,NCT03784820,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Patient Participants,,unrecognized,False,2,2,NCT02328326,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part I,,unrecognized,False,2,2,NCT02159066,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Part II,,unrecognized,False,2,2,NCT02159066,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Participants with dementia,,unrecognized,False,2,2,NCT04238520,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Partners,,unrecognized,False,2,2,NCT02240485,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Patient Participants,,unrecognized,False,2,2,NCT03773757,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Per Protocol Set,,unrecognized,False,2,2,NCT02603809,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Phase 1b,,unrecognized,False,2,2,NCT02795988,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Physician,,unrecognized,False,2,2,NCT02320175,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Prefer not to Answer,unknown,mapped,True,2,2,NCT04859699,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Physician,,unrecognized,False,2,2,NCT03658642,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Prefer not to Answer,unknown,mapped,True,2,2,NCT03653390,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Prefer to self-describe,gender_diverse,mapped,True,2,2,NCT04334109,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Preschoolers,,unrecognized,False,2,2,NCT04164277,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Questioning,gender_diverse,mapped,True,2,2,NCT03242954,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Questioning,gender_diverse,mapped,True,2,2,NCT01537419,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Questioning or unsure,unknown,mapped,True,2,2,NCT04108988,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Refused,unknown,mapped,True,2,2,NCT03683173,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Refused to answer,unknown,mapped,True,2,2,NCT03624972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Refused/Missing,unknown,mapped,True,2,2,NCT05819086,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Reported Gender,,unrecognized,False,2,2,NCT03565497,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Refused/Missing,unknown,mapped,True,2,2,NCT04334109,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Reported Gender,,unrecognized,False,2,2,NCT05691270,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Retreatment,,unrecognized,False,2,2,NCT02360579,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Severe,,unrecognized,True,3,2,NCT03332303,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex Data for Participants Enrolled in Study mRNA-1273-P301,,unrecognized,False,2,2,NCT04796896,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex of Child,,unrecognized,False,2,2,NCT03575884,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sex of Parent,,unrecognized,False,2,2,NCT03575884,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex Data for Participants Enrolled in Study mRNA-1273-P301,,unrecognized,False,2,2,NCT04649151,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex of Child,,unrecognized,False,2,2,NCT04406441,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sex of Parent,,unrecognized,False,2,2,NCT04406441,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,"Sex, Male",male,mapped,True,2,2,NCT04660331,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,"Sex, female",female,mapped,True,2,2,NCT02572323,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,"Sex, male",male,mapped,True,2,2,NCT02572323,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,"Sex, female",female,mapped,True,2,2,NCT03796689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,"Sex, male",male,mapped,True,2,2,NCT03796689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,"Sex, n",,unrecognized,False,2,2,NCT01380990,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Sex/gender unknown,unknown,mapped,True,2,2,NCT03374982,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Sexual desire,,unrecognized,False,2,2,NCT00512707,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Sexual desire,,unrecognized,False,2,2,NCT00351819,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Sexual satisfaction,,unrecognized,False,2,2,NCT03624972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Significant other,gender_diverse,mapped,True,2,2,NCT06226649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Something else,gender_diverse,mapped,True,2,2,NCT04589559,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Sometimes,,unrecognized,True,2,2,NCT03741725,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Straight or Heterosexual,,sexual_orientation,True,2,2,NCT04278586,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Straight or Heterosexual,,sexual_orientation,True,2,2,NCT03313310,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Sometimes,,unrecognized,True,2,2,NCT05396014,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Straight or Heterosexual,,sexual_orientation,True,2,2,NCT03628287,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Straight or Heterosexual,,sexual_orientation,True,2,2,NCT06554431,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Students,,unrecognized,False,2,2,NCT03132805,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Substudy,,unrecognized,False,2,2,NCT04777201,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Survivors,,unrecognized,False,2,2,NCT02222337,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Substudy,,unrecognized,False,2,2,NCT05375929,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Survivors,,unrecognized,False,2,2,NCT06517394,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans,gender_diverse,mapped,True,2,2,NCT05521906,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Trans Female/Trans Woman,ambiguous,mapped,True,2,2,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Trans Male/Trans Man,ambiguous,mapped,True,2,2,NCT03715426,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Trans Female/Trans Woman,ambiguous,mapped,True,2,2,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Trans Male/Trans Man,ambiguous,mapped,True,2,2,NCT03316911,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trans Man,ambiguous,mapped,True,2,2,NCT04757649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trans Woman,ambiguous,mapped,True,2,2,NCT04757649,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans female,ambiguous,mapped,True,2,2,NCT06634342,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trans man,ambiguous,mapped,True,2,2,NCT04316715,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trans woman,ambiguous,mapped,True,2,2,NCT04316715,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender (Female to Male),ambiguous,mapped,True,2,2,NCT02567266,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender Man,ambiguous,mapped,True,2,2,NCT04811664,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender Men,ambiguous,mapped,True,4,2,NCT05626231,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender (Female to Male),ambiguous,mapped,True,2,2,NCT02460692,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender Man,ambiguous,mapped,True,2,2,NCT03464422,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender Men,ambiguous,mapped,True,4,2,NCT04620668,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender Spectrum,gender_diverse,mapped,True,2,2,NCT03512210,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender Women,ambiguous,mapped,True,2,2,NCT02842086,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Women,ambiguous,mapped,True,2,2,NCT04597190,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender Women,ambiguous,mapped,True,4,2,NCT04977583,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender male,ambiguous,mapped,True,2,2,NCT04974580,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transgender man,ambiguous,mapped,True,2,2,NCT04408469,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender man,ambiguous,mapped,True,2,2,NCT07147166,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transgender man,ambiguous,mapped,True,2,2,NCT05852015,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender women,ambiguous,mapped,True,2,2,NCT02597790,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender/Other,gender_diverse,mapped,True,2,2,NCT05514002,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender/non-binary,gender_diverse,mapped,True,2,2,NCT05180539,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Transwoman,gender_diverse,mapped,True,2,2,NCT04269434,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Treatment-Naive Population,,unrecognized,False,2,2,NCT03622580,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender/Other,gender_diverse,mapped,True,2,2,NCT05467982,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender/non-binary,gender_diverse,mapped,True,2,2,NCT03522324,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Transwoman,gender_diverse,mapped,True,2,2,NCT02870101,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Treatment-Naive Population,,unrecognized,False,2,2,NCT03622593,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Two-spirit,gender_diverse,mapped,True,2,2,NCT02929069,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Undecided,,unrecognized,True,2,2,NCT03308097,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,United States,,unrecognized,False,2,2,NCT06456671,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Undecided,,unrecognized,True,2,2,NCT01887210,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,United States,,unrecognized,False,2,2,NCT04924660,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown gender,unknown,mapped,True,2,2,NCT04750902,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown/Unreported,unknown,mapped,True,2,2,NCT05305443,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unreported,unknown,mapped,True,2,2,NCT04815278,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown/Unreported,unknown,mapped,True,2,2,NCT06815562,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unreported,unknown,mapped,True,2,2,NCT06681909,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,White,,structural_or_group,False,2,2,NCT07458737,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Youth Sex Demographics,,unrecognized,False,2,2,NCT04446910,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,adolescents,,unrecognized,False,2,2,NCT04231669,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,any gender,,structural_or_group,False,2,2,NCT04460690,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,cisgender man,ambiguous,mapped,True,2,2,NCT05471349,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,females,female,mapped,True,2,2,NCT01280617,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,men,male,mapped,True,2,2,NCT05199467,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Youth Sex Demographics,,unrecognized,False,2,2,NCT04506437,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,adolescents,,unrecognized,False,2,2,NCT02693665,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,any gender,,structural_or_group,False,2,2,NCT00138073,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,cisgender man,ambiguous,mapped,True,2,2,NCT03584282,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,females,female,mapped,True,2,2,NCT01811355,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,men,male,mapped,True,2,2,NCT05997901,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,non-binary,gender_diverse,mapped,True,2,2,NCT04602741,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,not reported,unknown,mapped,True,2,2,NCT05186311,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,non-binary,gender_diverse,mapped,True,2,2,NCT04575740,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,not reported,unknown,mapped,True,2,2,NCT03898063,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,number of participants,,structural_or_group,True,2,2,NCT01196533,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,other,gender_diverse,mapped,True,2,2,NCT04573972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,other,gender_diverse,mapped,True,2,2,NCT04464720,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,patients,,structural_or_group,False,2,2,NCT01485627,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,transgender woman,ambiguous,mapped,True,2,2,NCT05471349,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,unreported,unknown,mapped,True,2,2,NCT05472116,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,transgender woman,ambiguous,mapped,True,2,2,NCT03652688,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,unreported,unknown,mapped,True,2,2,NCT00684320,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,women,female,mapped,True,2,2,NCT01722097,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,% Female Sex,female,mapped,True,1,1,NCT01868334,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,0,,unrecognized,True,1,1,NCT00865566,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -509,6 +513,7 @@ class,25-48h,,unrecognized,False,1,1,NCT00551616,parsers.R@2026-08-17 / outcomes
 category,3,,unrecognized,True,1,1,NCT01234103,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,3 Criteria,,unrecognized,False,1,1,NCT03313310,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,3 partners,,unrecognized,True,1,1,NCT02498067,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,3- day Treatment,,unrecognized,False,1,1,NCT02911662,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,3-4,,unrecognized,True,1,1,NCT00865566,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,32-Week Optional Extension Part,,structural_or_group,False,1,1,NCT02587325,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,4 partners,,unrecognized,True,1,1,NCT02498067,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -522,6 +527,7 @@ class,600 mg/d HCQ,,unrecognized,False,1,1,NCT01550367,parsers.R@2026-08-17 / ou
 class,603A: 0-12 Week Study Period,,unrecognized,False,1,1,NCT03514641,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,603B: 12-36 Week Study Period,,unrecognized,False,1,1,NCT03514641,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,66 - 75 years,,unrecognized,False,1,1,NCT04911296,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,7-day Treatment,,unrecognized,False,1,1,NCT02911662,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,73-96h,,unrecognized,False,1,1,NCT00551616,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,97-120h,,unrecognized,False,1,1,NCT00551616,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,> 1,,unrecognized,True,1,1,NCT00223080,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -549,8 +555,8 @@ class,AYA,,unrecognized,False,1,1,NCT06191679,parsers.R@2026-08-17 / outcomes@20
 class,AYA living with HIV,,unrecognized,False,1,1,NCT03758066,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Abol Field Station,,unrecognized,False,1,1,NCT00223990,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,About half the time,,unrecognized,True,1,1,NCT05161689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Absent,,unrecognized,True,1,1,NCT05617820,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Absent,,unrecognized,True,1,1,NCT03332303,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Absent,,unrecognized,True,1,1,NCT05617820,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,According to Group,,unrecognized,False,1,1,NCT05253573,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Ace/Asexual,,sexual_orientation,True,1,1,NCT05393869,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,"Active Phase, Female",female,mapped,True,1,1,NCT00603733,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -631,6 +637,7 @@ class,Anal sex with a condom,,unrecognized,False,1,1,NCT02248558,parsers.R@2026-
 class,Analyzed participants,,unrecognized,False,1,1,NCT01450943,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Androgynous,gender_diverse,mapped,True,1,1,NCT04498143,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Another Gender,gender_diverse,mapped,True,1,1,NCT05849051,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Another Gender Identity,gender_diverse,mapped,True,1,1,NCT03595956,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Another category (transgender, genderqueer, bigender, agender)",gender_diverse,mapped,True,1,1,NCT05150860,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Another description,gender_diverse,mapped,True,1,1,NCT06290180,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Another gender,gender_diverse,mapped,True,1,1,NCT04643964,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -697,8 +704,8 @@ class,Blood contact/exchange,,unrecognized,False,1,1,NCT04233372,parsers.R@2026-
 class,Booster Period Month 49,,unrecognized,False,1,1,NCT00955682,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Booster Phase: Placebo,,unrecognized,False,1,1,NCT03970733,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Booster Phase: VLA15 with Alum higher dose,,unrecognized,False,1,1,NCT03970733,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Both,,structural_or_group,True,1,1,NCT04148508,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Both,,structural_or_group,True,1,1,NCT04363320,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Both,,structural_or_group,True,1,1,NCT04148508,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Both Male and Female,female,mapped,True,1,1,NCT03670355,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Both genders,,structural_or_group,False,1,1,NCT01365091,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Both male or female,female,mapped,True,1,1,NCT01650584,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -765,7 +772,6 @@ class,Child Non-binary,gender_diverse,mapped,True,1,1,NCT06408818,parsers.R@2026
 class,Child biological sex,,unrecognized,False,1,1,NCT05096611,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Child care center directors,,unrecognized,False,1,1,NCT03319927,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Child care providers,,unrecognized,False,1,1,NCT03319927,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Child gender,,unrecognized,False,1,1,NCT01816074,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Child in caregiver-child pair,,unrecognized,False,1,1,NCT01519453,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Child with rare disease,,unrecognized,False,1,1,NCT04855734,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Children (females),female,mapped,True,1,1,NCT04399161,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -795,11 +801,11 @@ category,Cisgender female,ambiguous,mapped,True,1,1,NCT04797221,parsers.R@2026-0
 class,Cisgender girl,ambiguous,mapped,True,1,1,NCT05408858,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender heterosexual man,ambiguous,mapped,True,1,1,NCT04089137,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender heterosexual woman,ambiguous,mapped,True,1,1,NCT04089137,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Cisgender man,ambiguous,mapped,True,1,1,NCT04408469,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender man,ambiguous,mapped,True,1,1,NCT05897827,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Cisgender man,ambiguous,mapped,True,1,1,NCT04408469,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender men,ambiguous,mapped,True,1,1,NCT04878328,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Cisgender woman,ambiguous,mapped,True,1,1,NCT04408469,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Cisgender woman,ambiguous,mapped,True,1,1,NCT05897827,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Cisgender woman,ambiguous,mapped,True,1,1,NCT04408469,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,ClinOleic,,unrecognized,False,1,1,NCT01943409,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Clinic A,,unrecognized,False,1,1,NCT04107116,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Clinic B,,unrecognized,False,1,1,NCT04107116,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -919,8 +925,8 @@ class,Dabigatran vs Rivaroxaban (matched pop),,unrecognized,False,1,1,NCT0302655
 class,Dabigatran vs VKA (matched pop),,unrecognized,False,1,1,NCT02785354,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Dabigatran vs VKA(matched pop),,unrecognized,False,1,1,NCT02240667,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Data Missing,unknown,mapped,True,1,1,NCT05900700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Data missing,unknown,mapped,True,1,1,NCT03011840,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Data missing,unknown,mapped,True,1,1,NCT04141917,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Data missing,unknown,mapped,True,1,1,NCT03011840,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Data not reported,unknown,mapped,True,1,1,NCT01379703,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Data unavailable,unknown,mapped,True,1,1,NCT04852666,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Decline to answer,unknown,mapped,True,1,1,NCT04839978,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -1253,6 +1259,8 @@ class,Gender Male,male,mapped,True,1,1,NCT04722250,parsers.R@2026-08-17 / outcom
 class,Gender Missing/Unknown,unknown,mapped,True,1,1,NCT04757298,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Non-Conforming/Binary,gender_diverse,mapped,True,1,1,NCT03751020,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Non-binary,gender_diverse,mapped,True,1,1,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender Non-binary Assigned-Female-at-Birth (AFAB),gender_diverse,mapped,True,1,1,NCT03595956,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Gender Non-binary Assigned-Male-at-Birth,gender_diverse,mapped,True,1,1,NCT03595956,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Gender Non-conforming,gender_diverse,mapped,True,1,1,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Gender Non-conforming/Gender Non-Binary,gender_diverse,mapped,True,1,1,NCT03213366,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,"Gender Nonbinary, Nonconforming, Genderqueer",gender_diverse,mapped,True,1,1,NCT05855655,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -1658,8 +1666,8 @@ class,Mothers sex,,unrecognized,False,1,1,NCT04002908,parsers.R@2026-08-17 / out
 class,Mothers' sex,,unrecognized,False,1,1,NCT02901665,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Multi-gender,gender_diverse,mapped,True,1,1,NCT03801174,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Multiple Dose,,unrecognized,False,1,1,NCT03073213,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Multiple Genders,gender_diverse,mapped,True,1,1,NCT04047420,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Multiple Genders,gender_diverse,mapped,True,1,1,NCT03671239,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Multiple Genders,gender_diverse,mapped,True,1,1,NCT04047420,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Multiple gender categories,gender_diverse,mapped,True,1,1,NCT03844321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Multiple gender identities,gender_diverse,mapped,True,1,1,NCT05061966,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Multiple gender identities selected,gender_diverse,mapped,True,1,1,NCT04742491,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -1681,7 +1689,6 @@ category,Neither,,structural_or_group,True,1,1,NCT03810053,parsers.R@2026-08-17 
 class,Neither,,structural_or_group,True,1,1,NCT04148508,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Neither male nor female,female,mapped,True,1,1,NCT04504357,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Neonates,,structural_or_group,False,1,1,NCT04152603,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Nephrologists,,unrecognized,False,1,1,NCT04392440,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Neuro-typical,,unrecognized,False,1,1,NCT01943539,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Neutral,,unrecognized,True,1,1,NCT03808883,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Never / rarely,,unrecognized,True,1,1,NCT02516202,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -1693,6 +1700,7 @@ class,No Data - Did not complete Baseline Data collection,unknown,mapped,True,1,
 category,No History of STI Diagnosis,,unrecognized,True,1,1,NCT02128217,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,No Sex Partners,,unrecognized,True,1,1,NCT03670355,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,No answer,unknown,mapped,True,1,1,NCT04881942,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,No answer: no baseline survey completed,unknown,mapped,True,1,1,NCT07015125,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,No data,unknown,mapped,True,1,1,NCT00398866,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,No did not have sex in past 3 months at Baseline,,unrecognized,True,1,1,NCT02847858,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,No gender/sex data was collected on the providers/clinicians,unknown,mapped,True,1,1,NCT03579680,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -1855,8 +1863,8 @@ class,Other or prefer not to say,unknown,mapped,True,1,1,NCT05384171,parsers.R@2
 category,Other or unknown,unknown,mapped,True,2,1,NCT03740113,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Other selected,gender_diverse,mapped,True,1,1,NCT05537116,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Other than male or female,gender_diverse,mapped,True,1,1,NCT05604508,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,"Other, Unspecified",unknown,mapped,True,1,1,NCT04605159,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Other, Unspecified",unknown,mapped,True,1,1,NCT04019873,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,"Other, Unspecified",unknown,mapped,True,1,1,NCT04605159,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Other, not specified",unknown,mapped,True,1,1,NCT03234881,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Other/ Not recorded,unknown,mapped,True,1,1,NCT01244737,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Other/Choose not to respond,unknown,mapped,True,1,1,NCT06552871,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2133,8 +2141,8 @@ class,Pregnant,,structural_or_group,False,1,1,NCT05764408,parsers.R@2026-08-17 /
 class,Pregnant Women,female,mapped,True,1,1,NCT01400880,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Premenopausal females,female,mapped,True,1,1,NCT04267562,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Premenopausal women: estrogen substitution,female,mapped,True,1,1,NCT01546922,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Present,,unrecognized,True,1,1,NCT05617820,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Present,,unrecognized,True,1,1,NCT03332303,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Present,,unrecognized,True,1,1,NCT05617820,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Previously Treated : Female,female,mapped,True,1,1,NCT00633594,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Previously Treated : Male,male,mapped,True,1,1,NCT00633594,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Previously Treated Participants,,unrecognized,False,1,1,NCT02699450,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2218,8 +2226,8 @@ category,Self-Described,gender_diverse,mapped,True,1,1,NCT03713034,parsers.R@202
 class,Self-Identified Sexual/Gender Identity,,unrecognized,False,1,1,NCT05161689,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Self-Identify,gender_diverse,mapped,True,1,1,NCT04692077,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Self-Reported Gender,,unrecognized,False,1,1,NCT00288353,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Self-describe,gender_diverse,mapped,True,1,1,NCT04798664,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Self-describe,gender_diverse,mapped,True,1,1,NCT04948268,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Self-describe,gender_diverse,mapped,True,1,1,NCT04798664,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Self-described,gender_diverse,mapped,True,1,1,NCT04716010,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Self-employed (formal or informal),,unrecognized,True,1,1,NCT03500172,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Self-identified transgender women (TW),ambiguous,mapped,True,1,1,NCT03348163,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2454,12 +2462,12 @@ class,Total score,,unrecognized,False,1,1,NCT00351819,parsers.R@2026-08-17 / out
 class,Training,,unrecognized,False,1,1,NCT06487390,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trandgender,gender_diverse,mapped,True,1,1,NCT04147897,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trans,gender_diverse,mapped,True,1,1,NCT03231358,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Trans Female,ambiguous,mapped,True,1,1,NCT04168645,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans Female,ambiguous,mapped,True,1,1,NCT06352840,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Trans Female,ambiguous,mapped,True,1,1,NCT04168645,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans Female/Trans Girl,ambiguous,mapped,True,1,1,NCT05900700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans Feminine,gender_diverse,mapped,True,1,1,NCT03803683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Trans Male,ambiguous,mapped,True,1,1,NCT04168645,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans Male,ambiguous,mapped,True,1,1,NCT06352840,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Trans Male,ambiguous,mapped,True,1,1,NCT04168645,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans Male/Trans Boy,ambiguous,mapped,True,1,1,NCT05900700,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Trans Man/Trans Masculine/Male,ambiguous,mapped,True,1,1,NCT06615401,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Trans Masculine/ Male to Female,ambiguous,mapped,True,1,1,NCT02401867,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2494,8 +2502,8 @@ class,Transfemale or Transwoman,gender_diverse,mapped,True,1,1,NCT03313310,parse
 class,Transfemale/trans woman,ambiguous,mapped,True,1,1,NCT05906784,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transformista,,unrecognized,True,1,1,NCT06316102,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender (Female-to-Male),ambiguous,mapped,True,1,1,NCT05280756,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender (Male to Female),ambiguous,mapped,True,1,1,NCT01354314,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender (Male to Female),ambiguous,mapped,True,1,1,NCT02460692,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender (Male to Female),ambiguous,mapped,True,1,1,NCT01354314,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender (Male-to-Female),ambiguous,mapped,True,1,1,NCT05280756,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender (female to male),ambiguous,mapped,True,1,1,NCT04418076,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender (female),ambiguous,mapped,True,1,1,NCT04646291,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2513,8 +2521,10 @@ class,Transgender Male (FTM),ambiguous,mapped,True,1,1,NCT04625686,parsers.R@202
 class,Transgender Male (Female to Male),ambiguous,mapped,True,1,1,NCT05470400,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender Male or Transgender Female,ambiguous,mapped,True,1,1,NCT05990335,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender Male to Female,ambiguous,mapped,True,1,1,NCT02701049,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Man (FTM),ambiguous,mapped,True,1,1,NCT03595956,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender Man/Trans Man,ambiguous,mapped,True,1,1,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender Spectrum,gender_diverse,mapped,True,1,1,NCT05630885,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Transgender Woman (MTF),ambiguous,mapped,True,1,1,NCT03595956,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender Woman/Trans Woman,ambiguous,mapped,True,1,1,NCT05512949,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender and Nonbinary (TGNB),gender_diverse,mapped,True,1,1,NCT04342494,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender boy,ambiguous,mapped,True,1,1,NCT05408858,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2537,7 +2547,6 @@ class,Transgender male to female,ambiguous,mapped,True,1,1,NCT03194256,parsers.R
 category,Transgender male to female,ambiguous,mapped,True,1,1,NCT05180500,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender male-to-female,ambiguous,mapped,True,1,1,NCT03343483,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender male/Trans man/Female-to-male,ambiguous,mapped,True,1,1,NCT03844321,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Transgender man,ambiguous,mapped,True,1,1,NCT06229132,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender man/trans man/female-to-male (FTM),ambiguous,mapped,True,1,1,NCT03932097,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Transgender men,ambiguous,mapped,True,1,1,NCT04050371,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Transgender or Non-binary,gender_diverse,mapped,True,1,1,NCT05096260,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2616,15 +2625,15 @@ class,Unknown or Decline to Answer,unknown,mapped,True,1,1,NCT03712410,parsers.R
 class,Unknown or Not Collected,unknown,mapped,True,1,1,NCT00265317,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or Not Reported (Comparison 5),unknown,mapped,True,1,1,NCT07513259,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or Not reported,unknown,mapped,True,1,1,NCT04901624,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,Unknown or Other,unknown,mapped,True,1,1,NCT03923699,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or Other,unknown,mapped,True,1,1,NCT03238001,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,Unknown or Other,unknown,mapped,True,1,1,NCT03923699,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown or Refused to Answer,unknown,mapped,True,1,1,NCT03283878,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or non-binary,unknown,mapped,True,1,1,NCT04601480,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or other,unknown,mapped,True,1,1,NCT06648226,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown or refused to answer,unknown,mapped,True,1,1,NCT06264726,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Unknown, Not Reported",unknown,mapped,True,2,1,NCT05965323,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,"Unknown, Refused, or Missing",unknown,mapped,True,1,1,NCT05500274,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Unknown, Refused, or Missing",unknown,mapped,True,1,1,NCT04743908,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,"Unknown, Refused, or Missing",unknown,mapped,True,1,1,NCT05500274,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,"Unknown, not reported",unknown,mapped,True,1,1,NCT03987581,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown/ Non Response,unknown,mapped,True,1,1,NCT02909673,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown/Missing,unknown,mapped,True,1,1,NCT05505435,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2636,8 +2645,8 @@ class,Unknown/Prefer not to answer/Missing,unknown,mapped,True,1,1,NCT04683042,p
 class,Unknown/Refused/Prefer not to answer,unknown,mapped,True,1,1,NCT04274764,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown/missing,unknown,mapped,True,1,1,NCT06199934,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown/not collected,unknown,mapped,True,1,1,NCT06000683,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,Unknown/not reported,unknown,mapped,True,1,1,NCT00128713,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown/not reported,unknown,mapped,True,1,1,NCT03581123,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,Unknown/not reported,unknown,mapped,True,1,1,NCT00128713,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unknown/unlisted,unknown,mapped,True,1,1,NCT03698591,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,Unknown: Missing Data,unknown,mapped,True,1,1,NCT05376371,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,Unkown,,unrecognized,True,1,1,NCT04601493,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2723,6 +2732,7 @@ class,cisgender girls,ambiguous,mapped,True,1,1,NCT03501264,parsers.R@2026-08-17
 category,cisgender men,ambiguous,mapped,True,1,1,NCT04517604,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,cisgender woman,ambiguous,mapped,True,1,1,NCT05471349,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,cisgender women,ambiguous,mapped,True,1,1,NCT04517604,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,did not disclose,unknown,mapped,True,1,1,NCT06577493,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,family surrogates,,unrecognized,False,1,1,NCT02693665,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,female - child,female,mapped,True,1,1,NCT04506294,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,female - parent / guardian,female,mapped,True,1,1,NCT04506294,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2775,7 +2785,6 @@ class,modified Per Protocol Set,,unrecognized,False,1,1,NCT02603809,parsers.R@20
 class,n/a,,structural_or_group,False,1,1,NCT03688542,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,neither boy nor girl,female,mapped,True,1,1,NCT03682900,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,non disclosed,,unrecognized,True,1,1,NCT05933525,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,non-binary,gender_diverse,mapped,True,1,1,NCT05326776,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,non-binary/third gender,gender_diverse,mapped,True,1,1,NCT04268316,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,nonbinary,gender_diverse,mapped,True,1,1,NCT05562674,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,nonbinary (assigned female at birth),gender_diverse,mapped,True,1,1,NCT04000724,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2795,8 +2804,8 @@ class,other or unknown,unknown,mapped,True,1,1,NCT04206397,parsers.R@2026-08-17 
 class,other/nonbinary,gender_diverse,mapped,True,1,1,NCT04259749,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,parent,,structural_or_group,False,1,1,NCT03060291,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,percent of female participants,female,mapped,True,1,1,NCT02165722,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-category,prefer not to answer,unknown,mapped,True,1,1,NCT04573972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,prefer not to answer,unknown,mapped,True,1,1,NCT03877744,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+category,prefer not to answer,unknown,mapped,True,1,1,NCT04573972,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,prefer not to say,unknown,mapped,True,1,1,NCT04470518,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,rMenB( part I; female),female,mapped,True,1,1,NCT01478347,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,rMenB( part I; male),male,mapped,True,1,1,NCT01478347,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
@@ -2820,5 +2829,5 @@ category,transgender men,ambiguous,mapped,True,1,1,NCT04517604,parsers.R@2026-08
 category,transgender women,ambiguous,mapped,True,1,1,NCT04517604,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,two-spirit,gender_diverse,mapped,True,1,1,NCT04376346,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 class,unspecified,unknown,mapped,True,1,1,NCT00892008,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
-class,woman,female,mapped,True,1,1,NCT04602741,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
 category,woman,female,mapped,True,1,1,NCT02969512,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14
+class,woman,female,mapped,True,1,1,NCT04602741,parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14

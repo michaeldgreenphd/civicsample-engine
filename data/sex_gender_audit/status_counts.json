@@ -1,22 +1,22 @@
 {
-  "snapshot_date": "2026-12-13",
+  "snapshot_date": "2026-12-20",
   "parser_rules_version": "parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14",
   "parser_module_version": "1.1.0",
   "counts": {
-    "n_rows": 81375,
+    "n_rows": 81495,
     "status": {
-      "reported": 80580,
+      "reported": 80700,
       "explicit_unknown_only": 67,
       "uninformative": 728,
       "not_reported": 0,
       "parse_error": 0
     },
     "outcomes": {
-      "reported_sex": 80526,
-      "reported_gender": 703,
-      "reported_both": 649,
-      "reported_any": 80580,
-      "gender_labeled_binary_only": 3017
+      "reported_sex": 80644,
+      "reported_gender": 706,
+      "reported_both": 650,
+      "reported_any": 80700,
+      "gender_labeled_binary_only": 3024
     },
     "count_of_units_primary": 107,
     "is_participant_count_false": 135,
@@ -32,25 +32,25 @@
   },
   "vs_prior": {
     "n_rows": {
-      "now": 81375,
-      "prior": 81094,
-      "delta": 281
+      "now": 81495,
+      "prior": 81375,
+      "delta": 120
     },
     "status": {
       "reported": {
-        "now": 80580,
-        "prior": 80301,
-        "delta": 279
+        "now": 80700,
+        "prior": 80580,
+        "delta": 120
       },
       "explicit_unknown_only": {
         "now": 67,
-        "prior": 66,
-        "delta": 1
+        "prior": 67,
+        "delta": 0
       },
       "uninformative": {
         "now": 728,
-        "prior": 727,
-        "delta": 1
+        "prior": 728,
+        "delta": 0
       },
       "not_reported": {
         "now": 0,
@@ -65,29 +65,29 @@
     },
     "outcomes": {
       "reported_sex": {
-        "now": 80526,
-        "prior": 80248,
-        "delta": 278
+        "now": 80644,
+        "prior": 80526,
+        "delta": 118
       },
       "reported_gender": {
-        "now": 703,
-        "prior": 697,
-        "delta": 6
+        "now": 706,
+        "prior": 703,
+        "delta": 3
       },
       "reported_both": {
-        "now": 649,
-        "prior": 644,
-        "delta": 5
+        "now": 650,
+        "prior": 649,
+        "delta": 1
       },
       "reported_any": {
-        "now": 80580,
-        "prior": 80301,
-        "delta": 279
+        "now": 80700,
+        "prior": 80580,
+        "delta": 120
       },
       "gender_labeled_binary_only": {
-        "now": 3017,
-        "prior": 3001,
-        "delta": 16
+        "now": 3024,
+        "prior": 3017,
+        "delta": 7
       }
     },
     "count_of_units_primary": {
@@ -102,13 +102,13 @@
     },
     "declared_not_collected": {
       "now": 537,
-      "prior": 533,
-      "delta": 4
+      "prior": 537,
+      "delta": 0
     },
     "refetched": {
       "now": 442,
-      "prior": 441,
-      "delta": 1
+      "prior": 442,
+      "delta": 0
     },
     "uninformative_reason": {
       "all_values_na": {
@@ -118,8 +118,8 @@
       },
       "no_measurements": {
         "now": 442,
-        "prior": 441,
-        "delta": 1
+        "prior": 442,
+        "delta": 0
       },
       "no_mapped_labels": {
         "now": 36,
@@ -138,24 +138,24 @@
       }
     }
   },
-  "prior_snapshot_date": "2026-11-22",
+  "prior_snapshot_date": "2026-12-13",
   "prior_parser_rules_version": "parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14",
   "structural_checks": {
     "reported_any_ge_reported_sex": {
       "pass": true,
-      "detail": "80580 >= 80526"
+      "detail": "80700 >= 80644"
     },
     "reported_any_ge_reported_gender": {
       "pass": true,
-      "detail": "80580 >= 703"
+      "detail": "80700 >= 706"
     },
     "reported_both_le_min": {
       "pass": true,
-      "detail": "649 <= min(80526, 703)"
+      "detail": "650 <= min(80644, 706)"
     },
     "status_counts_sum_to_rows": {
       "pass": true,
-      "detail": "81375 == 81375"
+      "detail": "81495 == 81495"
     },
     "every_row_has_one_status": {
       "pass": true,
@@ -195,15 +195,15 @@
     "path": "tests/sex_gender/fixtures/snapshot_baseline_2026-06-09.json",
     "is_baseline_data": false,
     "drift": [
-      "trials_with_measure: got 81375, baseline 66210 (+15165)",
-      "status.reported: got 80580, baseline 65849 (+14731)",
+      "trials_with_measure: got 81495, baseline 66210 (+15285)",
+      "status.reported: got 80700, baseline 65849 (+14851)",
       "status.uninformative: got 728, baseline 315 (+413)",
       "status.explicit_unknown_only: got 67, baseline 45 (+22)",
       "status.not_reported: got 0, baseline 1 (-1)",
-      "reported_sex_true: got 80526, baseline 65802 (+14724)",
-      "reported_gender_true: got 703, baseline 582 (+121)",
-      "reported_both_true: got 649, baseline 535 (+114)",
-      "gender_labeled_binary_only_true: got 3017, baseline 2479 (+538)"
+      "reported_sex_true: got 80644, baseline 65802 (+14842)",
+      "reported_gender_true: got 706, baseline 582 (+124)",
+      "reported_both_true: got 650, baseline 535 (+115)",
+      "gender_labeled_binary_only_true: got 3024, baseline 2479 (+545)"
     ],
     "exact_match": false
   }

@@ -1,99 +1,26 @@
 nct_id,canonical,role,change,literal_before,literal_after,cause,rules_sha256
-NCT02099656,Hoffmann-La Roche,lead,added,,Hoffmann-La Roche,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT02273596,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT02371382,Zimmer Biomet,lead,added,,Zimmer Biomet,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT02471105,Allergan,collaborator,added,,Allergan,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT02508532,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03179930,Merck & Co,collaborator,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03224702,Merck KGaA,lead,added,,"Merck KGaA, Darmstadt, Germany",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03241186,Bristol-Myers Squibb,collaborator,added,,Bristol-Myers Squibb,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03355482,Bristol-Myers Squibb,collaborator,added,,Bristol-Myers Squibb,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03403205,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03465722,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03516708,Incyte Corporation,collaborator,added,,Incyte Corporation,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03580655,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03583346,Merck KGaA,lead,added,,"Merck KGaA, Darmstadt, Germany",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03677154,Hoffmann-La Roche,lead,added,,Hoffmann-La Roche,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03751436,AbbVie,collaborator,added,,AbbVie,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03790332,"Janssen Research & Development, LLC",collaborator,added,,"Janssen Research & Development, LLC",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03905148,BeiGene,lead,added,,BeiGene,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03905148,Merck KGaA,collaborator,added,,"Merck Healthcare KGaA, Darmstadt, Germany, an affiliate of Merck KGaA, Darmstadt, Germany",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04109950,"Otsuka Pharmaceutical Development & Commercialization, Inc.",lead,added,,"Otsuka Pharmaceutical Development & Commercialization, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04194801,Sanofi,collaborator,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04362501,Regeneron Pharmaceuticals,collaborator,added,,Regeneron Pharmaceuticals,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04422431,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04526197,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04526210,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04545710,Eli Lilly and Company,collaborator,added,,Eli Lilly and Company,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04560816,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04573309,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04578756,AbbVie,lead,added,,AbbVie,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04594252,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04610580,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04660812,Gilead Sciences,collaborator,added,,Gilead Sciences,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04700072,Merck & Co,lead,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04700124,Astellas Pharma Inc,collaborator,added,,Astellas Pharma Inc,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04700124,Merck & Co,lead,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04784247,Merck & Co,collaborator,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04825574,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04832724,AbbVie,lead,added,,AbbVie,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05023655,Ipsen,collaborator,added,,Ipsen,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05027139,Jazz Pharmaceuticals,lead,added,,Jazz Pharmaceuticals,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05047523,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05093764,Boston Scientific Corporation,collaborator,added,,Boston Scientific Corporation,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05136677,Bristol-Myers Squibb,lead,added,,Bristol-Myers Squibb,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05156268,Merck & Co,collaborator,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05198297,Alcon Research,lead,added,,Alcon Research,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05222906,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05303324,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05319899,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05319912,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05354453,Boehringer Ingelheim,lead,added,,Boehringer Ingelheim,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05429372,Pfizer,lead,added,,Pfizer,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05450692,AstraZeneca,lead,added,,AstraZeneca,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05593029,"Otsuka Pharmaceutical Development & Commercialization, Inc.",lead,added,,"Otsuka Pharmaceutical Development & Commercialization, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05613543,"Johnson & Johnson Vision Care, Inc.",lead,added,,"Johnson & Johnson Vision Care, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05620823,Incyte Corporation,lead,added,,Incyte Corporation,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05630066,Hoffmann-La Roche,lead,added,,Hoffmann-La Roche,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05641311,"Alexion Pharmaceuticals, Inc.",collaborator,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05662241,Bristol-Myers Squibb,collaborator,added,,Bristol-Myers Squibb,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05672199,Amgen,lead,added,,Amgen,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05729373,"Otsuka Pharmaceutical Development & Commercialization, Inc.",lead,added,,"Otsuka Pharmaceutical Development & Commercialization, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05738291,Boehringer Ingelheim,lead,added,,Boehringer Ingelheim,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05766501,Merck & Co,lead,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05767034,Novartis Pharmaceuticals,lead,added,,Novartis Pharmaceuticals,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05808764,Hoffmann-La Roche,lead,added,,Hoffmann-La Roche,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05856331,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05917509,GlaxoSmithKline,collaborator,added,,GlaxoSmithKline,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05917509,ViiV Healthcare,lead,added,,ViiV Healthcare,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05931367,Eli Lilly and Company,lead,added,,Eli Lilly and Company,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05934955,Boehringer Ingelheim,lead,added,,Boehringer Ingelheim,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05999747,"Astellas Pharma Global Development, Inc.",lead,added,,"Astellas Pharma Global Development, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06006923,Bayer,collaborator,added,,Bayer,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06074705,Daiichi Sankyo,lead,added,,"Daiichi Sankyo Co., Ltd.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06101095,Regeneron Pharmaceuticals,collaborator,added,,Regeneron Pharmaceuticals,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06101095,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06374212,AstraZeneca,collaborator,added,,AstraZeneca,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06514742,"Janssen Research & Development, LLC",lead,added,,"Janssen Research & Development, LLC",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06572111,Boehringer Ingelheim,lead,added,,Boehringer Ingelheim,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06584916,Eli Lilly and Company,lead,added,,Eli Lilly and Company,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06588296,Eli Lilly and Company,lead,added,,Eli Lilly and Company,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06717425,Pfizer,lead,added,,Pfizer,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06857617,Pfizer,lead,added,,Pfizer,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06859294,Eli Lilly and Company,lead,added,,Eli Lilly and Company,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06890416,Pfizer,lead,added,,Pfizer,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT06965140,Coloplast A/S,lead,added,,Coloplast A/S,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT02273596,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT03403205,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04422431,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04526197,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04526210,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04560816,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04573309,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04594252,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT04610580,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05047523,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05303324,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05319899,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05319912,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
-NCT05641311,"Alexion Pharmaceuticals, Inc.",lead,removed,"Alexion Pharmaceuticals, Inc.",,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT00781443,"Genentech, Inc.",lead,added,,"Genentech, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT01868061,Hoffmann-La Roche,lead,added,,Hoffmann-La Roche,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT02938793,AstraZeneca,collaborator,added,,AstraZeneca,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT02938793,MedImmune LLC,collaborator,added,,MedImmune LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT03288493,"Genentech, Inc.",lead,added,,"Genentech, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT03393520,"Otsuka Pharmaceutical Development & Commercialization, Inc.",lead,added,,"Otsuka Pharmaceutical Development & Commercialization, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT03407703,Merck & Co,collaborator,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT03485677,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT03590652,Celgene,collaborator,added,,Celgene,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT03590652,Takeda,collaborator,added,,Takeda,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT04210115,Merck & Co,lead,added,,Merck Sharp & Dohme LLC,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT04458051,Sanofi,lead,added,,Sanofi,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT04503109,Boston Scientific Corporation,lead,added,,Boston Scientific Corporation,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT04686136,AbbVie,lead,added,,AbbVie,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT04877691,AstraZeneca,lead,added,,AstraZeneca,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05075824,Hoffmann-La Roche,lead,added,,Hoffmann-La Roche,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05379634,"Janssen Research & Development, LLC",lead,added,,"Janssen Research & Development, LLC",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05388760,LEO Pharma,lead,added,,LEO Pharma,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05428033,"Otsuka Pharmaceutical Development & Commercialization, Inc.",lead,added,,"Otsuka Pharmaceutical Development & Commercialization, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05536414,"Otsuka Pharmaceutical Development & Commercialization, Inc.",lead,added,,"Otsuka Pharmaceutical Development & Commercialization, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05556096,"Alexion Pharmaceuticals, Inc.",lead,added,,"Alexion Pharmaceuticals, Inc.",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT05864846,Jazz Pharmaceuticals,lead,added,,Jazz Pharmaceuticals,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT06335303,Boehringer Ingelheim,lead,added,,Boehringer Ingelheim,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT06397768,"Sanofi Pasteur, a Sanofi Company",lead,added,,"Sanofi Pasteur, a Sanofi Company",registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
+NCT06833190,Regeneron Pharmaceuticals,lead,added,,Regeneron Pharmaceuticals,registry_edit,3e13bc5926f6f8bc5025151c60ea7dc8f40a5f7b8d7a209026ba29472e70601c
