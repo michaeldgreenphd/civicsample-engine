@@ -157,7 +157,10 @@ replacing the full CI gates above before completion.
   Its industry lead/first alphabetical industry collaborator selection and
   legacy company-grouping rules are distinct from the curated sponsor bridge.
   The full-record tests cover its input path; they do not establish dedicated
-  cohort/model regression coverage. Trials the keyword classifier leaves
+  cohort/model regression coverage. The `sponsor_comparison` block (each top
+  sponsor against every other sponsor over the same mix of therapeutic areas)
+  is tested with hand-worked cases in `tests/test_sponsor_comparison.py`.
+  Trials the keyword classifier leaves
   Other / Uncategorized take their primary area, or the "No disease area"
   category, from the reviewed `condition_placements.json` (`src/condition_placements.py`, tested in
   `tests/test_condition_placements.py`); `--no-placements` reproduces the

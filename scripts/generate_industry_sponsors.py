@@ -62,7 +62,14 @@ the industry-sponsor female-enrollment analyses from the standalone R pipeline
       on a sponsor indicator holding phase, log enrollment, completion year
       (centered at 2009), country count, and seven therapeutic-area flags
       fixed - the Rmd's Section 12 two-group models - plus the pooled
-      reference fit's n and R-squared.
+      reference fit's n and R-squared,
+    - sponsor_comparison: for Black, Hispanic or Latino, and female
+      participants, and for each sponsor role, how each top-10 sponsor's
+      average trial compares with every other sponsor's average trial over
+      the same mix of therapeutic areas, the same difference with trial
+      phase, size, year and number of countries also held fixed, and each
+      listed sponsor's average by therapeutic area
+      (sponsor_comparison documents the method).
 
 Run from the repository root: python3 scripts/generate_industry_sponsors.py
 [data_dir] [--demographics PATH]. It reads the week's full records
@@ -77,6 +84,7 @@ import os
 import re
 import sys
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import date, datetime, timezone
 from typing import Any
 
@@ -89,7 +97,9 @@ from sponsors import individual_sponsors  # noqa: E402
 
 MIN_CELL = 10          # heatmap cells below this many trials are uncolored (Rmd ppr_min_cell)
 TOP_N_SPONSORS = 10
+MIN_MODEL_TRIALS = 50  # an adjusted model below this many trials is not fitted
 PCD_CUTOFF = date(2009, 1, 1)
+COMPARISON_AREAS_SHOWN = 12  # therapeutic areas the site lists by default, largest first
 
 # ── Company canonicalization (ported from the Rmd's sponsor_recode tribble; ──
 # first match wins, case-insensitive).
@@ -375,11 +385,24 @@ def ols_contrast(rows, sponsor):
     Normal-approximation p/CI (cohort n is in the thousands).
     """
     sub = [r for r in rows if r["bucket"] in (sponsor, "Other Industry") and r["log_enroll"] is not None]
-    if len(sub) < 50:
+    if len(sub) < MIN_MODEL_TRIALS:
         return None
-    y = np.array([r["pf"] for r in sub])
+    b, se = sponsor_effect(sub, [r["pf"] for r in sub], [r["bucket"] == sponsor for r in sub])
+    z = b / se if se > 0 else 0.0
+    p = math.erfc(abs(z) / math.sqrt(2))
+    return {"sponsor": sponsor, "n": len(sub), "beta": round(b, 2),
+            "lo": round(b - 1.96 * se, 2), "hi": round(b + 1.96 * se, 2),
+            "p": round(p, 4)}
+
+
+def sponsor_effect(sub: list[dict[str, Any]], values: list[float], is_sponsor: list[bool]) -> tuple[float, float]:
+    """(coefficient, standard error) of a sponsor indicator in the OLS both
+    adjusted figures use: `values` on the indicator, phase dummies, completion
+    year, log enrollment, number of countries and the seven area flags. Every
+    row of `sub` must carry log_enroll."""
+    y = np.array(values)
     cols, names = [np.ones(len(sub))], ["intercept"]
-    cols.append(np.array([1.0 if r["bucket"] == sponsor else 0.0 for r in sub])); names.append("vs_other")
+    cols.append(np.array([1.0 if s else 0.0 for s in is_sponsor])); names.append("vs_other")
     for lvl in PHASE_LEVELS[1:]:  # Phase 1 = reference
         v = np.array([1.0 if r["phase"] == lvl else 0.0 for r in sub])
         if v.std() > 0:
@@ -403,12 +426,7 @@ def ols_contrast(rows, sponsor):
     xtx_inv = np.linalg.pinv(X.T @ X)
     i = names.index("vs_other")
     se = math.sqrt(s2 * xtx_inv[i, i])
-    b = float(beta[i])
-    z = b / se if se > 0 else 0.0
-    p = math.erfc(abs(z) / math.sqrt(2))
-    return {"sponsor": sponsor, "n": len(sub), "beta": round(b, 2),
-            "lo": round(b - 1.96 * se, 2), "hi": round(b + 1.96 * se, 2),
-            "p": round(p, 4)}
+    return float(beta[i]), se
 
 
 def pooled_fit(rows, top10):
@@ -437,6 +455,157 @@ def pooled_fit(rows, top10):
     k = X.shape[1] - 1
     adj = 1 - (1 - r2) * (len(sub) - 1) / (len(sub) - k - 1)
     return {"n": len(sub), "r2": round(r2, 4), "adj_r2": round(adj, 4)}
+
+
+# ── Sponsor comparison (the Industry tab's first view) ──────────────────────
+# Each measure is one trial's own share of its participants, so every trial
+# counts once whatever its size:
+#   black_african_american, hispanic_latino: the share among participants whose
+#     race (or ethnicity) the trial reported by category; "unknown" stays out of
+#     the denominator (demo_shares).
+#   female: female / (female + male), from trials that enrolled both. Trials in
+#     the sex-specific conditions are left out, as on the heatmap, so a sponsor
+#     with many breast cancer trials does not read as enrolling more women.
+# None means the trial does not report the measure; it is then in no count and
+# no average of that measure.
+COMPARISON_MEASURES: dict[str, Callable[[dict[str, Any]], float | None]] = {
+    "black_african_american": lambda r: r["race_shares"][RACE_CATS.index("black_african_american")]
+    if r["race_shares"] is not None else None,
+    "hispanic_latino": lambda r: r["eth_shares"][ETH_CATS.index("hispanic_latino")]
+    if r["eth_shares"] is not None else None,
+    "female": lambda r: None if r["secondary"] in SEX_SPECIFIC_SECONDARIES else r["pf"],
+}
+# Catch-all primary categories: compared like any other, but never among the
+# areas the site lists by default.
+CATCH_ALL_AREAS = {"Other", "Uncategorized", condition_placements.NO_DISEASE, ""}
+
+
+def _status(lo: float, hi: float) -> str:
+    """'lower' or 'higher' when the 95% interval leaves out zero, else
+    'unclear'. Read from the unrounded bounds, so a bound published as 0.0 can
+    still belong to a clear difference."""
+    return "lower" if hi < 0 else "higher" if lo > 0 else "unclear"
+
+
+def _interval(diff: float, se: float) -> dict[str, Any]:
+    lo, hi = diff - 1.96 * se, diff + 1.96 * se
+    return {"diff": round(diff, 3), "lo": round(lo, 3), "hi": round(hi, 3), "status": _status(lo, hi)}
+
+
+def matched_difference(mine: dict[str, list[float]], others: dict[str, list[float]]) -> dict[str, Any]:
+    """One sponsor's average trial against the other sponsors' average trial
+    over the same mix of therapeutic areas. `mine` and `others` hold the trial
+    shares by area.
+
+    The other sponsors' trials are averaged within each area, and those
+    averages are combined with the sponsor's own trials per area as weights
+    (direct standardization). A sponsor that mostly runs oncology trials is
+    then held against other sponsors' oncology trials, not against the industry
+    at large.
+
+    The 95% interval is a normal approximation that treats trials as
+    independent. It carries both sources of variation: the sponsor's trials
+    around the other sponsors' area averages, and those averages themselves.
+    It is one interval per comparison, not adjusted for making ten of them.
+
+    An area in which fewer than two trials of other sponsors report the measure
+    gives nothing to compare with. The sponsor's trials there are left out of
+    every figure and counted in `n_unmatched`. Below MIN_CELL trials the result
+    is the count and the status 'too_few', with no average.
+    """
+    areas = [a for a, v in mine.items() if v and len(others.get(a, ())) >= 2]
+    n = sum(len(mine[a]) for a in areas)
+    out: dict[str, Any] = {"n": n, "n_unmatched": sum(len(v) for v in mine.values()) - n}
+    if n < MIN_CELL:
+        return out | {"mean": None, "others": None, "diff": None, "lo": None, "hi": None, "status": "too_few"}
+    expected, var_others = 0.0, 0.0
+    deviations: list[float] = []
+    for a in areas:
+        other = np.array(others[a])
+        weight = len(mine[a]) / n
+        expected += weight * float(other.mean())
+        var_others += weight ** 2 * float(other.var(ddof=1)) / len(other)
+        deviations += [v - float(other.mean()) for v in mine[a]]
+    mean = sum(v for a in areas for v in mine[a]) / n
+    se = math.sqrt(float(np.var(deviations, ddof=1)) / n + var_others)
+    return out | {"mean": round(mean, 3), "others": round(expected, 3)} | _interval(mean - expected, se)
+
+
+def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]], float | None],
+                    top10: list[str], shown_index: dict[str, int], area_index: dict[str, int]) -> dict[str, Any]:
+    """One measure in one role mode: the industry average, the top-10 sponsors
+    against every other sponsor, and every listed sponsor by area.
+
+    `shown_index` maps a company to its place in the published `companies` list
+    (the pooled individual-sponsor entries share one place, so no hidden name
+    can be read from here); `area_index` maps a primary category to its place in
+    `primaries`. Averages by area are published to one decimal, and as null
+    below MIN_CELL trials. `tally` counts the top-10 statuses, and how many of
+    the lower (or higher) ones the adjusted difference finds lower (or higher)
+    too, so the site can state them without counting.
+    """
+    held = [(r, v) for r in rows if (v := value(r)) is not None]
+    by_company: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    by_area: dict[str, list[float]] = defaultdict(list)
+    listed: dict[tuple[int, int], list[float]] = defaultdict(list)
+    for r, v in held:
+        by_company[r["company"]][r["primary"]].append(v)
+        by_area[r["primary"]].append(v)
+        listed[shown_index[r["company"]], area_index[r["primary"]]].append(v)
+
+    def average(values: list[float]) -> float | None:
+        return round(sum(values) / len(values), 1) if len(values) >= MIN_CELL else None
+
+    modelled = [(r, v) for r, v in held if r["log_enroll"] is not None]
+    sponsors = []
+    for sponsor in top10:
+        others: dict[str, list[float]] = defaultdict(list)
+        for company, areas in by_company.items():
+            if company != sponsor:
+                for area, values in areas.items():
+                    others[area] += values
+        entry = {"sponsor": sponsor} | matched_difference(by_company.get(sponsor, {}), others)
+        # The same difference with phase, completion year, log enrollment and
+        # number of countries held fixed as well (sponsor_effect), against every
+        # other sponsor. Trials with no enrollment count cannot enter it.
+        is_sponsor = [r["company"] == sponsor for r, _ in modelled]
+        entry["adjusted"] = None
+        if len(modelled) >= MIN_MODEL_TRIALS and sum(is_sponsor) >= MIN_CELL:
+            b, se = sponsor_effect([r for r, _ in modelled], [v for _, v in modelled], is_sponsor)
+            entry["adjusted"] = {"n": sum(is_sponsor), "n_model": len(modelled)} | _interval(b, se)
+        sponsors.append(entry)
+    tally = {state: sum(s["status"] == state for s in sponsors) for state in ("lower", "higher", "unclear", "too_few")}
+    for state in ("lower", "higher"):
+        tally[f"{state}_adjusted_too"] = sum(s["status"] == state and s["adjusted"] is not None
+                                             and s["adjusted"]["status"] == state for s in sponsors)
+    ranked = sorted(by_area, key=lambda a: (-len(by_area[a]), a))
+    return {
+        "n": len(held),
+        "mean": round(sum(v for _, v in held) / len(held), 3) if held else None,
+        "tally": tally,
+        "sponsors": sponsors,
+        "areas": [[area_index[a], len(by_area[a]), average(by_area[a])] for a in ranked],
+        "areas_shown": [area_index[a] for a in ranked if a not in CATCH_ALL_AREAS][:COMPARISON_AREAS_SHOWN],
+        "by_area": [[c, a, len(v), average(v)] for (c, a), v in sorted(listed.items())],
+    }
+
+
+def sponsor_comparison(rows: list[dict[str, Any]], top10: list[str], shown_index: dict[str, int],
+                       area_index: dict[str, int]) -> dict[str, Any]:
+    """The `sponsor_comparison` block: every measure for both role modes. Lead
+    only restricts the comparison sponsors to their lead trials too, as the
+    other lead-only figures do."""
+    modes = {"any": rows, "lead": [r for r in rows if r["via_lead"]]}
+    return {
+        "version": 1,
+        "min_cell": MIN_CELL,
+        "sponsor_fields": ["sponsor", "n", "n_unmatched", "mean", "others", "diff", "lo", "hi", "status", "adjusted"],
+        "area_fields": ["primary", "n", "mean"],
+        "by_area_fields": ["company", "primary", "n", "mean"],
+        "measures": {m: {mode: compare_measure(base, value, top10, shown_index, area_index)
+                         for mode, base in modes.items()}
+                     for m, value in COMPARISON_MEASURES.items()},
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -560,6 +729,11 @@ def main(argv: list[str] | None = None) -> None:
     p_idx = {p: i for i, p in enumerate(primaries)}
     s_idx = {s: i for i, s in enumerate(secondaries)}
 
+    comparison = sponsor_comparison(rows, top10, {c: company_idx[shown[c]] for c in shown}, p_idx)
+    for m, by_role in comparison["measures"].items():
+        print(f"Sponsor comparison, {m}: {by_role['any']['n']:,} trials, industry average {by_role['any']['mean']}; "
+              f"top {len(top10)}: {by_role['any']['tally']}")
+
     # Compact per-trial rows: [company_idx, pf(1dp), results_year, pcd_year,
     # primary_idx, secondary_idx, has_explicit_unknown, via_lead]. company_idx
     # points at the company's entry in the volume-ranked companies list: the
@@ -596,6 +770,7 @@ def main(argv: list[str] | None = None) -> None:
         "contrasts_lead": contrasts_lead,
         "pooled_lead": pooled_lead,
         "contrasts_demo": contrasts_demo,
+        "sponsor_comparison": comparison,
         "race_categories": RACE_CATS,
         "eth_categories": ETH_CATS,
         # Disease-prevalence benchmarks by race/ethnicity are not yet
