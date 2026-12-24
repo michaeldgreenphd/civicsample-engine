@@ -67,8 +67,9 @@ the industry-sponsor female-enrollment analyses from the standalone R pipeline
       participants, and for each sponsor role, how each top-10 sponsor's
       average trial compares with every other sponsor's average trial over
       the same mix of therapeutic areas, a regression difference that holds
-      the area, trial phase, size, year and number of countries fixed, and
-      each listed sponsor's average by therapeutic area
+      the area, location (in or outside the United States), trial phase,
+      size, year and number of countries fixed, the average trial by
+      location, and each listed sponsor's average by therapeutic area
       (sponsor_comparison documents the method).
 
 Run from the repository root: python3 scripts/generate_industry_sponsors.py
@@ -324,6 +325,27 @@ def load_records(path: str) -> tuple[str | None, str | None, list[dict]]:
     return extracted_at, source_commit, records
 
 
+# Where a trial ran, in the groups of the site's Country filter
+# (enrollmentScope in its app.js). The registry lists US territories as
+# countries of their own; they count as the United States, as they do there.
+US_JURISDICTIONS = frozenset({
+    "United States", "Puerto Rico", "Guam", "American Samoa", "Northern Mariana Islands",
+    "Virgin Islands", "Virgin Islands (U.S.)", "U.S. Virgin Islands",
+    "United States Minor Outlying Islands",
+})
+LOCATION_SCOPES = ("us_only", "us_and_other", "outside_us", "none")
+
+
+def location_scope(countries: set[str]) -> str:
+    """Which of LOCATION_SCOPES the countries a trial lists put it in. 'none' is
+    a trial that lists no country: its location is unknown, not outside the US."""
+    if not countries:
+        return "none"
+    if countries <= US_JURISDICTIONS:
+        return "us_only"
+    return "us_and_other" if countries & US_JURISDICTIONS else "outside_us"
+
+
 def build_cohort(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
     for r in records:
@@ -347,6 +369,7 @@ def build_cohort(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         results = parse_iso_date(r.get("results_date"))
         enrollment = r.get("enrollment")
+        countries = {c.get("country") for c in (r.get("countries") or []) if c.get("country")}
         race_shares = demo_shares(r.get("race"), RACE_CATS)
         eth_shares = demo_shares(r.get("ethnicity"), ETH_CATS)
         if pf is None and race_shares is None and eth_shares is None:
@@ -363,7 +386,8 @@ def build_cohort(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "secondary": r.get("secondary_condition") or "",
             "phase": phase_clean(r.get("phase")),
             "log_enroll": math.log(enrollment) if isinstance(enrollment, (int, float)) and enrollment and enrollment > 0 else None,
-            "n_countries": len({c.get("country") for c in (r.get("countries") or []) if c.get("country")}),
+            "n_countries": len(countries),
+            "scope": location_scope(countries),
             "has_unknown": 1 if (totals.get("unknown") or 0) > 0 else 0,
             "race_shares": race_shares,
             "eth_shares": eth_shares,
@@ -399,18 +423,19 @@ def ols_contrast(rows, sponsor):
 
 
 def sponsor_effect(sub: list[dict[str, Any]], values: list[float], is_sponsor: list[bool],
-                   areas: Iterable[str]) -> tuple[float, float] | None:
+                   areas: Iterable[str], scopes: Iterable[str] = ()) -> tuple[float, float] | None:
     """(coefficient, standard error) of a sponsor indicator in the OLS both
     adjusted figures use: `values` on the indicator, phase dummies, completion
     year, log enrollment, number of countries and one flag for each primary
-    area in `areas`. Trials in any other area share the reference level, so an
-    area left out of `areas` is treated as the same as the rest. Every row of
-    `sub` must carry log_enroll.
+    area in `areas` and each location group in `scopes`. Trials in any other
+    area share the reference level, so an area left out of `areas` is treated
+    as the same as the rest, and so is a group left out of `scopes`. Every row
+    of `sub` must carry log_enroll.
 
     None when the other columns already determine the indicator: no trial of
-    another sponsor, or none in an area the sponsor works in once each area has
-    its flag. The data then hold no comparison, and least squares would still
-    return a number for one."""
+    another sponsor, or none in an area or a location the sponsor works in once
+    each has its flag. The data then hold no comparison, and least squares would
+    still return a number for one."""
     y = np.array(values)
     cols, names = [np.ones(len(sub))], ["intercept"]
     cols.append(np.array([1.0 if s else 0.0 for s in is_sponsor])); names.append("vs_other")
@@ -429,6 +454,10 @@ def sponsor_effect(sub: list[dict[str, Any]], values: list[float], is_sponsor: l
         v = np.array([1.0 if r["primary"] == area else 0.0 for r in sub])
         if v.std() > 0:
             cols.append(v); names.append(f"area:{area}")
+    for scope in scopes:
+        v = np.array([1.0 if r["scope"] == scope else 0.0 for r in sub])
+        if v.std() > 0:
+            cols.append(v); names.append(f"scope:{scope}")
     X = np.column_stack(cols)
     i = names.index("vs_other")
     beta, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
@@ -553,17 +582,20 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
     (the pooled individual-sponsor entries share one place, so no hidden name
     can be read from here); `area_index` maps a primary category to its place in
     `primaries`. Averages by area are published to one decimal, and as null
-    below MIN_CELL trials. `tally` counts the top-10 statuses, and how many of
+    below MIN_CELL trials, and so are those by location (`scopes`, in the order
+    of LOCATION_SCOPES). `tally` counts the top-10 statuses, and how many of
     the lower (or higher) ones the adjusted difference finds lower (or higher)
     too, so the site can state them without counting.
     """
     held = [(r, v) for r in rows if (v := value(r)) is not None]
     by_company: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     by_area: dict[str, list[float]] = defaultdict(list)
+    by_scope: dict[str, list[float]] = defaultdict(list)
     listed: dict[tuple[int, int], list[float]] = defaultdict(list)
     for r, v in held:
         by_company[r["company"]][r["primary"]].append(v)
         by_area[r["primary"]].append(v)
+        by_scope[r["scope"]].append(v)
         listed[shown_index[r["company"]], area_index[r["primary"]]].append(v)
 
     def average(values: list[float]) -> float | None:
@@ -575,6 +607,13 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
     # here that would read two sponsors with equal averages in Pain and in
     # Dermatology, but different numbers of trials in each, as different.
     flagged_areas = sorted({r["primary"] for r, _ in modelled})[1:]
+    # The number of countries alone cannot tell a trial run only in the United
+    # States from one run only in Japan, and location moves these shares: on the
+    # records of 2026-12-20 the average trial is 15.8% Black when run only in
+    # the United States and 4.3% when run outside it. Each location group gets
+    # its own flag too (US only is the reference), so a sponsor that works more
+    # abroad is held against other sponsors' trials abroad.
+    flagged_scopes = LOCATION_SCOPES[1:]
     sponsors = []
     for sponsor in top10:
         others: dict[str, list[float]] = defaultdict(list)
@@ -584,8 +623,9 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
                     others[area] += values
         entry = {"sponsor": sponsor} | matched_difference(by_company.get(sponsor, {}), others)
         # The regression difference from every other sponsor, holding the area,
-        # phase, completion year, log enrollment and number of countries fixed
-        # (sponsor_effect). Trials with no enrollment count cannot enter it.
+        # location, phase, completion year, log enrollment and number of
+        # countries fixed (sponsor_effect). Trials with no enrollment count
+        # cannot enter it.
         # Null where there is too little to compare: on either side of the
         # model, or in the matched difference above.
         is_sponsor = [r["company"] == sponsor for r, _ in modelled]
@@ -593,7 +633,8 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
         entry["adjusted"] = None
         if (entry["status"] != "too_few" and len(modelled) >= MIN_MODEL_TRIALS
                 and min(n_sponsor, len(modelled) - n_sponsor) >= MIN_CELL):
-            effect = sponsor_effect([r for r, _ in modelled], [v for _, v in modelled], is_sponsor, flagged_areas)
+            effect = sponsor_effect([r for r, _ in modelled], [v for _, v in modelled], is_sponsor,
+                                    flagged_areas, flagged_scopes)
             if effect is not None:
                 entry["adjusted"] = {"n": n_sponsor, "n_model": len(modelled)} | _interval(*effect)
         sponsors.append(entry)
@@ -609,6 +650,7 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
         "sponsors": sponsors,
         "areas": [[area_index[a], len(by_area[a]), average(by_area[a])] for a in ranked],
         "areas_shown": [area_index[a] for a in ranked if a not in CATCH_ALL_AREAS][:COMPARISON_AREAS_SHOWN],
+        "scopes": [[scope, len(by_scope[scope]), average(by_scope[scope])] for scope in LOCATION_SCOPES],
         "by_area": [[c, a, len(v), average(v)] for (c, a), v in sorted(listed.items())],
     }
 
@@ -617,13 +659,18 @@ def sponsor_comparison(rows: list[dict[str, Any]], top10: list[str], shown_index
                        area_index: dict[str, int]) -> dict[str, Any]:
     """The `sponsor_comparison` block: every measure for both role modes. Lead
     only restricts the comparison sponsors to their lead trials too, as the
-    other lead-only figures do."""
+    other lead-only figures do.
+
+    Version 2: the adjusted difference also holds the trial's location fixed,
+    and `scopes` gives the average trial by location. A reader words what the
+    difference is adjusted for, so it checks the version first."""
     modes = {"any": rows, "lead": [r for r in rows if r["via_lead"]]}
     return {
-        "version": 1,
+        "version": 2,
         "min_cell": MIN_CELL,
         "sponsor_fields": ["sponsor", "n", "n_unmatched", "mean", "others", "diff", "lo", "hi", "status", "adjusted"],
         "area_fields": ["primary", "n", "mean"],
+        "scope_fields": ["scope", "n", "mean"],
         "by_area_fields": ["company", "primary", "n", "mean"],
         "measures": {m: {mode: compare_measure(base, value, top10, shown_index, area_index)
                          for mode, base in modes.items()}
