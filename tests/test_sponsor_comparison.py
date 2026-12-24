@@ -129,15 +129,21 @@ def test_the_adjusted_model_is_the_one_the_other_contrasts_use() -> None:
     rows = gis.build_cohort(_records())
     for r in rows:
         r["bucket"] = "Alpha" if r["company"] == "Alpha" else "Other Industry"
+    # In those records every Alpha trial is Phase 2 or Phase 4 and no Beta trial
+    # is, so the sponsor cannot be told from the phase and there is no contrast.
+    assert gis.ols_contrast(rows, "Alpha") is None
+    for i, r in enumerate(rows):
+        r["phase"] = ("Phase 1", "Phase 2", "Phase 3", "Phase 4")[i // 2 % 4]
     # The value ols_contrast gave before sponsor_effect was split out of it.
-    assert gis.ols_contrast(rows, "Alpha") == {"sponsor": "Alpha", "n": 120, "beta": -0.27,
-                                               "lo": -3.22, "hi": 2.69, "p": 0.8587}
+    assert gis.ols_contrast(rows, "Alpha") == {"sponsor": "Alpha", "n": 120, "beta": -0.22,
+                                               "lo": -3.78, "hi": 3.35, "p": 0.9051}
     # With one other sponsor, "every other sponsor" and "Other Industry" are the
-    # same trials, so both routes must give the same difference.
+    # same trials, and both models tell the three areas here apart, so both
+    # routes must give the same difference.
     got = gis.compare_measure(rows, lambda r: r["pf"], ["Alpha"], {"Alpha": 0, "Beta": 1},
                               {p: i for i, p in enumerate(sorted({r["primary"] for r in rows}))})
     adjusted = got["sponsors"][0]["adjusted"]
-    assert (round(adjusted["diff"], 2), round(adjusted["lo"], 2), round(adjusted["hi"], 2)) == (-0.27, -3.22, 2.69)
+    assert (round(adjusted["diff"], 2), round(adjusted["lo"], 2), round(adjusted["hi"], 2)) == (-0.22, -3.78, 3.35)
     assert (adjusted["n"], adjusted["n_model"], adjusted["status"]) == (60, 120, "unclear")
 
 
@@ -152,6 +158,43 @@ def test_the_adjusted_difference_is_null_when_it_cannot_be_fitted() -> None:
     beta = [_trial("Beta", "Oncology", 5.0 + i % 3, log_enroll=3.0 + i % 5) for i in range(60)]
     entry = gis.compare_measure(unknown_size + beta, value, ["Alpha"], shown, areas)["sponsors"][0]
     assert entry["n"] == 20 and entry["adjusted"] is None
+
+
+def test_the_adjusted_difference_is_null_with_nobody_to_compare_against() -> None:
+    value = gis.COMPARISON_MEASURES["black_african_american"]
+    areas = {"Oncology": 0, "Pain": 1}
+    # Only one sponsor reports the measure. Its indicator is then the intercept
+    # over again, and least squares would call a constant 10% share "higher".
+    alone = [_trial("Alpha", "Oncology", 10.0, log_enroll=3.0 + i % 4) for i in range(60)]
+    assert gis.sponsor_effect(alone, [10.0] * 60, [True] * 60, []) is None
+    assert gis.compare_measure(alone, value, ["Alpha"], {"Alpha": 0}, areas)["sponsors"][0]["adjusted"] is None
+    # Others report it, but in another area: the indicator is the area flag.
+    apart = ([_trial("Alpha", "Pain", 10.0 + i % 3, log_enroll=3.0 + i % 4) for i in range(30)]
+             + [_trial("Beta", "Oncology", 20.0 + i % 3, log_enroll=3.0 + i % 4) for i in range(30)])
+    held = [value(r) for r in apart]
+    assert gis.sponsor_effect(apart, held, [r["company"] == "Alpha" for r in apart], ["Pain"]) is None
+    entry = gis.compare_measure(apart, value, ["Alpha"], {"Alpha": 0, "Beta": 1}, areas)["sponsors"][0]
+    assert entry["status"] == "too_few" and entry["n_unmatched"] == 30 and entry["adjusted"] is None
+
+
+def test_the_adjusted_difference_flags_every_area_not_only_seven() -> None:
+    # Both sponsors average 10 in Pain and 50 in Dermatology, two areas with no
+    # flag of their own in the older contrasts; only the mix differs. Shares
+    # are 8 and 12, or 48 and 52, so the areas are the only thing to tell apart.
+    def trials(company: str, pain: int, dermatology: int) -> list[dict[str, Any]]:
+        return ([_trial(company, "Pain", 8.0 + 4 * (i % 2)) for i in range(pain)]
+                + [_trial(company, "Dermatology", 48.0 + 4 * (i % 2)) for i in range(dermatology)])
+
+    rows = trials("Alpha", 90, 10) + trials("Beta", 10, 90)
+    value = gis.COMPARISON_MEASURES["black_african_american"]
+    assert not {"Pain", "Dermatology"} & set(gis.AREA_BY_PRIMARY)
+    # With the seven flags the two areas are one, and the mix reads as a
+    # difference between the sponsors: 14 against 46.
+    legacy = gis.sponsor_effect(rows, [value(r) for r in rows], [r["company"] == "Alpha" for r in rows], gis.AREA_BY_PRIMARY)
+    assert legacy is not None and legacy[0] == pytest.approx(-32.0)
+    entry = gis.compare_measure(rows, value, ["Alpha"], {"Alpha": 0, "Beta": 1}, {"Pain": 0, "Dermatology": 1})["sponsors"][0]
+    assert entry["diff"] == pytest.approx(0.0, abs=1e-9) and entry["status"] == "unclear"
+    assert entry["adjusted"]["diff"] == pytest.approx(0.0, abs=1e-9) and entry["adjusted"]["status"] == "unclear"
 
 
 def test_lead_only_keeps_lead_trials_on_both_sides() -> None:

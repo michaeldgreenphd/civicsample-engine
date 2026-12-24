@@ -66,9 +66,9 @@ the industry-sponsor female-enrollment analyses from the standalone R pipeline
     - sponsor_comparison: for Black, Hispanic or Latino, and female
       participants, and for each sponsor role, how each top-10 sponsor's
       average trial compares with every other sponsor's average trial over
-      the same mix of therapeutic areas, the same difference with trial
-      phase, size, year and number of countries also held fixed, and each
-      listed sponsor's average by therapeutic area
+      the same mix of therapeutic areas, a regression difference that holds
+      the area, trial phase, size, year and number of countries fixed, and
+      each listed sponsor's average by therapeutic area
       (sponsor_comparison documents the method).
 
 Run from the repository root: python3 scripts/generate_industry_sponsors.py
@@ -84,7 +84,7 @@ import os
 import re
 import sys
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timezone
 from typing import Any
 
@@ -387,7 +387,10 @@ def ols_contrast(rows, sponsor):
     sub = [r for r in rows if r["bucket"] in (sponsor, "Other Industry") and r["log_enroll"] is not None]
     if len(sub) < MIN_MODEL_TRIALS:
         return None
-    b, se = sponsor_effect(sub, [r["pf"] for r in sub], [r["bucket"] == sponsor for r in sub])
+    effect = sponsor_effect(sub, [r["pf"] for r in sub], [r["bucket"] == sponsor for r in sub], AREA_BY_PRIMARY)
+    if effect is None:
+        return None
+    b, se = effect
     z = b / se if se > 0 else 0.0
     p = math.erfc(abs(z) / math.sqrt(2))
     return {"sponsor": sponsor, "n": len(sub), "beta": round(b, 2),
@@ -395,11 +398,19 @@ def ols_contrast(rows, sponsor):
             "p": round(p, 4)}
 
 
-def sponsor_effect(sub: list[dict[str, Any]], values: list[float], is_sponsor: list[bool]) -> tuple[float, float]:
+def sponsor_effect(sub: list[dict[str, Any]], values: list[float], is_sponsor: list[bool],
+                   areas: Iterable[str]) -> tuple[float, float] | None:
     """(coefficient, standard error) of a sponsor indicator in the OLS both
     adjusted figures use: `values` on the indicator, phase dummies, completion
-    year, log enrollment, number of countries and the seven area flags. Every
-    row of `sub` must carry log_enroll."""
+    year, log enrollment, number of countries and one flag for each primary
+    area in `areas`. Trials in any other area share the reference level, so an
+    area left out of `areas` is treated as the same as the rest. Every row of
+    `sub` must carry log_enroll.
+
+    None when the other columns already determine the indicator: no trial of
+    another sponsor, or none in an area the sponsor works in once each area has
+    its flag. The data then hold no comparison, and least squares would still
+    return a number for one."""
     y = np.array(values)
     cols, names = [np.ones(len(sub))], ["intercept"]
     cols.append(np.array([1.0 if s else 0.0 for s in is_sponsor])); names.append("vs_other")
@@ -414,17 +425,19 @@ def sponsor_effect(sub: list[dict[str, Any]], values: list[float], is_sponsor: l
     ):
         if arr.std() > 0:
             cols.append(arr); names.append(name)
-    for area, flag in AREA_BY_PRIMARY.items():
+    for area in areas:
         v = np.array([1.0 if r["primary"] == area else 0.0 for r in sub])
         if v.std() > 0:
-            cols.append(v); names.append(flag)
+            cols.append(v); names.append(f"area:{area}")
     X = np.column_stack(cols)
+    i = names.index("vs_other")
     beta, _, rank, _ = np.linalg.lstsq(X, y, rcond=None)
+    if np.linalg.matrix_rank(np.delete(X, i, axis=1)) == rank:
+        return None
     resid = y - X @ beta
     dof = len(sub) - rank
     s2 = float(resid @ resid) / dof
     xtx_inv = np.linalg.pinv(X.T @ X)
-    i = names.index("vs_other")
     se = math.sqrt(s2 * xtx_inv[i, i])
     return float(beta[i]), se
 
@@ -557,6 +570,11 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
         return round(sum(values) / len(values), 1) if len(values) >= MIN_CELL else None
 
     modelled = [(r, v) for r, v in held if r["log_enroll"] is not None]
+    # Every area gets its own flag but the first, which is the reference as
+    # Phase 1 is among the phases. The older contrasts flag seven areas only;
+    # here that would read two sponsors with equal averages in Pain and in
+    # Dermatology, but different numbers of trials in each, as different.
+    flagged_areas = sorted({r["primary"] for r, _ in modelled})[1:]
     sponsors = []
     for sponsor in top10:
         others: dict[str, list[float]] = defaultdict(list)
@@ -565,14 +583,19 @@ def compare_measure(rows: list[dict[str, Any]], value: Callable[[dict[str, Any]]
                 for area, values in areas.items():
                     others[area] += values
         entry = {"sponsor": sponsor} | matched_difference(by_company.get(sponsor, {}), others)
-        # The same difference with phase, completion year, log enrollment and
-        # number of countries held fixed as well (sponsor_effect), against every
-        # other sponsor. Trials with no enrollment count cannot enter it.
+        # The regression difference from every other sponsor, holding the area,
+        # phase, completion year, log enrollment and number of countries fixed
+        # (sponsor_effect). Trials with no enrollment count cannot enter it.
+        # Null where there is too little to compare: on either side of the
+        # model, or in the matched difference above.
         is_sponsor = [r["company"] == sponsor for r, _ in modelled]
+        n_sponsor = sum(is_sponsor)
         entry["adjusted"] = None
-        if len(modelled) >= MIN_MODEL_TRIALS and sum(is_sponsor) >= MIN_CELL:
-            b, se = sponsor_effect([r for r, _ in modelled], [v for _, v in modelled], is_sponsor)
-            entry["adjusted"] = {"n": sum(is_sponsor), "n_model": len(modelled)} | _interval(b, se)
+        if (entry["status"] != "too_few" and len(modelled) >= MIN_MODEL_TRIALS
+                and min(n_sponsor, len(modelled) - n_sponsor) >= MIN_CELL):
+            effect = sponsor_effect([r for r, _ in modelled], [v for _, v in modelled], is_sponsor, flagged_areas)
+            if effect is not None:
+                entry["adjusted"] = {"n": n_sponsor, "n_model": len(modelled)} | _interval(*effect)
         sponsors.append(entry)
     tally = {state: sum(s["status"] == state for s in sponsors) for state in ("lower", "higher", "unclear", "too_few")}
     for state in ("lower", "higher"):
