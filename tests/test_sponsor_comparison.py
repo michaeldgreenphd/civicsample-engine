@@ -26,14 +26,15 @@ BLACK = gis.RACE_CATS.index("black_african_american")
 
 def _trial(company: str, primary: str, black: float | None = None, *, pf: float | None = None,
            hispanic: float | None = None, secondary: str = "Any", lead: bool = True,
-           log_enroll: float | None = 4.0) -> dict[str, Any]:
+           log_enroll: float | None = 4.0, scope: str = "us_only") -> dict[str, Any]:
     race = None
     if black is not None:
         race = [0.0] * len(gis.RACE_CATS)
         race[BLACK], race[0] = black, 100.0 - black
     return {"company": company, "primary": primary, "secondary": secondary, "via_lead": lead,
             "race_shares": race, "eth_shares": None if hispanic is None else [hispanic, 100.0 - hispanic],
-            "pf": pf, "log_enroll": log_enroll, "pcd_year": 2015, "phase": "Phase 2", "n_countries": 1}
+            "pf": pf, "log_enroll": log_enroll, "pcd_year": 2015, "phase": "Phase 2", "n_countries": 1,
+            "scope": scope}
 
 
 def test_the_difference_holds_the_area_mix_fixed_by_hand() -> None:
@@ -197,6 +198,63 @@ def test_the_adjusted_difference_flags_every_area_not_only_seven() -> None:
     assert entry["adjusted"]["diff"] == pytest.approx(0.0, abs=1e-9) and entry["adjusted"]["status"] == "unclear"
 
 
+def test_a_trial_is_grouped_by_where_it_ran() -> None:
+    assert gis.location_scope({"United States"}) == "us_only"
+    # The registry lists the territories as countries; they are the US here.
+    assert gis.location_scope({"United States", "Puerto Rico"}) == "us_only"
+    assert gis.location_scope({"Guam"}) == "us_only"
+    assert gis.location_scope({"United States", "Japan"}) == "us_and_other"
+    assert gis.location_scope({"Japan", "Germany"}) == "outside_us"
+    # No country listed is not a trial outside the US.
+    assert gis.location_scope(set()) == "none"
+    assert gis.LOCATION_SCOPES == ("us_only", "us_and_other", "outside_us", "none")
+
+
+def test_the_adjusted_difference_holds_the_location_fixed() -> None:
+    # Both sponsors average 20 in trials run only in the US and 4 in trials run
+    # outside it, each in one country, so the number of countries says nothing.
+    # Alpha runs 90 of 100 trials abroad and Beta 10 of 100.
+    def trials(company: str, us: int, abroad: int) -> list[dict[str, Any]]:
+        return ([_trial(company, "Oncology", 18.0 + 4 * (i % 2)) for i in range(us)]
+                + [_trial(company, "Oncology", 2.0 + 4 * (i % 2), scope="outside_us") for i in range(abroad)])
+
+    rows = trials("Alpha", 10, 90) + trials("Beta", 90, 10)
+    value = gis.COMPARISON_MEASURES["black_african_american"]
+    held = [value(r) for r in rows]
+    # Without the location, Alpha is 5.6 against 18.4.
+    without = gis.sponsor_effect(rows, held, [r["company"] == "Alpha" for r in rows], [])
+    assert without is not None and without[0] == pytest.approx(-12.8)
+    got = gis.compare_measure(rows, value, ["Alpha"], {"Alpha": 0, "Beta": 1}, {"Oncology": 0})
+    entry = got["sponsors"][0]
+    # The plain difference still shows the gap; the adjusted one shows its cause.
+    assert entry["diff"] == pytest.approx(-12.8) and entry["status"] == "lower"
+    assert entry["adjusted"]["diff"] == pytest.approx(0.0, abs=1e-9) and entry["adjusted"]["status"] == "unclear"
+    assert got["tally"]["lower"] == 1 and got["tally"]["lower_adjusted_too"] == 0
+    # The averages behind it, in the order of LOCATION_SCOPES; none is a null.
+    assert got["scopes"] == [["us_only", 100, 20.0], ["us_and_other", 0, None], ["outside_us", 100, 4.0], ["none", 0, None]]
+
+
+def test_the_adjusted_difference_is_null_when_the_location_is_the_sponsor() -> None:
+    # Alpha runs every trial abroad and nobody else does: nothing tells the two apart.
+    rows = ([_trial("Alpha", "Oncology", 4.0 + i % 3, log_enroll=3.0 + i % 4, scope="outside_us") for i in range(30)]
+            + [_trial("Beta", "Oncology", 20.0 + i % 3, log_enroll=3.0 + i % 4) for i in range(30)])
+    entry = gis.compare_measure(rows, gis.COMPARISON_MEASURES["black_african_american"], ["Alpha"],
+                                {"Alpha": 0, "Beta": 1}, {"Oncology": 0})["sponsors"][0]
+    assert entry["status"] == "lower" and entry["adjusted"] is None
+
+
+def test_the_older_contrasts_do_not_read_the_location() -> None:
+    from test_condition_placements import _records
+    rows = gis.build_cohort(_records())
+    for i, r in enumerate(rows):
+        r["bucket"] = "Alpha" if r["company"] == "Alpha" else "Other Industry"
+        r["phase"] = ("Phase 1", "Phase 2", "Phase 3", "Phase 4")[i // 2 % 4]
+    before = gis.ols_contrast(rows, "Alpha")
+    for i, r in enumerate(rows):
+        r["scope"] = gis.LOCATION_SCOPES[i % 3]
+    assert before is not None and gis.ols_contrast(rows, "Alpha") == before
+
+
 def test_lead_only_keeps_lead_trials_on_both_sides() -> None:
     rows = ([_trial("Alpha", "Oncology", 4.0) for _ in range(12)] + [_trial("Alpha", "Oncology", 40.0, lead=False) for _ in range(5)]
             + [_trial("Beta", "Oncology", 6.0) for _ in range(12)] + [_trial("Beta", "Oncology", 60.0, lead=False) for _ in range(5)])
@@ -231,7 +289,7 @@ def test_the_generator_publishes_the_block(tmp_path: pathlib.Path, monkeypatch: 
     gis.main([str(tmp_path), "--no-placements"])
     out = json.loads((tmp_path / "industry_sponsors.json").read_text())
     block = out["sponsor_comparison"]
-    assert block["version"] == 1 and block["min_cell"] == out["min_cell"]
+    assert block["version"] == 2 and block["min_cell"] == out["min_cell"]
     assert set(block["measures"]) == {"black_african_american", "hispanic_latino", "female"}
     for measure, by_role in block["measures"].items():
         assert set(by_role) == {"any", "lead"}
@@ -242,6 +300,8 @@ def test_the_generator_publishes_the_block(tmp_path: pathlib.Path, monkeypatch: 
             assert sum(held["tally"][k] for k in ("lower", "higher", "unclear", "too_few")) == len(held["sponsors"])
             assert {c for c, *_ in held["by_area"]} <= set(range(len(out["companies"])))
             assert {a for a, *_ in held["areas"]} <= set(range(len(out["primaries"])))
+            assert [s for s, *_ in held["scopes"]] == list(gis.LOCATION_SCOPES)
+            assert sum(n for _, n, _ in held["scopes"]) == held["n"]
     # Counts agree with the trial rows published in the same file.
     race = block["measures"]["black_african_american"]["any"]
     assert race["n"] == sum(t[8] is not None for t in out["trials"]) == 120
