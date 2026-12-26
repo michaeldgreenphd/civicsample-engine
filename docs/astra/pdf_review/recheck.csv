@@ -1,0 +1,11 @@
+submission_number,positives_checked,pdf_reopened,result
+K260980,0,N,No summary. The release page lists a 510(k) Statement only. Fields blank with reason.
+K261729,0,Y,"Pages 5-7: design verification and validation only, no test population. N confirmed."
+K262390,0,Y,"p. 7: Stanford multicenter study of 1,285 images from five U.S. sites with no age, sex, race or ethnicity composition. Ages 2-21 are the indications. N confirmed."
+K261595,2,Y,"p. 8: 201 verification imaging studies. Sex share covers the non-prostate datasets only (partial), age bands cover all datasets (Y). Quotes, numbers and page confirmed."
+K260528,0,Y,p. 10: the standalone test set is described only as including diverse ethnic groups. The p. 11 category list describes MR training data. N confirmed.
+K253561,0,Y,p. 8: slide images only; demographics not observed. N confirmed.
+K260206,0,Y,p. 8: accuracy results with no description of the test data; no clinical performance testing. N confirmed.
+K260567,0,Y,"Summary pages 5-6 are scans: standalone testing on more than 55 pre-recorded cases, no demographics visible. Blank kept: no text layer."
+K260008,4,Y,"pp. 10, 11 and 13: subgroup denominators. Race and ethnicity sum to each total (10,724,900 and 8,974,400 observations); sex sums to 10,686,400 and 8,943,400 with no unknown row, so sex is partial (logged change). p. 7: age rests on 'aged 18 and older' (partial). Quotes and pages confirmed."
+K260851,0,Y,pp. 23 and 27: subgroup analyses named for age and sex without labels or results. N confirmed.

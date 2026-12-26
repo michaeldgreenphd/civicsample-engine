@@ -1,0 +1,361 @@
+by,group,cohort,field,total,reviewed,unassessed,Y,partial,N,any_count,any_pct,any_low95,any_high95,strict_pct,strict_low95,strict_high95
+overall,All,existing,sex,1430,132,1298,16,22,94,38,28.7879,21.7501,37.0253,12.1212,7.6004,18.7844
+overall,All,existing,race,1430,132,1298,3,12,117,15,11.3636,7.0086,17.9039,2.2727,0.7759,6.4689
+overall,All,existing,ethnicity,1430,132,1298,3,10,119,13,9.8485,5.8461,16.1217,2.2727,0.7759,6.4689
+overall,All,existing,age,1430,132,1298,29,18,85,47,35.6061,27.9506,44.0756,21.9697,15.7547,29.77
+overall,All,new,sex,186,155,31,36,32,87,68,43.871,36.3008,51.7376,23.2258,17.2746,30.472
+overall,All,new,race,186,155,31,13,22,120,35,22.5806,16.7079,29.7797,8.3871,4.9668,13.8201
+overall,All,new,ethnicity,186,155,31,13,18,124,31,20.0,14.4628,26.9882,8.3871,4.9668,13.8201
+overall,All,new,age,186,156,30,42,35,79,77,49.359,41.6237,57.125,26.9231,20.579,34.3763
+panel,Anesthesiology,existing,sex,26,1,25,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Anesthesiology,existing,race,26,1,25,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Anesthesiology,existing,ethnicity,26,1,25,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Anesthesiology,existing,age,26,1,25,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Anesthesiology,new,sex,4,4,0,0,1,3,1,25.0,4.5587,69.9358,0.0,0,48.9891
+panel,Anesthesiology,new,race,4,4,0,0,1,3,1,25.0,4.5587,69.9358,0.0,0,48.9891
+panel,Anesthesiology,new,ethnicity,4,4,0,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+panel,Anesthesiology,new,age,4,4,0,0,1,3,1,25.0,4.5587,69.9358,0.0,0,48.9891
+panel,Cardiovascular,existing,sex,136,16,120,2,1,13,3,18.75,6.5916,43.0089,12.5,3.4977,36.0228
+panel,Cardiovascular,existing,race,136,16,120,1,2,13,3,18.75,6.5916,43.0089,6.25,1.1119,28.3287
+panel,Cardiovascular,existing,ethnicity,136,16,120,1,1,14,2,12.5,3.4977,36.0228,6.25,1.1119,28.3287
+panel,Cardiovascular,existing,age,136,16,120,4,0,12,4,25.0,10.1821,49.4983,25.0,10.1821,49.4983
+panel,Cardiovascular,new,sex,19,17,2,4,5,8,9,52.9412,30.9632,73.8349,23.5294,9.555,47.2618
+panel,Cardiovascular,new,race,19,17,2,1,6,10,7,41.1765,21.6111,63.9946,5.8824,1.046,26.982
+panel,Cardiovascular,new,ethnicity,19,17,2,1,6,10,7,41.1765,21.6111,63.9946,5.8824,1.046,26.982
+panel,Cardiovascular,new,age,19,17,2,5,4,8,9,52.9412,30.9632,73.8349,29.4118,13.28,53.1331
+panel,Clinical Chemistry,existing,sex,9,0,9,0,0,0,0,,,,,,
+panel,Clinical Chemistry,existing,race,9,0,9,0,0,0,0,,,,,,
+panel,Clinical Chemistry,existing,ethnicity,9,0,9,0,0,0,0,,,,,,
+panel,Clinical Chemistry,existing,age,9,0,9,0,0,0,0,,,,,,
+panel,Clinical Chemistry,new,sex,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Chemistry,new,race,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Chemistry,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Chemistry,new,age,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,existing,sex,5,0,5,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,existing,race,5,0,5,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,existing,ethnicity,5,0,5,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,existing,age,5,0,5,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,new,sex,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,new,race,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+panel,Clinical Toxcicology,new,age,0,0,0,0,0,0,0,,,,,,
+panel,Dental,existing,sex,5,0,5,0,0,0,0,,,,,,
+panel,Dental,existing,race,5,0,5,0,0,0,0,,,,,,
+panel,Dental,existing,ethnicity,5,0,5,0,0,0,0,,,,,,
+panel,Dental,existing,age,5,0,5,0,0,0,0,,,,,,
+panel,Dental,new,sex,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Dental,new,race,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Dental,new,ethnicity,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Dental,new,age,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Ear Nose & Throat,existing,sex,0,0,0,0,0,0,0,,,,,,
+panel,Ear Nose & Throat,existing,race,0,0,0,0,0,0,0,,,,,,
+panel,Ear Nose & Throat,existing,ethnicity,0,0,0,0,0,0,0,,,,,,
+panel,Ear Nose & Throat,existing,age,0,0,0,0,0,0,0,,,,,,
+panel,Ear Nose & Throat,new,sex,1,1,0,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Ear Nose & Throat,new,race,1,1,0,0,1,0,1,100.0,20.6549,100,0.0,0,79.3451
+panel,Ear Nose & Throat,new,ethnicity,1,1,0,0,1,0,1,100.0,20.6549,100,0.0,0,79.3451
+panel,Ear Nose & Throat,new,age,1,1,0,0,1,0,1,100.0,20.6549,100,0.0,0,79.3451
+panel,Gastroenterology-Urology,existing,sex,24,4,20,0,1,3,1,25.0,4.5587,69.9358,0.0,0,48.9891
+panel,Gastroenterology-Urology,existing,race,24,4,20,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+panel,Gastroenterology-Urology,existing,ethnicity,24,4,20,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+panel,Gastroenterology-Urology,existing,age,24,4,20,0,1,3,1,25.0,4.5587,69.9358,0.0,0,48.9891
+panel,Gastroenterology-Urology,new,sex,4,4,0,1,1,2,2,50.0,15.0039,84.9961,25.0,4.5587,69.9358
+panel,Gastroenterology-Urology,new,race,4,4,0,0,2,2,2,50.0,15.0039,84.9961,0.0,0,48.9891
+panel,Gastroenterology-Urology,new,ethnicity,4,4,0,0,1,3,1,25.0,4.5587,69.9358,0.0,0,48.9891
+panel,Gastroenterology-Urology,new,age,4,4,0,1,1,2,2,50.0,15.0039,84.9961,25.0,4.5587,69.9358
+panel,General Hospital,existing,sex,4,1,3,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,General Hospital,existing,race,4,1,3,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,General Hospital,existing,ethnicity,4,1,3,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,General Hospital,existing,age,4,1,3,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,General Hospital,new,sex,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,General Hospital,new,race,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,General Hospital,new,ethnicity,2,2,0,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,General Hospital,new,age,2,2,0,0,1,1,1,50.0,9.4531,90.5469,0.0,0,65.762
+panel,General and Plastic Surgery,existing,sex,7,1,6,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,General and Plastic Surgery,existing,race,7,1,6,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,General and Plastic Surgery,existing,ethnicity,7,1,6,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,General and Plastic Surgery,existing,age,7,1,6,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,General and Plastic Surgery,new,sex,2,1,1,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,General and Plastic Surgery,new,race,2,1,1,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,General and Plastic Surgery,new,ethnicity,2,1,1,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,General and Plastic Surgery,new,age,2,1,1,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Hematology,existing,sex,20,1,19,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Hematology,existing,race,20,1,19,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Hematology,existing,ethnicity,20,1,19,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Hematology,existing,age,20,1,19,0,1,0,1,100.0,20.6549,100,0.0,0,79.3451
+panel,Hematology,new,sex,2,1,1,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Hematology,new,race,2,1,1,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Hematology,new,ethnicity,2,1,1,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Hematology,new,age,2,1,1,0,1,0,1,100.0,20.6549,100,0.0,0,79.3451
+panel,Immunology,existing,sex,1,0,1,0,0,0,0,,,,,,
+panel,Immunology,existing,race,1,0,1,0,0,0,0,,,,,,
+panel,Immunology,existing,ethnicity,1,0,1,0,0,0,0,,,,,,
+panel,Immunology,existing,age,1,0,1,0,0,0,0,,,,,,
+panel,Immunology,new,sex,0,0,0,0,0,0,0,,,,,,
+panel,Immunology,new,race,0,0,0,0,0,0,0,,,,,,
+panel,Immunology,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+panel,Immunology,new,age,0,0,0,0,0,0,0,,,,,,
+panel,Microbiology,existing,sex,6,0,6,0,0,0,0,,,,,,
+panel,Microbiology,existing,race,6,0,6,0,0,0,0,,,,,,
+panel,Microbiology,existing,ethnicity,6,0,6,0,0,0,0,,,,,,
+panel,Microbiology,existing,age,6,0,6,0,0,0,0,,,,,,
+panel,Microbiology,new,sex,1,1,0,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Microbiology,new,race,1,1,0,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Microbiology,new,ethnicity,1,1,0,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Microbiology,new,age,1,1,0,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Neurology,existing,sex,65,4,61,1,0,3,1,25.0,4.5587,69.9358,25.0,4.5587,69.9358
+panel,Neurology,existing,race,65,4,61,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+panel,Neurology,existing,ethnicity,65,4,61,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+panel,Neurology,existing,age,65,4,61,1,1,2,2,50.0,15.0039,84.9961,25.0,4.5587,69.9358
+panel,Neurology,new,sex,8,7,1,1,0,6,1,14.2857,2.568,51.3128,14.2857,2.568,51.3128
+panel,Neurology,new,race,8,7,1,0,1,6,1,14.2857,2.568,51.3128,0.0,0,35.433
+panel,Neurology,new,ethnicity,8,7,1,0,1,6,1,14.2857,2.568,51.3128,0.0,0,35.433
+panel,Neurology,new,age,8,7,1,1,0,6,1,14.2857,2.568,51.3128,14.2857,2.568,51.3128
+panel,Obstetrics and Gynecology,existing,sex,4,0,4,0,0,0,0,,,,,,
+panel,Obstetrics and Gynecology,existing,race,4,0,4,0,0,0,0,,,,,,
+panel,Obstetrics and Gynecology,existing,ethnicity,4,0,4,0,0,0,0,,,,,,
+panel,Obstetrics and Gynecology,existing,age,4,0,4,0,0,0,0,,,,,,
+panel,Obstetrics and Gynecology,new,sex,1,1,0,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Obstetrics and Gynecology,new,race,1,1,0,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Obstetrics and Gynecology,new,ethnicity,1,1,0,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Obstetrics and Gynecology,new,age,1,1,0,1,0,0,1,100.0,20.6549,100,100.0,20.6549,100
+panel,Ophthalmic,existing,sex,10,1,9,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Ophthalmic,existing,race,10,1,9,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Ophthalmic,existing,ethnicity,10,1,9,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Ophthalmic,existing,age,10,1,9,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+panel,Ophthalmic,new,sex,0,0,0,0,0,0,0,,,,,,
+panel,Ophthalmic,new,race,0,0,0,0,0,0,0,,,,,,
+panel,Ophthalmic,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+panel,Ophthalmic,new,age,0,0,0,0,0,0,0,,,,,,
+panel,Orthopedic,existing,sex,5,0,5,0,0,0,0,,,,,,
+panel,Orthopedic,existing,race,5,0,5,0,0,0,0,,,,,,
+panel,Orthopedic,existing,ethnicity,5,0,5,0,0,0,0,,,,,,
+panel,Orthopedic,existing,age,5,0,5,0,0,0,0,,,,,,
+panel,Orthopedic,new,sex,3,2,1,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Orthopedic,new,race,3,2,1,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Orthopedic,new,ethnicity,3,2,1,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Orthopedic,new,age,3,2,1,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+panel,Pathology,existing,sex,9,0,9,0,0,0,0,,,,,,
+panel,Pathology,existing,race,9,0,9,0,0,0,0,,,,,,
+panel,Pathology,existing,ethnicity,9,0,9,0,0,0,0,,,,,,
+panel,Pathology,existing,age,9,0,9,0,0,0,0,,,,,,
+panel,Pathology,new,sex,1,0,1,0,0,0,0,,,,,,
+panel,Pathology,new,race,1,0,1,0,0,0,0,,,,,,
+panel,Pathology,new,ethnicity,1,0,1,0,0,0,0,,,,,,
+panel,Pathology,new,age,1,0,1,0,0,0,0,,,,,,
+panel,Radiology,existing,sex,1094,103,991,12,20,71,32,31.068,22.9473,40.55,11.6505,6.7915,19.2671
+panel,Radiology,existing,race,1094,103,991,1,10,92,11,10.6796,6.0687,18.118,0.9709,0.1716,5.2958
+panel,Radiology,existing,ethnicity,1094,103,991,2,9,92,11,10.6796,6.0687,18.118,1.9417,0.5341,6.8052
+panel,Radiology,existing,age,1094,103,991,22,15,66,37,35.9223,27.3171,45.5399,21.3592,14.5497,30.2282
+panel,Radiology,new,sex,136,112,24,26,25,61,51,45.5357,36.6138,54.7537,23.2143,16.363,31.842
+panel,Radiology,new,race,136,112,24,10,11,91,21,18.75,12.6035,26.9691,8.9286,4.9222,15.659
+panel,Radiology,new,ethnicity,136,112,24,10,9,93,19,16.9643,11.1379,24.9817,8.9286,4.9222,15.659
+panel,Radiology,new,age,136,113,23,33,26,54,59,52.2124,43.0822,61.1971,29.2035,21.6143,38.1602
+year,1995,existing,sex,2,0,2,0,0,0,0,,,,,,
+year,1995,existing,race,2,0,2,0,0,0,0,,,,,,
+year,1995,existing,ethnicity,2,0,2,0,0,0,0,,,,,,
+year,1995,existing,age,2,0,2,0,0,0,0,,,,,,
+year,1995,new,sex,0,0,0,0,0,0,0,,,,,,
+year,1995,new,race,0,0,0,0,0,0,0,,,,,,
+year,1995,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,1995,new,age,0,0,0,0,0,0,0,,,,,,
+year,1997,existing,sex,1,0,1,0,0,0,0,,,,,,
+year,1997,existing,race,1,0,1,0,0,0,0,,,,,,
+year,1997,existing,ethnicity,1,0,1,0,0,0,0,,,,,,
+year,1997,existing,age,1,0,1,0,0,0,0,,,,,,
+year,1997,new,sex,0,0,0,0,0,0,0,,,,,,
+year,1997,new,race,0,0,0,0,0,0,0,,,,,,
+year,1997,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,1997,new,age,0,0,0,0,0,0,0,,,,,,
+year,1998,existing,sex,2,0,2,0,0,0,0,,,,,,
+year,1998,existing,race,2,0,2,0,0,0,0,,,,,,
+year,1998,existing,ethnicity,2,0,2,0,0,0,0,,,,,,
+year,1998,existing,age,2,0,2,0,0,0,0,,,,,,
+year,1998,new,sex,0,0,0,0,0,0,0,,,,,,
+year,1998,new,race,0,0,0,0,0,0,0,,,,,,
+year,1998,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,1998,new,age,0,0,0,0,0,0,0,,,,,,
+year,2001,existing,sex,2,0,2,0,0,0,0,,,,,,
+year,2001,existing,race,2,0,2,0,0,0,0,,,,,,
+year,2001,existing,ethnicity,2,0,2,0,0,0,0,,,,,,
+year,2001,existing,age,2,0,2,0,0,0,0,,,,,,
+year,2001,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2001,new,race,0,0,0,0,0,0,0,,,,,,
+year,2001,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2001,new,age,0,0,0,0,0,0,0,,,,,,
+year,2002,existing,sex,1,0,1,0,0,0,0,,,,,,
+year,2002,existing,race,1,0,1,0,0,0,0,,,,,,
+year,2002,existing,ethnicity,1,0,1,0,0,0,0,,,,,,
+year,2002,existing,age,1,0,1,0,0,0,0,,,,,,
+year,2002,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2002,new,race,0,0,0,0,0,0,0,,,,,,
+year,2002,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2002,new,age,0,0,0,0,0,0,0,,,,,,
+year,2004,existing,sex,1,0,1,0,0,0,0,,,,,,
+year,2004,existing,race,1,0,1,0,0,0,0,,,,,,
+year,2004,existing,ethnicity,1,0,1,0,0,0,0,,,,,,
+year,2004,existing,age,1,0,1,0,0,0,0,,,,,,
+year,2004,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2004,new,race,0,0,0,0,0,0,0,,,,,,
+year,2004,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2004,new,age,0,0,0,0,0,0,0,,,,,,
+year,2005,existing,sex,1,0,1,0,0,0,0,,,,,,
+year,2005,existing,race,1,0,1,0,0,0,0,,,,,,
+year,2005,existing,ethnicity,1,0,1,0,0,0,0,,,,,,
+year,2005,existing,age,1,0,1,0,0,0,0,,,,,,
+year,2005,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2005,new,race,0,0,0,0,0,0,0,,,,,,
+year,2005,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2005,new,age,0,0,0,0,0,0,0,,,,,,
+year,2006,existing,sex,1,0,1,0,0,0,0,,,,,,
+year,2006,existing,race,1,0,1,0,0,0,0,,,,,,
+year,2006,existing,ethnicity,1,0,1,0,0,0,0,,,,,,
+year,2006,existing,age,1,0,1,0,0,0,0,,,,,,
+year,2006,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2006,new,race,0,0,0,0,0,0,0,,,,,,
+year,2006,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2006,new,age,0,0,0,0,0,0,0,,,,,,
+year,2008,existing,sex,5,1,4,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2008,existing,race,5,1,4,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2008,existing,ethnicity,5,1,4,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2008,existing,age,5,1,4,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2008,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2008,new,race,0,0,0,0,0,0,0,,,,,,
+year,2008,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2008,new,age,0,0,0,0,0,0,0,,,,,,
+year,2010,existing,sex,2,0,2,0,0,0,0,,,,,,
+year,2010,existing,race,2,0,2,0,0,0,0,,,,,,
+year,2010,existing,ethnicity,2,0,2,0,0,0,0,,,,,,
+year,2010,existing,age,2,0,2,0,0,0,0,,,,,,
+year,2010,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2010,new,race,0,0,0,0,0,0,0,,,,,,
+year,2010,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2010,new,age,0,0,0,0,0,0,0,,,,,,
+year,2011,existing,sex,3,0,3,0,0,0,0,,,,,,
+year,2011,existing,race,3,0,3,0,0,0,0,,,,,,
+year,2011,existing,ethnicity,3,0,3,0,0,0,0,,,,,,
+year,2011,existing,age,3,0,3,0,0,0,0,,,,,,
+year,2011,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2011,new,race,0,0,0,0,0,0,0,,,,,,
+year,2011,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2011,new,age,0,0,0,0,0,0,0,,,,,,
+year,2012,existing,sex,5,0,5,0,0,0,0,,,,,,
+year,2012,existing,race,5,0,5,0,0,0,0,,,,,,
+year,2012,existing,ethnicity,5,0,5,0,0,0,0,,,,,,
+year,2012,existing,age,5,0,5,0,0,0,0,,,,,,
+year,2012,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2012,new,race,0,0,0,0,0,0,0,,,,,,
+year,2012,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2012,new,age,0,0,0,0,0,0,0,,,,,,
+year,2013,existing,sex,4,0,4,0,0,0,0,,,,,,
+year,2013,existing,race,4,0,4,0,0,0,0,,,,,,
+year,2013,existing,ethnicity,4,0,4,0,0,0,0,,,,,,
+year,2013,existing,age,4,0,4,0,0,0,0,,,,,,
+year,2013,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2013,new,race,0,0,0,0,0,0,0,,,,,,
+year,2013,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2013,new,age,0,0,0,0,0,0,0,,,,,,
+year,2014,existing,sex,6,0,6,0,0,0,0,,,,,,
+year,2014,existing,race,6,0,6,0,0,0,0,,,,,,
+year,2014,existing,ethnicity,6,0,6,0,0,0,0,,,,,,
+year,2014,existing,age,6,0,6,0,0,0,0,,,,,,
+year,2014,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2014,new,race,0,0,0,0,0,0,0,,,,,,
+year,2014,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2014,new,age,0,0,0,0,0,0,0,,,,,,
+year,2015,existing,sex,6,1,5,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2015,existing,race,6,1,5,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2015,existing,ethnicity,6,1,5,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2015,existing,age,6,1,5,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2015,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2015,new,race,0,0,0,0,0,0,0,,,,,,
+year,2015,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2015,new,age,0,0,0,0,0,0,0,,,,,,
+year,2016,existing,sex,18,1,17,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2016,existing,race,18,1,17,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2016,existing,ethnicity,18,1,17,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2016,existing,age,18,1,17,0,0,1,0,0.0,0,79.3451,0.0,0,79.3451
+year,2016,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2016,new,race,0,0,0,0,0,0,0,,,,,,
+year,2016,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2016,new,age,0,0,0,0,0,0,0,,,,,,
+year,2017,existing,sex,27,4,23,1,0,3,1,25.0,4.5587,69.9358,25.0,4.5587,69.9358
+year,2017,existing,race,27,4,23,1,0,3,1,25.0,4.5587,69.9358,25.0,4.5587,69.9358
+year,2017,existing,ethnicity,27,4,23,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+year,2017,existing,age,27,4,23,1,0,3,1,25.0,4.5587,69.9358,25.0,4.5587,69.9358
+year,2017,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2017,new,race,0,0,0,0,0,0,0,,,,,,
+year,2017,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2017,new,age,0,0,0,0,0,0,0,,,,,,
+year,2018,existing,sex,65,6,59,1,1,4,2,33.3333,9.6771,70.0007,16.6667,3.0053,56.3503
+year,2018,existing,race,65,6,59,0,0,6,0,0.0,0,39.0334,0.0,0,39.0334
+year,2018,existing,ethnicity,65,6,59,0,0,6,0,0.0,0,39.0334,0.0,0,39.0334
+year,2018,existing,age,65,6,59,0,2,4,2,33.3333,9.6771,70.0007,0.0,0,39.0334
+year,2018,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2018,new,race,0,0,0,0,0,0,0,,,,,,
+year,2018,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2018,new,age,0,0,0,0,0,0,0,,,,,,
+year,2019,existing,sex,80,4,76,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+year,2019,existing,race,80,4,76,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+year,2019,existing,ethnicity,80,4,76,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+year,2019,existing,age,80,4,76,0,0,4,0,0.0,0,48.9891,0.0,0,48.9891
+year,2019,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2019,new,race,0,0,0,0,0,0,0,,,,,,
+year,2019,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2019,new,age,0,0,0,0,0,0,0,,,,,,
+year,2020,existing,sex,114,7,107,0,0,7,0,0.0,0,35.433,0.0,0,35.433
+year,2020,existing,race,114,7,107,0,0,7,0,0.0,0,35.433,0.0,0,35.433
+year,2020,existing,ethnicity,114,7,107,0,0,7,0,0.0,0,35.433,0.0,0,35.433
+year,2020,existing,age,114,7,107,0,0,7,0,0.0,0,35.433,0.0,0,35.433
+year,2020,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2020,new,race,0,0,0,0,0,0,0,,,,,,
+year,2020,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2020,new,age,0,0,0,0,0,0,0,,,,,,
+year,2021,existing,sex,130,18,112,0,0,18,0,0.0,0,17.5879,0.0,0,17.5879
+year,2021,existing,race,130,18,112,0,0,18,0,0.0,0,17.5879,0.0,0,17.5879
+year,2021,existing,ethnicity,130,18,112,0,0,18,0,0.0,0,17.5879,0.0,0,17.5879
+year,2021,existing,age,130,18,112,1,0,17,1,5.5556,0.9875,25.7573,5.5556,0.9875,25.7573
+year,2021,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2021,new,race,0,0,0,0,0,0,0,,,,,,
+year,2021,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2021,new,age,0,0,0,0,0,0,0,,,,,,
+year,2022,existing,sex,162,22,140,4,3,15,7,31.8182,16.3606,52.6814,18.1818,7.3069,38.5166
+year,2022,existing,race,162,22,140,1,0,21,1,4.5455,0.8069,21.798,4.5455,0.8069,21.798
+year,2022,existing,ethnicity,162,22,140,1,1,20,2,9.0909,2.5295,27.8149,4.5455,0.8069,21.798
+year,2022,existing,age,162,22,140,6,2,14,8,36.3636,19.7332,57.0483,27.2727,13.1508,48.1517
+year,2022,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2022,new,race,0,0,0,0,0,0,0,,,,,,
+year,2022,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2022,new,age,0,0,0,0,0,0,0,,,,,,
+year,2023,existing,sex,226,23,203,6,4,13,10,43.4783,25.6346,63.1886,26.087,12.5486,46.47
+year,2023,existing,race,226,23,203,1,1,21,2,8.6957,2.418,26.796,4.3478,0.7717,20.9912
+year,2023,existing,ethnicity,226,23,203,1,1,21,2,8.6957,2.418,26.796,4.3478,0.7717,20.9912
+year,2023,existing,age,226,23,203,7,5,11,12,52.1739,32.9627,70.7628,30.4348,15.604,50.8658
+year,2023,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2023,new,race,0,0,0,0,0,0,0,,,,,,
+year,2023,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2023,new,age,0,0,0,0,0,0,0,,,,,,
+year,2024,existing,sex,235,19,216,2,6,11,8,42.1053,23.1419,63.7241,10.5263,2.9359,31.3941
+year,2024,existing,race,235,19,216,0,5,14,5,26.3158,11.8064,48.7916,0.0,0,16.8179
+year,2024,existing,ethnicity,235,19,216,0,3,16,3,15.7895,5.5205,37.5655,0.0,0,16.8179
+year,2024,existing,age,235,19,216,5,4,10,9,47.3684,27.3298,68.2922,26.3158,11.8064,48.7916
+year,2024,new,sex,0,0,0,0,0,0,0,,,,,,
+year,2024,new,race,0,0,0,0,0,0,0,,,,,,
+year,2024,new,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2024,new,age,0,0,0,0,0,0,0,,,,,,
+year,2025,existing,sex,331,26,305,2,8,16,10,38.4615,22.4286,57.4651,7.6923,2.1355,24.1416
+year,2025,existing,race,331,26,305,0,6,20,6,23.0769,11.0338,42.0516,0.0,0,12.8729
+year,2025,existing,ethnicity,331,26,305,1,5,20,6,23.0769,11.0338,42.0516,3.8462,0.6822,18.8928
+year,2025,existing,age,331,26,305,9,5,12,14,53.8462,35.4579,71.2441,34.6154,19.4122,53.7794
+year,2025,new,sex,5,2,3,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+year,2025,new,race,5,2,3,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+year,2025,new,ethnicity,5,2,3,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+year,2025,new,age,5,2,3,0,0,2,0,0.0,0,65.762,0.0,0,65.762
+year,2026,existing,sex,0,0,0,0,0,0,0,,,,,,
+year,2026,existing,race,0,0,0,0,0,0,0,,,,,,
+year,2026,existing,ethnicity,0,0,0,0,0,0,0,,,,,,
+year,2026,existing,age,0,0,0,0,0,0,0,,,,,,
+year,2026,new,sex,181,153,28,36,32,85,68,44.4444,36.8027,52.3583,23.5294,17.5077,30.8478
+year,2026,new,race,181,153,28,13,22,118,35,22.8758,16.9331,30.1472,8.4967,5.0327,13.9939
+year,2026,new,ethnicity,181,153,28,13,18,122,31,20.2614,14.6573,27.3224,8.4967,5.0327,13.9939
+year,2026,new,age,181,154,27,42,35,77,77,50.0,42.1998,57.8002,27.2727,20.856,34.7957
