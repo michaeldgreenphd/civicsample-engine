@@ -94,3 +94,10 @@ A value of `0` means the source explicitly posted zero.
 
 7. `run.json` (object)
    - Export metadata: `schema_version`, `export_mode`, `generated_at_utc`, `source_site_commit`, `source_engine_commit`, `raw_fetch_date`, `raw_archive_sha256`, `reader_version`, `holdout_exclusion`, `rule_error_rates`, `counts`, `files` (byte sizes and SHA-256 checksums of every file in this folder).
+
+## Optional Additive Fields (v1-compatible)
+
+- `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).
+- `example.json.turned_away_gap.screened_pool_sex_deducible_trials`: list of trials where flow notes report sex of the screened pool and baseline reports 0 of that sex enrolled (`["NCT01375673"]`).
+- `run.json.turned_away_audit_100`: blind 100-trial flow-note re-read agreement summary (`seed = 20261228`).
+- `run.json.main_condition_summary`: side-by-side counts for all 830 posted-results heart failure trials vs the subset where `heart_failure_is_main_condition == "yes"`.

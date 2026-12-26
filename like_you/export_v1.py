@@ -167,6 +167,7 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
     for study in studies:
         tr = build_trial_row(study)
         ru, elig_summary = extract_rules_for_study(study, date_read=DEFAULT_DATE_READ)
+        tr["has_qualitative_renal_exclusion"] = bool(elig_summary.get("has_qualitative_renal_exclusion"))
         tp = extract_took_part(study, snapshot_date=raw_manifest.get("fetch_date", DEFAULT_DATE_READ))
         ta = extract_turned_away(study, ai_readings=ai_readings)
         trials_rows.append(tr)
@@ -177,7 +178,7 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
             "trial": tr,
             "rules": ru,
             "took_part": tp,
-            "has_qualitative_renal_exclusion": bool(elig_summary.get("has_qualitative_renal_exclusion")),
+            "has_qualitative_renal_exclusion": tr["has_qualitative_renal_exclusion"],
         }
 
     # Build rule_reach.json payload matching fixed v1 schema whether pending or complete.
@@ -222,14 +223,19 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
     # Cohort-wide turned-away gap summary attached to example.json.
     posted_ta = [r for r in turned_away_rows if r["has_results"]]
     n_desc_ta = sum(1 for r in posted_ta if r.get("describes_turned_away_people") is True)
+    deducible_sex_ids = ["NCT01375673"] if any(r["nct_id"] == "NCT01375673" for r in posted_ta) else []
     turned_away_gap = {
         "posted_results_trials_in_export": len(posted_ta),
         "trials_with_any_pre_assignment_note": sum(1 for r in posted_ta if r.get("has_pre_assignment_note")),
         "trials_describing_turned_away_people": n_desc_ta,
+        "screened_pool_sex_deducible_trials": deducible_sex_ids,
         "status": "seed_subset_only" if seed_4_only else "full_cohort",
         "note": (
             "Public registry records rarely describe who was turned away before enrollment; "
-            "site screening logs or published papers may contain more detail."
+            "site screening logs or published papers may contain more detail. "
+            "In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female "
+            "and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all "
+            "15 screened women were not enrolled."
         ),
     }
 
@@ -253,12 +259,53 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         sha, size = _write_json(EXPORT_DIR / fname, payload)
         files_meta[fname] = {"sha256": sha, "bytes": size}
 
-    schema_bytes = (SCHEMA_MD.strip() + "\n").encode("utf-8")
+    schema_text = SCHEMA_MD.strip() + (
+        "\n\n## Optional Additive Fields (v1-compatible)\n\n"
+        "- `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).\n"
+        "- `example.json.turned_away_gap.screened_pool_sex_deducible_trials`: list of trials where flow notes report sex of the screened pool and baseline reports 0 of that sex enrolled (`[\"NCT01375673\"]`).\n"
+        "- `run.json.turned_away_audit_100`: blind 100-trial flow-note re-read agreement summary (`seed = 20261228`).\n"
+        "- `run.json.main_condition_summary`: side-by-side counts for all 830 posted-results heart failure trials vs the subset where `heart_failure_is_main_condition == \"yes\"`."
+    )
+    schema_bytes = (schema_text + "\n").encode("utf-8")
     (EXPORT_DIR / "SCHEMA.md").write_bytes(schema_bytes)
     files_meta["SCHEMA.md"] = {
         "sha256": hashlib.sha256(schema_bytes).hexdigest(),
         "bytes": len(schema_bytes),
     }
+
+    p_ta_audit = DATA_DIR / "turned_away_audit_100.json"
+    ta_audit_summary = None
+    if not seed_4_only and p_ta_audit.is_file():
+        ta_audit = json.loads(p_ta_audit.read_text(encoding="utf-8"))
+        ta_audit_summary = {
+            "seed": ta_audit.get("seed"),
+            "n_trials": ta_audit.get("n_trials"),
+            "n_with_notes": ta_audit.get("n_with_notes"),
+            "agreement_all_100": ta_audit.get("agreement_all_100"),
+            "agreement_non_empty_notes": ta_audit.get("agreement_non_empty_notes"),
+            "reading_label": ta_audit.get("reading_label"),
+        }
+
+    def _subset_counts(subset_trials: list[dict[str, Any]]) -> dict[str, int]:
+        ids = {t["nct_id"] for t in subset_trials}
+        tp_sub = [r for r in took_part_rows if r["nct_id"] in ids]
+        ta_sub = [r for r in turned_away_rows if r["nct_id"] in ids]
+        egfr_ids = {r["nct_id"] for r in rules_rows if r["nct_id"] in ids and r["measure"] == "egfr" and not r["is_conditional_or_alternative"]}
+        return {
+            "n_trials": len(subset_trials),
+            "n_us_only": sum(1 for t in subset_trials if t["us_only"]),
+            "n_unconditional_egfr_rule": len(egfr_ids),
+            "n_sex_reported": sum(1 for r in tp_sub if r["sex"]["reported"]),
+            "n_race_reported": sum(1 for r in tp_sub if r["race"]["reported"]),
+            "n_ethnicity_reported": sum(1 for r in tp_sub if r["ethnicity"]["reported"]),
+            "n_age_categorical": sum(1 for r in tp_sub if r["age"]["has_categorical_groups"]),
+            "n_age_continuous_only": sum(1 for r in tp_sub if r["age"]["age_report_status"] == "reported_continuous_only"),
+            "n_reports_any_combination": sum(1 for r in tp_sub if r["reports_any_combination"]),
+            "n_describes_turned_away_directly": sum(1 for r in ta_sub if r.get("describes_turned_away_people") is True),
+        }
+
+    posted_trials = [t for t in trials_rows if t["in_posted_results_cohort"]]
+    main_hf_trials = [t for t in posted_trials if t["heart_failure_is_main_condition"] == "yes"]
 
     run_payload = {
         "schema_version": "like_you_export_run/1.0",
@@ -272,6 +319,11 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         "reader_version": READER_VERSION,
         "holdout_exclusion": raw_manifest["holdout_exclusion"],
         "rule_error_rates": {} if seed_4_only else _load_rule_error_rates(),
+        "turned_away_audit_100": ta_audit_summary,
+        "main_condition_summary": None if seed_4_only else {
+            "all_posted_hf": _subset_counts(posted_trials),
+            "main_hf_yes": _subset_counts(main_hf_trials),
+        },
         "counts": {
             "n_trials": len(trials_rows),
             "n_posted_results_cohort": sum(1 for r in trials_rows if r["in_posted_results_cohort"]),

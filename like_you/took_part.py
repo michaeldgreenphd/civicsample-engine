@@ -107,7 +107,12 @@ def detect_baseline_combinations(study: dict[str, Any]) -> list[dict[str, Any]]:
                 if isinstance(cat, dict) and isinstance(cat.get("title"), str) and cat["title"].strip():
                     cat_titles.append(cat["title"].strip())
 
-        class_axes = {ax for ax, rx in _AXIS_PATTERNS.items() if any(rx.search(t) for t in class_titles)}
+        _generic_axis_header_re = re.compile(
+            r"^\s*(?:race|races|racial|ethnicity|ethnic(?:\s+group)?|race\s*(?:/|or|and)\s*ethnic(?:ity|\s+group)?|sex|gender|age|age\s+group|demographics?)\s*:?\s*$",
+            re.IGNORECASE,
+        )
+        specific_class_titles = [t for t in class_titles if not _generic_axis_header_re.match(t)]
+        class_axes = {ax for ax, rx in _AXIS_PATTERNS.items() if any(rx.search(t) for t in specific_class_titles)}
         cat_axes = {ax for ax, rx in _AXIS_PATTERNS.items() if any(rx.search(t) for t in cat_titles)}
 
         # Avoid counting plain "Race/Ethnicity, Customized" marginal tables unless race and ethnicity
@@ -118,7 +123,13 @@ def detect_baseline_combinations(study: dict[str, Any]) -> list[dict[str, Any]]:
         # Note: "Sex by Age", "Race by Sex", "Age and Sex"; exclude bare "Race/Ethnicity" unless crossed values appear.
         if title_axes == {"race", "ethnicity"} and not re.search(r"\b(?:by|stratified|crossed|\bx\b)\b", title, re.IGNORECASE):
             is_crossed_title = False
-        is_crossed_structure = bool(class_titles) and bool(cat_titles) and bool(class_axes) and bool(cat_axes) and (class_axes != cat_axes)
+        is_crossed_structure = (
+            len(specific_class_titles) >= 2
+            and bool(cat_titles)
+            and bool(class_axes)
+            and bool(cat_axes)
+            and (class_axes != cat_axes)
+        )
         # Also detect compound category labels like "White Male", "Black Female", "Female, >=65".
         compound_cats = [
             t for t in cat_titles
@@ -208,18 +219,43 @@ def _build_ethnicity_block(eth_raw: dict[str, Any], baseline_count: int | None) 
     reported = bool(eth_raw.get("reported"))
     raw_cats = eth_raw.get("raw_categories") or []
     present_cats: dict[str, int] = {}
+    has_dim_stripped = any(
+        isinstance(e, dict) and "dimension_wording_stripped" in (e.get("flags") or [])
+        for e in raw_cats
+    )
     for entry in raw_cats:
         if not isinstance(entry, dict):
             continue
-        cat_key = entry.get("category")
+        cat_key = entry.get("omb_category") or entry.get("category")
         cnt = entry.get("count")
+        entry_flags = entry.get("flags") or []
+        if (
+            has_dim_stripped
+            and cat_key == "unknown_not_reported"
+            and "dimension_wording_stripped" not in entry_flags
+        ):
+            # Avoid double-counting the race-half "Not Reported" row alongside "Ethnicity : Unknown".
+            continue
         if isinstance(cat_key, str) and cat_key in ETHNICITY_KEYS and isinstance(cnt, (int, float)):
             present_cats[cat_key] = present_cats.get(cat_key, 0) + int(cnt)
 
-    table_total = sum(present_cats.values()) if reported and present_cats else None
+    flags = list(eth_raw.get("flags") or [])
+    not_hisp_race = 0
+    if (
+        reported
+        and ("not_hispanic_from_combined_table" in flags or eth_raw.get("not_hispanic_from_race_rows"))
+        and "not_hispanic_latino" not in present_cats
+    ):
+        raw_nhr = eth_raw.get("not_hispanic_from_race_rows")
+        if isinstance(raw_nhr, (int, float)) and raw_nhr > 0:
+            not_hisp_race = int(raw_nhr)
+            present_cats["not_hispanic_latino"] = not_hisp_race
+
+    has_any_counts = bool(present_cats)
+    table_total = sum(present_cats.values()) if reported and has_any_counts else None
     known_total = (
         sum(v for k, v in present_cats.items() if k != "unknown_not_reported")
-        if reported and present_cats
+        if reported and has_any_counts
         else None
     )
 
@@ -239,9 +275,9 @@ def _build_ethnicity_block(eth_raw: dict[str, Any], baseline_count: int | None) 
         "table_total": table_total,
         "known_total": known_total,
         "baseline_total": baseline_count,
-        "unknown_explicit": int(eth_raw.get("unknown_explicit") or 0) if reported else None,
+        "unknown_explicit": present_cats.get("unknown_not_reported", 0) if reported else None,
         "unknown_inferred_by_extractor": int(eth_raw.get("unknown_inferred") or 0) if reported else None,
-        "flags": list(eth_raw.get("flags") or []),
+        "flags": flags,
     }
 
 

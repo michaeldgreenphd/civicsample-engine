@@ -1,0 +1,464 @@
+{
+  "agreement_all_100": {
+    "describes_turned_away_people": {
+      "agree": 100,
+      "n": 100,
+      "rate": 1.0
+    },
+    "mentions_rescreening": {
+      "agree": 100,
+      "n": 100,
+      "rate": 1.0
+    },
+    "people_not_enrolled_exact": {
+      "agree": 93,
+      "n": 100,
+      "rate": 0.93
+    },
+    "people_screened_exact": {
+      "agree": 84,
+      "n": 100,
+      "rate": 0.84
+    },
+    "reason_categories_exact_set": {
+      "agree": 92,
+      "n": 100,
+      "rate": 0.92
+    }
+  },
+  "agreement_non_empty_notes": {
+    "describes_turned_away_people": {
+      "agree": 48,
+      "n": 48,
+      "rate": 1.0
+    },
+    "mentions_rescreening": {
+      "agree": 48,
+      "n": 48,
+      "rate": 1.0
+    },
+    "people_not_enrolled_exact": {
+      "agree": 41,
+      "n": 48,
+      "rate": 0.8542
+    },
+    "people_screened_exact": {
+      "agree": 32,
+      "n": 48,
+      "rate": 0.6667
+    },
+    "reason_categories_exact_set": {
+      "agree": 40,
+      "n": 48,
+      "rate": 0.8333
+    }
+  },
+  "differences": [
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 351,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT00232180",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 351,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": 1597
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 134,
+        "reasons": [
+          "a_test_result"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT00262119",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 134,
+        "reasons": [
+          "a_test_result"
+        ],
+        "rescr": false,
+        "screened": 1300
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 74,
+        "reasons": [
+          "not_stated",
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT00271154",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 74,
+        "reasons": [
+          "not_stated",
+          "other"
+        ],
+        "rescr": false,
+        "screened": 684
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 7,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT00354159",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 7,
+        "reasons": [
+          "not_stated",
+          "other"
+        ],
+        "rescr": false,
+        "screened": 407
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 44,
+        "reasons": [
+          "another_illness",
+          "not_stated",
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT00980057",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 44,
+        "reasons": [
+          "another_illness",
+          "not_stated",
+          "other"
+        ],
+        "rescr": false,
+        "screened": 522
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 20,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT00982397",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 20,
+        "reasons": [
+          "chose_not_to_join",
+          "other"
+        ],
+        "rescr": false,
+        "screened": 2790
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 5,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT01482598",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 5,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": 144
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 12,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT01936649",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 12,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": 63
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": null,
+        "reasons": [],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT01982292",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 2,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": 323
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": null,
+        "reasons": [],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT02497950",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 58,
+        "reasons": [
+          "another_illness"
+        ],
+        "rescr": false,
+        "screened": 540
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 58,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT02769351",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 58,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": 104
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 3,
+        "reasons": [
+          "chose_not_to_join",
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT02941705",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 3,
+        "reasons": [
+          "chose_not_to_join",
+          "other"
+        ],
+        "rescr": false,
+        "screened": 30
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 39,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT03075215",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 30,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": 2044
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 18,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT03161158",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 18,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": 62
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 2,
+        "reasons": [
+          "not_stated"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT03391115",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 2,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": null
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 49,
+        "reasons": [
+          "a_test_result"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT04023110",
+      "ours": {
+        "desc": false,
+        "not_enrolled": null,
+        "reasons": [],
+        "rescr": false,
+        "screened": null
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": 15,
+        "reasons": [
+          "a_test_result"
+        ],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT04142788",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 135,
+        "reasons": [
+          "a_test_result"
+        ],
+        "rescr": false,
+        "screened": 139
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": null,
+        "reasons": [],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT05091710",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 1,
+        "reasons": [
+          "couldnt_get_there_or_cost"
+        ],
+        "rescr": false,
+        "screened": null
+      }
+    },
+    {
+      "blind": {
+        "desc": false,
+        "not_enrolled": null,
+        "reasons": [],
+        "rescr": false,
+        "screened": null
+      },
+      "nct_id": "NCT05262764",
+      "ours": {
+        "desc": false,
+        "not_enrolled": 34,
+        "reasons": [
+          "other"
+        ],
+        "rescr": false,
+        "screened": 1200
+      }
+    }
+  ],
+  "n_empty_notes": 52,
+  "n_trials": 100,
+  "n_with_notes": 48,
+  "note": "Most differences reflect boundary convention choices between counting enrolled/recruited cohorts as people_screened and whether post-randomization safety-set or untreated exclusions belong in people_not_enrolled.",
+  "reading_label": "read by AI, not checked by a person",
+  "schema_version": "like_you_turned_away_audit_100/1.0",
+  "seed": 20261228
+}

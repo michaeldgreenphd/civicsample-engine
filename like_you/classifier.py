@@ -100,22 +100,129 @@ def _value_matches_comparison(val: float, comparison: str | None, limit: float |
     return False
 
 
-def _rule_excludes(rule: dict[str, Any], value: float) -> bool:
+def _age_unit_factor(unit: str | None) -> float:
+    """Convert an age rule unit to years."""
+    if not unit:
+        return 1.0
+    ul = str(unit).strip().lower()
+    if ul.startswith("month") or ul.startswith("mo"):
+        return 1.0 / 12.0
+    if ul.startswith("week") or ul.startswith("wk"):
+        return 1.0 / 52.0
+    if ul.startswith("day"):
+        return 1.0 / 365.0
+    return 1.0
+
+
+def _norm_rule_limits(rule: dict[str, Any], *, is_age: bool) -> tuple[float | None, float | None]:
+    """Return numeric (limit, limit_high), converting age rules into years."""
+    lim = rule.get("limit")
+    lim_hi = rule.get("limit_high")
+    factor = _age_unit_factor(rule.get("unit")) if is_age else 1.0
+    lo = float(lim) * factor if lim is not None else None
+    hi = float(lim_hi) * factor if lim_hi is not None else None
+    return lo, hi
+
+
+def _rule_excludes(rule: dict[str, Any], value: float, *, is_age: bool = False) -> bool:
     """Return True iff an unconditional numeric rule excludes `value`."""
     if rule.get("is_conditional_or_alternative"):
         return False
     comp = rule.get("comparison")
-    lim = rule.get("limit")
-    lim_hi = rule.get("limit_high")
-    if comp is None or lim is None:
+    lo, hi = _norm_rule_limits(rule, is_age=is_age)
+    if comp is None or lo is None:
         return False
-    matched = _value_matches_comparison(float(value), str(comp), float(lim), float(lim_hi) if lim_hi is not None else None)
+    matched = _value_matches_comparison(float(value), str(comp), lo, hi)
     side = rule.get("side")
     if side == "must_not_have":
         return matched
     if side == "must_have":
         return not matched
     return False
+
+
+def _find_excluding_rule(
+    exact_rules: list[dict[str, Any]],
+    value: float,
+    *,
+    is_age: bool = False,
+) -> dict[str, Any] | None:
+    """Evaluate unconditional exclusions (AND) and inclusion pathways (OR across cohorts).
+
+    - Step A: Any unconditional must_not_have rule matching `value` excludes it immediately.
+    - Step B: Unconditional must_have rules are grouped into pathways by clause (`start_char`).
+      A clause with one lower bound (>, >=) and one upper bound (<, <=) where lo <= hi forms
+      one paired interval pathway; otherwise each rule is its own pathway. Identical pathways
+      are deduplicated. If exactly 2 single-rule pathways remain forming one lower bound and
+      one upper bound with lo <= hi, they are merged into one single-cohort interval pathway.
+      `value` passes iff at least one pathway passes; otherwise return the first failing rule.
+    """
+    uncond = [r for r in exact_rules if not r.get("is_conditional_or_alternative")]
+    for rule in uncond:
+        if rule.get("side") == "must_not_have" and _rule_excludes(rule, value, is_age=is_age):
+            return rule
+
+    must_have = [r for r in uncond if r.get("side") == "must_have" and r.get("comparison") is not None and r.get("limit") is not None]
+    if not must_have:
+        return None
+
+    by_clause: dict[Any, list[dict[str, Any]]] = {}
+    for r in must_have:
+        by_clause.setdefault(r.get("start_char"), []).append(r)
+
+    def _is_valid_pair(c_lo: str, l_lo: float, c_hi: str, l_hi: float) -> bool:
+        return (l_lo < l_hi) or (l_lo == l_hi and c_lo == ">=" and c_hi == "<=")
+
+    raw_pathways: list[list[dict[str, Any]]] = []
+    for cl_rules in by_clause.values():
+        if len(cl_rules) == 2:
+            c0, c1 = str(cl_rules[0].get("comparison")), str(cl_rules[1].get("comparison"))
+            l0, _ = _norm_rule_limits(cl_rules[0], is_age=is_age)
+            l1, _ = _norm_rule_limits(cl_rules[1], is_age=is_age)
+            if l0 is not None and l1 is not None:
+                if c0 in (">", ">=") and c1 in ("<", "<=") and _is_valid_pair(c0, l0, c1, l1):
+                    raw_pathways.append([cl_rules[0], cl_rules[1]])
+                    continue
+                if c1 in (">", ">=") and c0 in ("<", "<=") and _is_valid_pair(c1, l1, c0, l0):
+                    raw_pathways.append([cl_rules[1], cl_rules[0]])
+                    continue
+        for r in cl_rules:
+            raw_pathways.append([r])
+
+    seen_sig: set[tuple[tuple[str, float | None, float | None], ...]] = set()
+    pathways: list[list[dict[str, Any]]] = []
+    for pw in raw_pathways:
+        sig = tuple(
+            (str(r.get("comparison")), *_norm_rule_limits(r, is_age=is_age))
+            for r in pw
+        )
+        if sig not in seen_sig:
+            seen_sig.add(sig)
+            pathways.append(pw)
+
+    if len(pathways) == 2 and len(pathways[0]) == 1 and len(pathways[1]) == 1:
+        r0, r1 = pathways[0][0], pathways[1][0]
+        c0, c1 = str(r0.get("comparison")), str(r1.get("comparison"))
+        l0, _ = _norm_rule_limits(r0, is_age=is_age)
+        l1, _ = _norm_rule_limits(r1, is_age=is_age)
+        if l0 is not None and l1 is not None:
+            if c0 in (">", ">=") and c1 in ("<", "<=") and _is_valid_pair(c0, l0, c1, l1):
+                pathways = [[r0, r1]]
+            elif c1 in (">", ">=") and c0 in ("<", "<=") and _is_valid_pair(c1, l1, c0, l0):
+                pathways = [[r1, r0]]
+
+    first_fail: dict[str, Any] | None = None
+    for pw in pathways:
+        pw_fail: dict[str, Any] | None = None
+        for r in pw:
+            if _rule_excludes(r, value, is_age=is_age):
+                pw_fail = r
+                break
+        if pw_fail is None:
+            return None
+        if first_fail is None:
+            first_fail = pw_fail
+    return first_fail
 
 
 def _lookup_benchmark(
@@ -246,19 +353,19 @@ def place_trial(
         num_val = float(value)
         rule_measure = _CHAR_TO_RULE_MEASURE[characteristic]
         exact_rules = [r for r in rules if r.get("measure") == rule_measure]
-        for rule in exact_rules:
-            if _rule_excludes(rule, num_val):
-                base.update({
-                    "state": "RULE",
-                    "detail_label": "excluded by posted rule",
-                    "quote": rule.get("quote"),
-                    "rule_measure": rule.get("measure"),
-                    "rule_comparison": rule.get("comparison"),
-                    "rule_limit": rule.get("limit"),
-                    "rule_unit": rule.get("unit"),
-                    "note": f"Posted {rule.get('section')} rule ({rule.get('side')}): {rule.get('comparison')} {rule.get('limit')} {rule.get('unit') or ''}".strip(),
-                })
-                return base
+        excl_rule = _find_excluding_rule(exact_rules, num_val, is_age=False)
+        if excl_rule is not None:
+            base.update({
+                "state": "RULE",
+                "detail_label": "excluded by posted rule",
+                "quote": excl_rule.get("quote"),
+                "rule_measure": excl_rule.get("measure"),
+                "rule_comparison": excl_rule.get("comparison"),
+                "rule_limit": excl_rule.get("limit"),
+                "rule_unit": excl_rule.get("unit"),
+                "note": f"Posted {excl_rule.get('section')} rule ({excl_rule.get('side')}): {excl_rule.get('comparison')} {excl_rule.get('limit')} {excl_rule.get('unit') or ''}".strip(),
+            })
+            return base
 
         # Check kidney fallback ambiguity: if querying eGFR and NO unconditional eGFR rule exists,
         # but a CrCl rule or qualitative renal exclusion exists, return CAN'T TELL.
@@ -312,23 +419,23 @@ def place_trial(
         })
         return base
 
-    # 2. Age (years).
+    # 2. Age (years, converting any rule in months/weeks/days).
     if characteristic == "age":
         age_val = float(value)
         age_rules = [r for r in rules if r.get("measure") == "age"]
-        for rule in age_rules:
-            if _rule_excludes(rule, age_val):
-                base.update({
-                    "state": "RULE",
-                    "detail_label": "excluded by posted age rule",
-                    "quote": rule.get("quote"),
-                    "rule_measure": "age",
-                    "rule_comparison": rule.get("comparison"),
-                    "rule_limit": rule.get("limit"),
-                    "rule_unit": "years",
-                    "note": "Free-text eligibility rule excludes this age.",
-                })
-                return base
+        excl_age = _find_excluding_rule(age_rules, age_val, is_age=True)
+        if excl_age is not None:
+            base.update({
+                "state": "RULE",
+                "detail_label": "excluded by posted age rule",
+                "quote": excl_age.get("quote"),
+                "rule_measure": "age",
+                "rule_comparison": excl_age.get("comparison"),
+                "rule_limit": excl_age.get("limit"),
+                "rule_unit": excl_age.get("unit") or "years",
+                "note": "Free-text eligibility rule excludes this age.",
+            })
+            return base
 
         # Also check official structured CT.gov minimumAge / maximumAge fields.
         s_min = _parse_struct_age(trial.get("structured_min_age"))

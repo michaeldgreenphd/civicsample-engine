@@ -1,0 +1,528 @@
+{
+  "disjoint_from_120_dev_audit": true,
+  "errors": {
+    "age": [
+      {
+        "extra": [
+          "('age', '=', 18.0)"
+        ],
+        "missing": [
+          "('age', '<=', 80.0)",
+          "('age', '>=', 18.0)"
+        ],
+        "nct_id": "NCT03554291"
+      },
+      {
+        "extra": [
+          "('age', '<=', 50.0)"
+        ],
+        "missing": [
+          "('age', '>', 50.0)"
+        ],
+        "nct_id": "NCT04142788"
+      }
+    ],
+    "creatinine_clearance": [],
+    "dbp": [],
+    "egfr": [],
+    "language": [],
+    "lvef": [
+      {
+        "extra": [],
+        "missing": [
+          "('lvef', '<', 45.0)"
+        ],
+        "nct_id": "NCT00759811"
+      },
+      {
+        "extra": [
+          "('lvef', '<', 45.0)"
+        ],
+        "missing": [],
+        "nct_id": "NCT01920711"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('lvef', '>', 50.0)"
+        ],
+        "nct_id": "NCT02543294"
+      },
+      {
+        "extra": [
+          "('lvef', '<', 50.0)"
+        ],
+        "missing": [
+          "('lvef', '<=', 50.0)"
+        ],
+        "nct_id": "NCT03491969"
+      }
+    ],
+    "potassium": [
+      {
+        "extra": [],
+        "missing": [
+          "('potassium', '<=', 5.0)"
+        ],
+        "nct_id": "NCT02840799"
+      },
+      {
+        "extra": [
+          "('potassium', '<=', 5.0)"
+        ],
+        "missing": [],
+        "nct_id": "NCT04142788"
+      }
+    ],
+    "sbp": [],
+    "time_window": [
+      {
+        "extra": [
+          "('time_window', 48.0, 'hour')"
+        ],
+        "missing": [],
+        "nct_id": "NCT00577135"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('time_window', 60.0, 'day')"
+        ],
+        "nct_id": "NCT00588692"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('time_window', 12.0, 'week')"
+        ],
+        "nct_id": "NCT00759811"
+      },
+      {
+        "extra": [
+          "('time_window', 1.0, 'month')"
+        ],
+        "missing": [],
+        "nct_id": "NCT00868439"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('time_window', 4.0, 'week')"
+        ],
+        "nct_id": "NCT01482598"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('time_window', 30.0, 'day')",
+          "('time_window', 45.0, 'day')"
+        ],
+        "nct_id": "NCT01831544"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('time_window', 45.0, 'day')"
+        ],
+        "nct_id": "NCT01932294"
+      },
+      {
+        "extra": [
+          "('time_window', 6.0, 'month')"
+        ],
+        "missing": [],
+        "nct_id": "NCT02279888"
+      },
+      {
+        "extra": [
+          "('time_window', 16.0, 'week')"
+        ],
+        "missing": [],
+        "nct_id": "NCT02362646"
+      },
+      {
+        "extra": [
+          "('time_window', 6.0, 'month')"
+        ],
+        "missing": [],
+        "nct_id": "NCT02807857"
+      },
+      {
+        "extra": [
+          "('time_window', 1.0, 'year')"
+        ],
+        "missing": [],
+        "nct_id": "NCT02809131"
+      },
+      {
+        "extra": [
+          "('time_window', 1.0, 'week')"
+        ],
+        "missing": [],
+        "nct_id": "NCT03049748"
+      },
+      {
+        "extra": [
+          "('time_window', 4.0, 'week')"
+        ],
+        "missing": [],
+        "nct_id": "NCT03226457"
+      },
+      {
+        "extra": [
+          "('time_window', 3.0, 'month')"
+        ],
+        "missing": [],
+        "nct_id": "NCT03296813"
+      },
+      {
+        "extra": [
+          "('time_window', 15.0, 'day')"
+        ],
+        "missing": [],
+        "nct_id": "NCT03370887"
+      },
+      {
+        "extra": [
+          "('time_window', 65.0, 'year')"
+        ],
+        "missing": [],
+        "nct_id": "NCT03476460"
+      },
+      {
+        "extra": [
+          "('time_window', 65.0, 'year')"
+        ],
+        "missing": [],
+        "nct_id": "NCT03694392"
+      },
+      {
+        "extra": [
+          "('time_window', 18.0, 'year')",
+          "('time_window', 24.0, 'hour')",
+          "('time_window', 35.0, 'day')"
+        ],
+        "missing": [],
+        "nct_id": "NCT04142788"
+      },
+      {
+        "extra": [
+          "('time_window', 6.0, 'month')"
+        ],
+        "missing": [],
+        "nct_id": "NCT04426630"
+      },
+      {
+        "extra": [],
+        "missing": [
+          "('time_window', 14.0, 'day')"
+        ],
+        "nct_id": "NCT05350969"
+      },
+      {
+        "extra": [
+          "('time_window', 14.0, 'day')"
+        ],
+        "missing": [],
+        "nct_id": "NCT05420012"
+      }
+    ]
+  },
+  "inter_rater_agreement_a_vs_b": {
+    "age_free_text": "60/60 (100.0%)",
+    "creatinine_clearance": "60/60 (100.0%)",
+    "dbp": "60/60 (100.0%)",
+    "egfr": "60/60 (100.0%)",
+    "language": "60/60 (100.0%)",
+    "lvef": "60/60 (100.0%)",
+    "potassium": "60/60 (100.0%)",
+    "sbp": "60/60 (100.0%)",
+    "time_window": "56/60 (93.3%)"
+  },
+  "n_trials": 60,
+  "reader_version_scored": "like_you_rules_reader/1.1.0",
+  "reading_label": "read by AI, not checked by a person",
+  "schema_version": "like_you_rule_audit_60_validation/1.0",
+  "seed": 20261227,
+  "summary": {
+    "age": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.1153,
+        "ci_low": 0.0041,
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "gt_positive_trials": 38,
+      "missed_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "trial_error": {
+        "ci_high": 0.1153,
+        "ci_low": 0.0041,
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333
+      }
+    },
+    "creatinine_clearance": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "gt_positive_trials": 3,
+      "missed_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "trial_error": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      }
+    },
+    "dbp": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "gt_positive_trials": 3,
+      "missed_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "trial_error": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      }
+    },
+    "egfr": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "gt_positive_trials": 17,
+      "missed_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "trial_error": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      }
+    },
+    "language": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "gt_positive_trials": 6,
+      "missed_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "trial_error": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      }
+    },
+    "lvef": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0894,
+        "ci_low": 0.0004,
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0894,
+        "ci_low": 0.0004,
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167
+      },
+      "gt_positive_trials": 31,
+      "missed_only": {
+        "ci_high": 0.1153,
+        "ci_low": 0.0041,
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333
+      },
+      "trial_error": {
+        "ci_high": 0.162,
+        "ci_low": 0.0185,
+        "k": 4,
+        "n": 60,
+        "rate": 0.0667
+      }
+    },
+    "potassium": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0894,
+        "ci_low": 0.0004,
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167
+      },
+      "gt_positive_trials": 6,
+      "missed_only": {
+        "ci_high": 0.0894,
+        "ci_low": 0.0004,
+        "k": 1,
+        "n": 60,
+        "rate": 0.0167
+      },
+      "trial_error": {
+        "ci_high": 0.1153,
+        "ci_low": 0.0041,
+        "k": 2,
+        "n": 60,
+        "rate": 0.0333
+      }
+    },
+    "sbp": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "gt_positive_trials": 15,
+      "missed_only": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "trial_error": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      }
+    },
+    "time_window": {
+      "both_missed_and_wrong": {
+        "ci_high": 0.0596,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 60,
+        "rate": 0.0
+      },
+      "extra_or_wrong_only": {
+        "ci_high": 0.3786,
+        "ci_low": 0.1472,
+        "k": 15,
+        "n": 60,
+        "rate": 0.25
+      },
+      "gt_positive_trials": 44,
+      "missed_only": {
+        "ci_high": 0.2051,
+        "ci_low": 0.0376,
+        "k": 6,
+        "n": 60,
+        "rate": 0.1
+      },
+      "trial_error": {
+        "ci_high": 0.484,
+        "ci_low": 0.2313,
+        "k": 21,
+        "n": 60,
+        "rate": 0.35
+      }
+    }
+  }
+}

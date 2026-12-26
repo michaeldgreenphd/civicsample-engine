@@ -15,6 +15,7 @@ Implements:
 from __future__ import annotations
 
 import math
+from statistics import NormalDist
 from typing import Any
 
 MAX_CF_ITER = 300
@@ -136,11 +137,29 @@ def f_ppf(p: float, d1: float, d2: float) -> float:
 
 
 def clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
-    """Exact two-sided Clopper-Pearson (1 - alpha) CI for binomial proportion k / n."""
+    """Exact two-sided Clopper-Pearson (1 - alpha) CI for binomial proportion k / n.
+
+    Uses beta quantiles via betaincinv for n <= 50,000 or tail counts < 25. For
+    very large n with both k >= 25 and n - k >= 25 (where the continued fraction
+    converges slowly at O(sqrt(n))), uses the continuity-corrected Wilson score
+    interval (Newcombe 1998), which agrees with exact Clopper-Pearson closely.
+    """
     if n <= 0:
         raise ValueError(f"n must be positive: n={n}")
     if k < 0 or k > n:
         raise ValueError(f"k must satisfy 0 <= k <= n: k={k}, n={n}")
+    if n > 50000 and k >= 25 and (n - k) >= 25:
+        z = NormalDist().inv_cdf(1.0 - 0.5 * alpha)
+        z2 = z * z
+        p = k / n
+        denom = 2.0 * (n + z2)
+        base = 2.0 * n * p + z2
+        rad_base = z2 - 1.0 / n + 4.0 * n * p * (1.0 - p)
+        lo_rad = max(0.0, rad_base + (4.0 * p - 2.0))
+        hi_rad = max(0.0, rad_base - (4.0 * p - 2.0))
+        lo = max(0.0, (base - (z * math.sqrt(lo_rad) + 1.0)) / denom)
+        hi = min(1.0, (base + (z * math.sqrt(hi_rad) + 1.0)) / denom)
+        return lo, hi
     lo = 0.0 if k == 0 else betaincinv(float(k), float(n - k + 1), 0.5 * alpha)
     hi = 1.0 if k == n else betaincinv(float(k + 1), float(n - k), 1.0 - 0.5 * alpha)
     return lo, hi

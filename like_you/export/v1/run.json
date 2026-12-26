@@ -1,58 +1,707 @@
 {
   "counts": {
-    "n_posted_results_cohort": 1,
+    "n_posted_results_cohort": 830,
     "n_recruiting_seed_only": 3,
-    "n_rules": 35,
-    "n_took_part_rows": 4,
-    "n_trials": 4,
-    "n_turned_away_rows": 4
+    "n_rules": 4622,
+    "n_took_part_rows": 833,
+    "n_trials": 833,
+    "n_turned_away_rows": 833
   },
-  "export_mode": "seed_4_schema_commit",
+  "export_mode": "full_833",
   "files": {
     "SCHEMA.md": {
-      "bytes": 8170,
-      "sha256": "a3035f4435fb624bf286c89dfab014d275be2415a8d98ffd5d50fedefe10a8ad"
+      "bytes": 8879,
+      "sha256": "28f8b1f643476717e2db275434e2f3a65937c78696aead671cc10a9fc29ec016"
     },
     "example.json": {
-      "bytes": 29572,
-      "sha256": "c503e10491b6c2037a0075e402a639c306e4f79bb0a2df4e3ec1eb1f4f2750b7"
+      "bytes": 37993,
+      "sha256": "85442b8db92ead52ee62a828b69463d343dbd7a3f56b54904e40898f14586d28"
     },
     "rule_reach.json": {
-      "bytes": 710,
-      "sha256": "aadacacbd925b34875357711c8968d4cc6df91b28b79c401da88465e77c4fd9d"
+      "bytes": 65170,
+      "sha256": "6e4202c6e57d9903c182ff4568ac7ce4905eb05221d4333091d42c480308483f"
     },
     "rules.json": {
-      "bytes": 25972,
-      "sha256": "2db341156d2dc9ce7a8530a87a0dadf075ec648ed8dd2796a13eb5ad5609743b"
+      "bytes": 3350231,
+      "sha256": "661905fccab0ed5bf9dbf4a97ffc614af28b28c79394815bcb4353f23f2de32c"
     },
     "took_part.json": {
-      "bytes": 11860,
-      "sha256": "ab5c7bfba24e7b92adfeb9436aed66cee81d617d041eb957a2722f44360d5b0f"
+      "bytes": 2773634,
+      "sha256": "5aaf8a75d010ad8684e1bcc1004ea2ae55bac04d43ba3658e4a0bda1a65f7b8f"
     },
     "trials.json": {
-      "bytes": 8952,
-      "sha256": "bd59e7cfb40f1ade4d8bbd829080ceae5581c0117c7ab493cdb0386e8561669a"
+      "bytes": 1469141,
+      "sha256": "6e1f37bd732cba3e0063975439ea2a39be0b1f42743f6dac48b53b0d56da6237"
     },
     "turned_away.json": {
-      "bytes": 3953,
-      "sha256": "68d1c4112f10cbcc4b0f4732cc0a2d867b455ca7bf771bad8ee994da7d222c31"
+      "bytes": 930467,
+      "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-26T22:25:34.366749+00:00",
+  "generated_at_utc": "2026-12-26T23:34:01.162330+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,
     "index_sha256": "20aa8b6ea3bcb8b76b63a01251bbb3367b8f9b1b87962f4ae23f0306abc883d2",
     "rules_version": "holdout-exclusion-1"
   },
+  "main_condition_summary": {
+    "all_posted_hf": {
+      "n_age_categorical": 266,
+      "n_age_continuous_only": 523,
+      "n_describes_turned_away_directly": 0,
+      "n_ethnicity_reported": 263,
+      "n_race_reported": 506,
+      "n_reports_any_combination": 3,
+      "n_sex_reported": 819,
+      "n_trials": 830,
+      "n_unconditional_egfr_rule": 194,
+      "n_us_only": 473
+    },
+    "main_hf_yes": {
+      "n_age_categorical": 223,
+      "n_age_continuous_only": 440,
+      "n_describes_turned_away_directly": 0,
+      "n_ethnicity_reported": 211,
+      "n_race_reported": 422,
+      "n_reports_any_combination": 1,
+      "n_sex_reported": 689,
+      "n_trials": 700,
+      "n_unconditional_egfr_rule": 182,
+      "n_us_only": 390
+    }
+  },
   "raw_archive_sha256": "51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6",
   "raw_fetch_date": "2026-12-26",
-  "reader_version": "like_you_rules_reader/1.0.0",
-  "rule_error_rates": {},
+  "reader_version": "like_you_rules_reader/1.2.0",
+  "rule_error_rates": {
+    "audit_120": {
+      "age": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0589,
+          "ci_low": 0.002,
+          "k": 2,
+          "n": 120,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0456,
+          "ci_low": 0.0002,
+          "k": 1,
+          "n": 120,
+          "rate": 0.0083
+        },
+        "gt_positive_trials": 82,
+        "missed_only": {
+          "ci_high": 0.364,
+          "ci_low": 0.1975,
+          "k": 33,
+          "n": 120,
+          "rate": 0.275
+        },
+        "trial_error": {
+          "ci_high": 0.3904,
+          "ci_low": 0.2198,
+          "k": 36,
+          "n": 120,
+          "rate": 0.3
+        }
+      },
+      "creatinine_clearance": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0456,
+          "ci_low": 0.0002,
+          "k": 1,
+          "n": 120,
+          "rate": 0.0083
+        },
+        "gt_positive_trials": 5,
+        "missed_only": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0456,
+          "ci_low": 0.0002,
+          "k": 1,
+          "n": 120,
+          "rate": 0.0083
+        }
+      },
+      "dbp": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 13,
+        "missed_only": {
+          "ci_high": 0.1376,
+          "ci_low": 0.0349,
+          "k": 9,
+          "n": 120,
+          "rate": 0.075
+        },
+        "trial_error": {
+          "ci_high": 0.1376,
+          "ci_low": 0.0349,
+          "k": 9,
+          "n": 120,
+          "rate": 0.075
+        }
+      },
+      "egfr": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 27,
+        "missed_only": {
+          "ci_high": 0.0589,
+          "ci_low": 0.002,
+          "k": 2,
+          "n": 120,
+          "rate": 0.0167
+        },
+        "trial_error": {
+          "ci_high": 0.0589,
+          "ci_low": 0.002,
+          "k": 2,
+          "n": 120,
+          "rate": 0.0167
+        }
+      },
+      "language": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 18,
+        "missed_only": {
+          "ci_high": 0.1271,
+          "ci_low": 0.0292,
+          "k": 8,
+          "n": 120,
+          "rate": 0.0667
+        },
+        "trial_error": {
+          "ci_high": 0.1271,
+          "ci_low": 0.0292,
+          "k": 8,
+          "n": 120,
+          "rate": 0.0667
+        }
+      },
+      "lvef": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0589,
+          "ci_low": 0.002,
+          "k": 2,
+          "n": 120,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0589,
+          "ci_low": 0.002,
+          "k": 2,
+          "n": 120,
+          "rate": 0.0167
+        },
+        "gt_positive_trials": 51,
+        "missed_only": {
+          "ci_high": 0.1376,
+          "ci_low": 0.0349,
+          "k": 9,
+          "n": 120,
+          "rate": 0.075
+        },
+        "trial_error": {
+          "ci_high": 0.1781,
+          "ci_low": 0.059,
+          "k": 13,
+          "n": 120,
+          "rate": 0.1083
+        }
+      },
+      "potassium": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0303,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 120,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 11,
+        "missed_only": {
+          "ci_high": 0.0946,
+          "ci_low": 0.0137,
+          "k": 5,
+          "n": 120,
+          "rate": 0.0417
+        },
+        "trial_error": {
+          "ci_high": 0.0946,
+          "ci_low": 0.0137,
+          "k": 5,
+          "n": 120,
+          "rate": 0.0417
+        }
+      },
+      "sbp": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0456,
+          "ci_low": 0.0002,
+          "k": 1,
+          "n": 120,
+          "rate": 0.0083
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0589,
+          "ci_low": 0.002,
+          "k": 2,
+          "n": 120,
+          "rate": 0.0167
+        },
+        "gt_positive_trials": 30,
+        "missed_only": {
+          "ci_high": 0.1376,
+          "ci_low": 0.0349,
+          "k": 9,
+          "n": 120,
+          "rate": 0.075
+        },
+        "trial_error": {
+          "ci_high": 0.1682,
+          "ci_low": 0.0527,
+          "k": 12,
+          "n": 120,
+          "rate": 0.1
+        }
+      },
+      "time_window": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0831,
+          "ci_low": 0.0092,
+          "k": 4,
+          "n": 120,
+          "rate": 0.0333
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.1057,
+          "ci_low": 0.0186,
+          "k": 6,
+          "n": 120,
+          "rate": 0.05
+        },
+        "gt_positive_trials": 87,
+        "missed_only": {
+          "ci_high": 0.5102,
+          "ci_low": 0.3274,
+          "k": 50,
+          "n": 120,
+          "rate": 0.4167
+        },
+        "trial_error": {
+          "ci_high": 0.5926,
+          "ci_low": 0.4074,
+          "k": 60,
+          "n": 120,
+          "rate": 0.5
+        }
+      }
+    },
+    "validation_60": {
+      "age": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 38,
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        }
+      },
+      "creatinine_clearance": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 3,
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "dbp": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 3,
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "egfr": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 17,
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "language": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 6,
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "lvef": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "gt_positive_trials": 31,
+        "missed_only": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "trial_error": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        }
+      },
+      "potassium": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "gt_positive_trials": 6,
+        "missed_only": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "trial_error": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        }
+      },
+      "sbp": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "gt_positive_trials": 15,
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "time_window": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.3786,
+          "ci_low": 0.1472,
+          "k": 15,
+          "n": 60,
+          "rate": 0.25
+        },
+        "gt_positive_trials": 44,
+        "missed_only": {
+          "ci_high": 0.2051,
+          "ci_low": 0.0376,
+          "k": 6,
+          "n": 60,
+          "rate": 0.1
+        },
+        "trial_error": {
+          "ci_high": 0.484,
+          "ci_low": 0.2313,
+          "k": 21,
+          "n": 60,
+          "rate": 0.35
+        }
+      }
+    }
+  },
   "schema_version": "like_you_export_run/1.0",
   "source_engine_commit": "dd512be",
   "source_site_commit": "e132699",
   "source_site_extracted_at": [
     "2026-12-20T11:54:21.075310+00:00"
-  ]
+  ],
+  "turned_away_audit_100": {
+    "agreement_all_100": {
+      "describes_turned_away_people": {
+        "agree": 100,
+        "n": 100,
+        "rate": 1.0
+      },
+      "mentions_rescreening": {
+        "agree": 100,
+        "n": 100,
+        "rate": 1.0
+      },
+      "people_not_enrolled_exact": {
+        "agree": 93,
+        "n": 100,
+        "rate": 0.93
+      },
+      "people_screened_exact": {
+        "agree": 84,
+        "n": 100,
+        "rate": 0.84
+      },
+      "reason_categories_exact_set": {
+        "agree": 92,
+        "n": 100,
+        "rate": 0.92
+      }
+    },
+    "agreement_non_empty_notes": {
+      "describes_turned_away_people": {
+        "agree": 48,
+        "n": 48,
+        "rate": 1.0
+      },
+      "mentions_rescreening": {
+        "agree": 48,
+        "n": 48,
+        "rate": 1.0
+      },
+      "people_not_enrolled_exact": {
+        "agree": 41,
+        "n": 48,
+        "rate": 0.8542
+      },
+      "people_screened_exact": {
+        "agree": 32,
+        "n": 48,
+        "rate": 0.6667
+      },
+      "reason_categories_exact_set": {
+        "agree": 40,
+        "n": 48,
+        "rate": 0.8333
+      }
+    },
+    "n_trials": 100,
+    "n_with_notes": 48,
+    "reading_label": "read by AI, not checked by a person",
+    "seed": 20261228
+  }
 }
