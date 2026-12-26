@@ -1,0 +1,454 @@
+[
+  {
+    "age": {
+      "age_report_status": "reported_continuous_only",
+      "baseline_total": 6001,
+      "brackets": [],
+      "brackets_tile_cleanly": null,
+      "categorical_measure_title": null,
+      "continuous_only_note": "Only continuous age summary posted; cannot determine counts for a specific age without posted age groups.",
+      "full_range_max": null,
+      "full_range_min": null,
+      "has_categorical_groups": false,
+      "has_continuous_summary": true,
+      "mean_years": 71.99,
+      "median_years": null,
+      "n_classified": null,
+      "n_unknown": null,
+      "sd_years": 9.65,
+      "table_total": null,
+      "uninformative_reason": null
+    },
+    "baseline_absent_reason": null,
+    "baseline_participants": 6001,
+    "combinations_found": [],
+    "ethnicity": {
+      "baseline_total": 6001,
+      "flags": [],
+      "groups": {
+        "hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "not_hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null
+    },
+    "has_results": true,
+    "nct_id": "NCT04435626",
+    "race": {
+      "baseline_total": 6001,
+      "flags": [],
+      "groups": {
+        "american_indian_alaska_native": {
+          "count": 149,
+          "state": "reported_value"
+        },
+        "asian": {
+          "count": 996,
+          "state": "reported_value"
+        },
+        "black_african_american": {
+          "count": 88,
+          "state": "reported_value"
+        },
+        "more_than_one_race": {
+          "count": 15,
+          "state": "reported_value"
+        },
+        "native_hawaiian_pacific_islander": {
+          "count": 1,
+          "state": "reported_value"
+        },
+        "other": {
+          "count": null,
+          "state": "category_not_listed"
+        },
+        "unknown_not_reported": {
+          "count": 17,
+          "state": "reported_value"
+        },
+        "white": {
+          "count": 4735,
+          "state": "reported_value"
+        }
+      },
+      "has_joint_sex_counts": false,
+      "known_total": 5984,
+      "reported": true,
+      "table_total": 6001,
+      "unknown_explicit": 17,
+      "unknown_inferred_by_extractor": 0,
+      "unknown_row_count": 17
+    },
+    "reports_any_combination": false,
+    "sex": {
+      "baseline_total": 6001,
+      "enrollment_minus_parsed": 15.0,
+      "female": {
+        "count": 2732,
+        "state": "reported_value"
+      },
+      "is_participant_count": true,
+      "known_total": 6001,
+      "male": {
+        "count": 3269,
+        "state": "reported_value"
+      },
+      "parser_rules_version": "parsers.R@2026-08-17 / outcomes@2026-09-10 / units@2026-09-14",
+      "reported": true,
+      "sex_report_status": "reported",
+      "unknown_explicit": null
+    }
+  },
+  {
+    "age": {
+      "age_report_status": "no_posted_results",
+      "baseline_total": null,
+      "brackets": [],
+      "brackets_tile_cleanly": null,
+      "categorical_measure_title": null,
+      "continuous_only_note": null,
+      "full_range_max": null,
+      "full_range_min": null,
+      "has_categorical_groups": false,
+      "has_continuous_summary": false,
+      "mean_years": null,
+      "median_years": null,
+      "n_classified": null,
+      "n_unknown": null,
+      "sd_years": null,
+      "table_total": null,
+      "uninformative_reason": null
+    },
+    "baseline_absent_reason": "no_posted_results",
+    "baseline_participants": null,
+    "combinations_found": [],
+    "ethnicity": {
+      "baseline_total": null,
+      "flags": [],
+      "groups": {
+        "hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "not_hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null
+    },
+    "has_results": false,
+    "nct_id": "NCT06008197",
+    "race": {
+      "baseline_total": null,
+      "flags": [],
+      "groups": {
+        "american_indian_alaska_native": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "asian": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "black_african_american": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "more_than_one_race": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "native_hawaiian_pacific_islander": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "other": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "white": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "has_joint_sex_counts": false,
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null,
+      "unknown_row_count": null
+    },
+    "reports_any_combination": false,
+    "sex": {
+      "baseline_total": null,
+      "enrollment_minus_parsed": null,
+      "female": {
+        "count": null,
+        "state": "not_reported"
+      },
+      "is_participant_count": null,
+      "known_total": null,
+      "male": {
+        "count": null,
+        "state": "not_reported"
+      },
+      "parser_rules_version": null,
+      "reported": false,
+      "sex_report_status": "no_posted_results",
+      "unknown_explicit": null
+    }
+  },
+  {
+    "age": {
+      "age_report_status": "no_posted_results",
+      "baseline_total": null,
+      "brackets": [],
+      "brackets_tile_cleanly": null,
+      "categorical_measure_title": null,
+      "continuous_only_note": null,
+      "full_range_max": null,
+      "full_range_min": null,
+      "has_categorical_groups": false,
+      "has_continuous_summary": false,
+      "mean_years": null,
+      "median_years": null,
+      "n_classified": null,
+      "n_unknown": null,
+      "sd_years": null,
+      "table_total": null,
+      "uninformative_reason": null
+    },
+    "baseline_absent_reason": "no_posted_results",
+    "baseline_participants": null,
+    "combinations_found": [],
+    "ethnicity": {
+      "baseline_total": null,
+      "flags": [],
+      "groups": {
+        "hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "not_hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null
+    },
+    "has_results": false,
+    "nct_id": "NCT06024746",
+    "race": {
+      "baseline_total": null,
+      "flags": [],
+      "groups": {
+        "american_indian_alaska_native": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "asian": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "black_african_american": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "more_than_one_race": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "native_hawaiian_pacific_islander": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "other": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "white": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "has_joint_sex_counts": false,
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null,
+      "unknown_row_count": null
+    },
+    "reports_any_combination": false,
+    "sex": {
+      "baseline_total": null,
+      "enrollment_minus_parsed": null,
+      "female": {
+        "count": null,
+        "state": "not_reported"
+      },
+      "is_participant_count": null,
+      "known_total": null,
+      "male": {
+        "count": null,
+        "state": "not_reported"
+      },
+      "parser_rules_version": null,
+      "reported": false,
+      "sex_report_status": "no_posted_results",
+      "unknown_explicit": null
+    }
+  },
+  {
+    "age": {
+      "age_report_status": "no_posted_results",
+      "baseline_total": null,
+      "brackets": [],
+      "brackets_tile_cleanly": null,
+      "categorical_measure_title": null,
+      "continuous_only_note": null,
+      "full_range_max": null,
+      "full_range_min": null,
+      "has_categorical_groups": false,
+      "has_continuous_summary": false,
+      "mean_years": null,
+      "median_years": null,
+      "n_classified": null,
+      "n_unknown": null,
+      "sd_years": null,
+      "table_total": null,
+      "uninformative_reason": null
+    },
+    "baseline_absent_reason": "no_posted_results",
+    "baseline_participants": null,
+    "combinations_found": [],
+    "ethnicity": {
+      "baseline_total": null,
+      "flags": [],
+      "groups": {
+        "hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "not_hispanic_latino": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null
+    },
+    "has_results": false,
+    "nct_id": "NCT06033950",
+    "race": {
+      "baseline_total": null,
+      "flags": [],
+      "groups": {
+        "american_indian_alaska_native": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "asian": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "black_african_american": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "more_than_one_race": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "native_hawaiian_pacific_islander": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "other": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "unknown_not_reported": {
+          "count": null,
+          "state": "not_reported"
+        },
+        "white": {
+          "count": null,
+          "state": "not_reported"
+        }
+      },
+      "has_joint_sex_counts": false,
+      "known_total": null,
+      "reported": false,
+      "table_total": null,
+      "unknown_explicit": null,
+      "unknown_inferred_by_extractor": null,
+      "unknown_row_count": null
+    },
+    "reports_any_combination": false,
+    "sex": {
+      "baseline_total": null,
+      "enrollment_minus_parsed": null,
+      "female": {
+        "count": null,
+        "state": "not_reported"
+      },
+      "is_participant_count": null,
+      "known_total": null,
+      "male": {
+        "count": null,
+        "state": "not_reported"
+      },
+      "parser_rules_version": null,
+      "reported": false,
+      "sex_report_status": "no_posted_results",
+      "unknown_explicit": null
+    }
+  }
+]

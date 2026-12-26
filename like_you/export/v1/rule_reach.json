@@ -1,0 +1,26 @@
+{
+  "by_age": {},
+  "by_race_ethnicity": {},
+  "by_sex": {},
+  "caveats": [
+    "Heart failure is self-reported (MCQ160B).",
+    "NHANES excludes people in nursing homes and other institutions.",
+    "Single creatinine measurement rather than chronic 3-month confirmation.",
+    "Age is top-coded at 80 years in public NHANES files."
+  ],
+  "hf_demographic_shares": {},
+  "overall": {},
+  "overlap_note": "Pending Part 6 calculation.",
+  "published_validation": null,
+  "schema_version": "like_you_rule_reach/1.0",
+  "sensitivity_2011_2020_mec_only": {},
+  "source": "CDC NHANES 2011-2023 (pending full Part 6 run)",
+  "status": "pending_part_6",
+  "thresholds": [
+    20,
+    25,
+    30,
+    45,
+    60
+  ]
+}

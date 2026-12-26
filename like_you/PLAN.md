@@ -1,0 +1,125 @@
+# Plan: "Was anyone like you studied? If not, why not?" (Heart Failure)
+
+All definitions, thresholds, sampling seeds, and exclusion rules in this document are fixed before running full extraction and analysis on the cohort. Any later change must be added only under the Amendment Log at the end with the date and reason.
+
+## 1. Pinned Inputs and Confirmed Baseline Numbers
+
+- Site repository: `clinical-trial-populations` pinned at commit `e132699`.
+  - Extraction stamp across `data/demographics.part1.json.gz` through `data/demographics.part8.json.gz`: `2026-12-20T11:54:21.075310+00:00`.
+  - Total trials with posted results across `part1` through `part8`: **81,495 trials**.
+  - Trials whose `conditions` array contains `"heart failure"` (case-insensitive substring match): **830 trials**.
+  - Heart failure trials with a reported race breakdown (`race.reported` is true and `raceBreakdown` is non-empty): **506 trials** (324 trials do not report race).
+  - FINEARTS-HF (`NCT04435626`) baseline counts from the pinned site data:
+    - `baseline_participants.count`: **6,001 people** (registered `enrollment` is **6,016 people**; 15 randomized people were prospectively excluded for Good Clinical Practice violations).
+    - Sex: **2,732 women** (`Female`), **3,269 men** (`Male`).
+    - Race: **88 Black or African American**, **4,735 White**, **996 Asian**, **149 American Indian or Alaska Native**, **1 Native Hawaiian or Other Pacific Islander**, **15 More than one race**, **17 Unknown or Not Reported**, **0 Other**.
+  - `eligibility` field in `demographics.part*.json.gz`: contains only `schema_version`, `sex`, `gender_based`, `gender_description`, and `present`. It does not contain `eligibilityCriteria` free text, so running `eligibility/` directly on those files returns `empty_or_placeholder` / `not_mentioned`. Full protocol text must be fetched from ClinicalTrials.gov API v2 first.
+- Engine repository: `civicsample-engine` pinned at commit `dd512be`.
+- Audit holdout index: `clinical-trial-populations` `data/outcomes/index.json` at commit `e132699` (SHA-256 `20aa8b6ea3bcb8b76b63a01251bbb3367b8f9b1b87962f4ae23f0306abc883d2`).
+  - Rows in index: **598 trials**.
+  - Trials marked `in_audit: true`: **23 trials**.
+  - Heart failure trials (among the 830) removed by `src.holdout_exclusion`: **0 trials**.
+  - Additional recruiting seed trials (`NCT06033950`, `NCT06008197`, `NCT06024746`) removed by `src.holdout_exclusion`: **0 trials**.
+- Seed trials for early v1 schema export:
+  - `NCT04435626` (FINEARTS-HF, inside the 830 posted-results trials).
+  - `NCT06033950` (FINALITY-HF, recruiting, no posted results, fetched separately and marked outside the 830).
+  - `NCT06008197` (REDEFINE-HF, recruiting, no posted results, fetched separately and marked outside the 830).
+  - `NCT06024746` (CONFIRMATION-HF, recruiting, no posted results, fetched separately and marked outside the 830).
+  - Total unique trials saved in Part 1: **833 trials** (830 posted-results heart failure trials + 3 recruiting seed trials).
+
+## 2. Main Condition Definition (`heart_failure_is_main_condition`)
+
+Define `is_hf_term(text)` as true when case-folded `text` contains any of:
+- `"heart failure"`
+- `"cardiac failure"`
+- `"ventricular failure"`
+- whole-word match for `hfref`, `hfpef`, `hfmref`, `chf`, `ahf`, or `adhf`.
+
+Set `heart_failure_is_main_condition` to `"yes"` if at least one of the following holds:
+1. Every non-blank entry in `protocolSection.conditionsModule.conditions` satisfies `is_hf_term`.
+2. `protocolSection.identificationModule.briefTitle` or `officialTitle` satisfies `is_hf_term`.
+3. `conditions[0]` satisfies `is_hf_term` and there are at most 3 non-blank entries in `conditions`.
+
+Otherwise set `heart_failure_is_main_condition` to `"no"`. Key results are reported for all 830 posted-results trials and for the `heart_failure_is_main_condition == "yes"` subset whenever they differ.
+
+## 3. Part 1: Acquisition and Privacy Rules
+
+- Fetch full study JSON records from ClinicalTrials.gov API v2 (`https://clinicaltrials.gov/api/v2/studies`), politely throttled (batches of 20 IDs with 1.0 second delay; individual refetch if baseline categories lack `measurements` when `hasResults` is true; stop immediately on HTTP 429 or 403).
+- Before saving to disk, strip personal contact fields (`centralContacts`, `overallOfficials`, location `contacts`, `responsibleParty` investigator name/title/affiliation, `moreInfoModule.pointOfContact`) and scrub any email address pattern anywhere in the JSON while recording `raw_http_sha256` per record.
+- Save once deterministically (`mtime=0`) to `like_you/data/raw_studies.jsonl.gz` with checksum and counts in `like_you/data/raw_studies_manifest.json`.
+- Keep all 830 posted-results trials (no sampling, no silent exclusions). If a trial cannot answer a specific question, keep it and record the reason.
+
+## 4. Part 2: Entry Rules Extraction and Accuracy Audit
+
+- Measures extracted: `egfr`, `creatinine_clearance`, `potassium`, `lvef`, `age`, `sbp`, `dbp`, `language`, `time_window`.
+- Keep `egfr` and `creatinine_clearance` strictly separate. Never convert between them and never merge serum creatinine (`mg/dL` or `x ULN`) into either.
+- Keep strict inequalities (`<`, `>`) strictly separate from inclusive inequalities (`<=`, `>=`).
+- Store per rule: `nct_id`, exact `quote`, `start_char`, `end_char`, `section`, `cohort_label`, `measure`, `comparison`, `limit`, `limit_high`, `text_value`, `unit`, `side` (`must_have` or `must_not_have`), `is_conditional_or_alternative`, `condition_note`, `time_window`, `reader`, `date_read`, and `"checked by a person": false`.
+- Hard invariant: every stored rule row must satisfy `raw_text[start_char:end_char] == quote`.
+- Reuse `eligibility/` without modifying it where it covers a measure (`egfr`, `creatinine_clearance`, `lvef`, `age`, `language`); add deterministic readers in `like_you/rules_reader.py` for remaining measures and markdown-escaped comparators (`\<`, `\>`) or phrasings `eligibility/` misses. Log every `eligibility/` discrepancy in `like_you/PARSER_ISSUES.md` with `nct_id`, quote, parser output, and correct value.
+- Accuracy audit:
+  - Draw **120 trials** uniformly at random from the 830 posted-results heart failure trials with saved seed **`20261226`** before tuning the reader on those trials.
+  - Two fresh AI readers read only the raw eligibility text without seeing parser output (`"read by AI, not checked by a person"`).
+  - A third fresh AI adjudicator resolves disagreements using only the raw text and the two readings.
+  - Report inter-rater agreement, then error rates for both standalone `eligibility/` (where applicable) and `like_you/rules_reader.py`: trial-level error rate, missed-limit rate, and wrong-limit rate, each with exact 95% Clopper-Pearson intervals.
+  - If any measure in `like_you/rules_reader.py` exceeds **5%** trial-level error rate on the 120 trials, fix `like_you/rules_reader.py` and re-check on **60 new trials** drawn with seed **`20261227`** from the remaining 710 trials (never reusing the 120 trials).
+
+## 5. Part 3: Who Took Part
+
+- Reuse `src.sex_gender_table`, `src.race_extractor`, `src.ethnicity_extractor`, and `age.table` / `age.parser` (read-only imports).
+- Record women and men counts, every OMB race group, ethnicity groups, and posted categorical age groups with exact bracket label, lower/upper bounds in years, bracket width in years, counts, denominators, and `reported` flags.
+- Keep `"not reported"` (`null`) strictly distinct from a posted `0` everywhere.
+- Never estimate an age-specific count (such as age 78) from a mean, median, or SD. Use posted age groups only and state how wide each bracket is.
+- Never multiply marginal percentages to estimate multi-characteristic counts. Scan all baseline measure titles and structures across all 830 trials to count how many trials report any combination of two or more demographic characteristics (such as sex by race or sex by age).
+
+## 6. Part 4: Who Was Turned Away
+
+- Read `resultsSection.participantFlowModule` (`preAssignmentDetails`, `recruitmentDetails`, Period 1 milestones) via `feasibility.metrics.extract_period1_retention` plus direct AI reading of every non-empty `preAssignmentDetails` and `recruitmentDetails` note (`"read by AI, not checked by a person"`).
+- Distinguish pre-assignment screening failures (`people_screened`, `people_not_enrolled`) from post-randomization exclusions (for example GCP violations or FAS exclusions).
+- Classify stated non-enrollment reasons into the fixed 7-category list with exact verbatim quotes:
+  `a_test_result`, `another_illness`, `a_medicine`, `chose_not_to_join`, `couldnt_get_there_or_cost`, `other`, `not_stated`.
+- Record `mentions_rescreening` (boolean + exact quote if true) and `describes_turned_away_people` (boolean: true iff any age, sex, or race/ethnicity description of the turned-away people is given + exact quote if true).
+- Have a fresh AI reader re-read a random sample of **100 trials** (seed **`20261228`**) independently without seeing the first reading, and report exact agreement.
+- Note explicitly that silence on ClinicalTrials.gov does not mean screening logs were never kept in site files or published papers.
+
+## 7. Part 5: Placing Every Trial (`place_trial`)
+
+For one trial and one characteristic at a time (`kidney`, `creatinine_clearance`, `lvef`, `potassium`, `sbp`, `age`, `sex`, `race`, `ethnicity`), return one of five states (never combining multiple characteristics into one score):
+- `RULE`
+- `TOOK PART`
+- `FEW`
+- `NOT REPORTED`
+- `CAN'T TELL`
+
+Precedence order:
+1. **`RULE` first**: if any unconditional entry rule for that exact characteristic excludes the given value (using exact strict vs inclusive bounds), return `RULE` with the verbatim quote. For `kidney` (eGFR), a CrCl-only rule or qualitative-only renal rule does not substitute for eGFR; if no unconditional eGFR rule applies, return `CAN'T TELL` (`"rule uses a different or qualitative kidney measure"`).
+2. **Continuous lab/clinical measures allowed by rules** (`kidney`, `creatinine_clearance`, `lvef`, `potassium`, `sbp`): if allowed and no non-straddling categorical participant count table covers the value, return `NOT REPORTED` with `detail_label = "allowed, number not reported"`.
+3. **Recruiting trials without posted results**: return `NOT REPORTED` with `detail_label = "study still recruiting, results not yet posted"`.
+4. **Demographic characteristics (`sex`, `race`, `ethnicity`, `age`)**:
+   - Missing breakdown or continuous-only age -> `NOT REPORTED`.
+   - Uninformative, unknown-only, or straddling/catch-all age bracket (for example `18 to 85 years` or `>= 18 years` for age 78) -> `CAN'T TELL` (reporting the posted bracket and width).
+   - Valid exact count `(k, total)` with `total > 0`:
+     - If `us_only` is true (`countries == ["United States"]` among listed facilities) AND a reliable NCHS-passing NHANES US adult heart failure benchmark `(bench_share, bench_lo, bench_hi)` exists for that group: return `FEW` if `k == 0` OR (`k / total < 0.80 * bench_share` AND the exact 95% Clopper-Pearson upper bound of `k / total` is `< bench_lo`); otherwise return `TOOK PART`.
+     - If `us_only` is false OR no reliable US benchmark exists for that group: return `TOOK PART` with `"no fair comparison here"` when `k >= 1`, and `CAN'T TELL` with `"0 enrolled; no fair population comparison here"` (preserving `count = 0`) when `k == 0`.
+5. **Turned away**: cannot be assigned to one person from public registry records. Always display the Part 4 cohort-wide gap beside the four answers.
+6. Never use race as a proxy for biology and never infer race.
+
+## 8. Part 6: NHANES Kidney Rule Reach and US Heart Failure Benchmarks
+
+- Data source: public CDC NCHS NHANES files across 5 non-overlapping cycles pooling **11.2 survey years**:
+  - `2011-2012` (`_G`), `2013-2014` (`_H`), `2015-2016` (`_I`): `DEMO`, `MCQ`, `BIOPRO` (`WTMEC2YR` for eGFR, `WTINT2YR` for interview-based demographic shares).
+  - `2017-March 2020` (`P_`): `P_DEMO`, `P_MCQ`, `P_BIOPRO` (`WTMECPRP` for eGFR, `WTINTPRP` for demographic shares).
+  - `2021-2023` (`_L`): `DEMO_L`, `MCQ_L`, `BIOPRO_L` (`WTPH2YR` per CDC phlebotomy weight guidance for blood analytes, `WTINT2YR` for demographic shares).
+  - Sensitivity check: 9.2-year MEC-only pool (`2011-March 2020`).
+  - Published benchmark validation: `2011-2018` (`_G`, `_H`, `_I`, `_J`) compared against Walther et al. (2022), *JAMA Netw Open* 5(2):e220460 (`doi:10.1001/jamanetworkopen.2022.0460`).
+- Target domain: US civilian non-institutionalized adults aged `>= 20` (`RIDAGEYR >= 20`) answering Yes to doctor-diagnosed congestive heart failure (`MCQ160B == 1`).
+- Kidney function formula: 2021 race-free CKD-EPI creatinine equation (Inker et al. 2021, *N Engl J Med*, `doi:10.1056/NEJMoa2102953`). No race term is used.
+- Cutoffs estimated: `< 20`, `< 25`, `< 30`, `< 45`, and `< 60` mL/min/1.73 m2 (plus `<=` comparison check), overall and by age (`20-64`, `65-74`, `75+ [top-coded at 80]`), sex (`Female`, `Male`), and race/ethnicity (`Non-Hispanic White`, `Non-Hispanic Black`, `Hispanic or Latino`, `Non-Hispanic Asian`, `Other or Multiracial`).
+- Variance and CIs: full-design Taylor linearization domain variance using cycle-prefixed strata (`SDMVSTRA`) and PSUs (`SDMVPSU`), effective sample size, degrees of freedom, and exact Korn-Graubard 95% confidence intervals.
+- Suppression: Parker et al. (2017) NCHS Data Presentation Standards for Proportions (`Vital Health Stat 2(175)`): hide any estimate where denominator `n < 30`, effective sample size `n_eff < 30`, `df < 8`, Korn-Graubard absolute 95% CI width `>= 0.30`, or (when CI width `> 0.05`) relative CI width `> 1.30`. Also check complementary proportion reliability where relevant.
+- Explicit caveats displayed beside every estimate: heart failure is self-reported (`MCQ160B`), single creatinine measurement rather than chronic 3-month confirmation, age top-coded at 80, and NHANES excludes nursing home and institutionalized populations.
+- If subgroup 95% intervals overlap substantially, report that plainly and do not search for alternative cutpoints.
+
+## Amendment Log
+
+None yet.
