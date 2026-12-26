@@ -20,6 +20,15 @@ def test_quoted_pairs_preserve_offsets_in_the_original_text(measure: str, separa
         assert text[reading.start_char:reading.end_char] == expected
 
 
+@pytest.mark.parametrize("noun", ["participants", "subjects", "patients", "adults", "individuals", "volunteers"])
+def test_qualified_group_keeps_its_full_quote(noun: str) -> None:
+    left = f"QTcB > 431 ms in female {noun}"
+    right = f"> 461 ms (male {noun})"
+    ((a, b),) = extract_qtc_pairs(parse_eligibility_sections(left + " and " + right))
+    assert (a.verbatim_text, b.verbatim_text) == (left, right)
+    assert (a.group_text, b.group_text) == ("female", "male")
+
+
 def test_repeated_measure_and_group_words_before_the_number() -> None:
     text = ("Exclusion Criteria:\n"
             "* QTcB for males > 492 milliseconds, qtcb for females > 432 milliseconds\n"

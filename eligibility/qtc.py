@@ -28,10 +28,10 @@ class QTcReading:
 _SPACE = r"[^\S\r\n]"
 _NAME = re.compile(r"\bQTc[BF]?\b", re.IGNORECASE)
 _WORD = re.compile(r"\b(?:women|men|females?|males?)\b", re.IGNORECASE)
-_GROUP = (
-    rf"(?:(?:for|in){_SPACE}+{_WORD.pattern}|"
-    rf"\({_SPACE}*{_WORD.pattern}{_SPACE}*\))"
-)
+# Preserve participant nouns used in the engine's structured-discordance reader.
+_PERSON = r"(?:participants?|subjects?|patients?|adults?|volunteers?|individuals?)\b"
+_TERM = rf"{_WORD.pattern}(?:{_SPACE}+{_PERSON})?"
+_GROUP = rf"(?:(?:for|in){_SPACE}+{_TERM}|\({_SPACE}*{_TERM}{_SPACE}*\))"
 # Require the millisecond unit on both numbers. Keep the three-digit form of the engine's qtc_ms rule.
 _READING = re.compile(
     rf"(?:(?P<name>{_NAME.pattern}){_SPACE}*)?"
