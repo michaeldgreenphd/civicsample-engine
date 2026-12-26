@@ -916,6 +916,46 @@ def test_a_liver_metastasis_allowance_qualifies_its_own_cutoff(spec: str) -> Non
         "ast_max_uln": 2.5, "alt_max_uln": 2.5, "ast_liver_mets_max_uln": 5.0, "alt_liver_mets_max_uln": 5.0}
 
 
+@pytest.mark.parametrize("join", [" and ", "/", ", ", " or ", " and/or "])
+@pytest.mark.parametrize("names", [("AST", "ALT"), ("SGOT", "SGPT"), ("AST (SGOT)", "ALT (SGPT)")])
+def test_one_enzyme_comparison_reads_both_names_in_either_order(
+    join: str, names: tuple[str, str],
+) -> None:
+    for a, b in (names, names[::-1]):
+        text = f"Inclusion Criteria:\n- {a}{join}{b} <= 3.4 x ULN"
+        parsed = parse_eligibility_text(text)
+        assert parsed.domains["hepatic_function"].extracted_thresholds == {
+            "ast_max_uln": 3.4, "alt_max_uln": 3.4,
+        }
+        _assert_evidence_slices(text, parsed)
+
+
+@pytest.mark.parametrize("section, op, keys", [
+    ("inclusion", "≥", ("target_ast_min_uln", "target_alt_min_uln")),
+    ("exclusion", ">", ("ast_max_uln", "alt_max_uln")),
+])
+def test_enzyme_order_does_not_change_the_direction(
+    section: str, op: str, keys: tuple[str, str],
+) -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    actual = extract_domain_thresholds("hepatic_function", f"alt AND ast {op} 1.8 × ULN", section)
+    assert actual == dict.fromkeys(keys, 1.8)
+
+
+def test_separate_comparisons_keep_their_numbers_and_prefixes_do_not_make_a_pair() -> None:
+    from eligibility.vocabulary import extract_domain_thresholds
+
+    for text, expected in [
+        ("ALT <= 1.8 x ULN and AST <= 3.4 x ULN", {"alt_max_uln": 1.8, "ast_max_uln": 3.4}),
+        ("ALT and ASTERISK <= 1.8 x ULN", {"alt_max_uln": 1.8}),
+        ("AST and ALTERNATIVE <= 1.8 x ULN", {"ast_max_uln": 1.8}),
+        ("ALTITUDE <= 1.8 x ULN", {}),
+        ("ALT <= 3.4 x ULN", {"alt_max_uln": 3.4}),
+    ]:
+        assert extract_domain_thresholds("hepatic_function", text, "inclusion") == expected
+
+
 def test_alternative_age_ranges_give_their_envelope() -> None:
     from eligibility.vocabulary import extract_clause_age_bounds
 
