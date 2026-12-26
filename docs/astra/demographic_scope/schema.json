@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FDA validation cohort demographic evidence, draft v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version", "submission_number", "source_sha256", "cohort_id", "field",
+    "reported", "scope", "population", "denominator", "unit", "unknown_count",
+    "source_label", "quote", "page"
+  ],
+  "properties": {
+    "version": {"const": 1},
+    "submission_number": {"type": "string", "pattern": "^(?:K[0-9]{6}|DEN[0-9]{6}|P[0-9]{6}(?:/S[0-9]{3})?)$"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "cohort_id": {"$ref": "#/$defs/text"},
+    "field": {"enum": ["sex", "race", "ethnicity", "age"]},
+    "reported": {"enum": ["Y", "partial"]},
+    "scope": {"enum": ["whole_cohort", "subgroup", "pooled", "unclear"]},
+    "population": {"$ref": "#/$defs/text"},
+    "denominator": {"type": ["integer", "null"], "minimum": 1},
+    "unit": {"enum": ["patients", "cases", "images", "exams", "samples", "records", "other", null]},
+    "unknown_count": {"type": ["integer", "null"], "minimum": 0},
+    "source_label": {"$ref": "#/$defs/text"},
+    "quote": {"type": "string", "pattern": "^\\S+(?:\\s+\\S+){0,39}$"},
+    "page": {"type": "string", "pattern": "[1-9]"}
+  },
+  "$defs": {"text": {"type": "string", "pattern": "\\S"}},
+  "allOf": [
+    {
+      "if": {"properties": {"scope": {"const": "subgroup"}}},
+      "then": {"properties": {"reported": {"const": "partial"}}}
+    },
+    {
+      "if": {"anyOf": [
+        {"properties": {"denominator": {"type": "integer"}}},
+        {"properties": {"unknown_count": {"type": "integer"}}}
+      ]},
+      "then": {"properties": {"unit": {"type": "string"}}}
+    }
+  ]
+}
