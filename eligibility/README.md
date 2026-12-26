@@ -19,6 +19,7 @@ non-collapsing reporting states.
 | `eligibility/sections.py` | Exact character-offset section & clause tokenizer (`SectionSpan`, `ClauseSpan`, `SectionedText`) |
 | `eligibility/vocabulary.py` | Canonical 12-domain regex rule table (`RULES`), modifier/threshold patterns, extractors, and `VOCABULARY_SHA256` pin |
 | `eligibility/parser.py` | Cross-clause polarity algebra, clinical exception resolution, `EvidenceSpan` construction, and `audit_structured_vs_text` |
+| `eligibility/qtc.py` | Optional reader for two QTc comparisons and their exact group wording |
 | `eligibility/table.py` | Per-study `build_eligibility_row`, compact `lean_eligibility_row`, `parse_error_row` quarantine, and `summarize_cohort_barriers` |
 
 ## Hard Slice Invariant & Section Layouts (`eligibility/sections.py`)
@@ -50,6 +51,20 @@ Document-level `section_layout` is classified into 5 non-collapsing states:
 | `exclusion_only` | Only Exclusion header(s) detected |
 | `unheaded_text` | Substantive text with no recognizable Inclusion/Exclusion header (`section_kind = "unheaded"`, never silently assumed to be Inclusion or Exclusion) |
 | `empty_or_placeholder` | Missing (`None`), empty, whitespace, `"N/A"`, `"No eligibility criteria"`, `"Please contact site for information"`, or `"See protocol"` |
+
+## Paired QTc evidence
+
+`extract_qtc_pairs(parse_eligibility_sections(text))` returns pairs of `QTcReading` objects in source order.
+You can also pass the `sectioned` field of an existing parse. Each reading retains the written comparison,
+the number in milliseconds, the group words and the original character offsets. If the second comparison
+omits the measurement name, its `measure` is `None`. Slice `text[reading.start_char:reading.end_char]`
+to recover `reading.verbatim_text`.
+
+The reader requires a QTc, QTcF or QTcB name, two comparison signs, millisecond units on both values,
+and two different explicit sex terms. It reads adjacent comparisons on one line. Separate clauses, missing
+terms, different corrections, and lists of more than two comparisons do not establish a pair. An empty
+result means the reader found no pair in this syntax. The existing domain thresholds, vocabulary pin
+and exported tables are unchanged. The separate evidence reader makes no eligibility decision.
 
 ## Pinned Rule Vocabulary (`eligibility/vocabulary.py`)
 
