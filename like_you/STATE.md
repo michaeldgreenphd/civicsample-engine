@@ -26,8 +26,10 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
   - Blind A vs B agreed `24/25`–`25/25` (`96%`–`100%`); 3rd blind adjudicator settled 2 items. Full XML texts kept in session scratch only (per-article `pmc_xml_sha256` saved) so no in-text author names or journal articles enter git. Stopped `pmcoa.cgi` on HTTP `429` and used `ncbi_pmc_efetch` only at `1.2s` spacing.
   - Free PMC sample over-represents smaller, US-only, non-industry studies (median `74` enrolled, `68.0%` US-only, `28.0%` industry) vs paywalled/restricted papers (`339.5` enrolled, `30.0%` US-only, `76.7%` industry).
 
+- **Follow-up Part 5 (`like_you/human_check.csv`, `seed = 20261231`):**
+  - Built 60-row review sheet (`25` kidney, `15` LVEF, `10` potassium, `10` blood pressure) via `like_you/build_human_check.py`, using `unit_in_quote` as written (or `"with no unit written in the quote"`, never assuming `1.73`) and leaving all 4 human columns strictly blank.
+
 ## Next
-- **Part 5:** `like_you/human_check.csv` (60 rows, blank human columns).
 - **Part 6:** Final `picture.html` rebuild with Part 4 findings, shipped `v1.3.0` error rates, parity tests, and 390/1280 screenshot inspection.
 - **Finish:** Independent Recounter, full `verify.md` checks, push to PR #147, reply/resolve 3 Codex threads, `@codex review`, verify CI green, `<250`-word report.
 

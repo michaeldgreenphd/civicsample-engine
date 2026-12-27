@@ -300,3 +300,37 @@ def test_papers_screening_100_contract() -> None:
             assert row["reading"] is not None
         else:
             assert row["reading"] is None
+
+
+def test_human_check_csv_contract() -> None:
+    import csv
+
+    p = REPO_ROOT / "like_you" / "human_check.csv"
+    with p.open("r", encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        assert reader.fieldnames == [
+            "study_number",
+            "link",
+            "exact_quote",
+            "what_the_reader_took",
+            "right_or_wrong",
+            "the_correct_value",
+            "who_checked",
+            "date",
+        ]
+        rows = list(reader)
+    assert len(rows) == 60
+    kidney_n = sum(1 for r in rows[:25] if ("eGFR" in r["what_the_reader_took"] or "creatinine clearance" in r["what_the_reader_took"]))
+    lvef_n = sum(1 for r in rows[25:40] if "left ventricular ejection fraction" in r["what_the_reader_took"])
+    k_n = sum(1 for r in rows[40:50] if "blood potassium" in r["what_the_reader_took"])
+    bp_n = sum(1 for r in rows[50:60] if "blood pressure" in r["what_the_reader_took"])
+    assert (kidney_n, lvef_n, k_n, bp_n) == (25, 15, 10, 10)
+    for r in rows:
+        assert r["link"] == f"https://clinicaltrials.gov/study/{r['study_number']}"
+        assert r["right_or_wrong"] == ""
+        assert r["the_correct_value"] == ""
+        assert r["who_checked"] == ""
+        assert r["date"] == ""
+        assert "\u2014" not in r["what_the_reader_took"]
+        if "1.73" in r["what_the_reader_took"]:
+            assert "1.73" in r["exact_quote"], f"Assumed 1.73 in human_check.csv for {r['study_number']}"
