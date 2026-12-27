@@ -18,8 +18,10 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
 - **Follow-up Part 3 (`quote_plain`, `unit_in_quote`, `is_alternative_pathway` docs):**
   - Added `like_you/quote_plain.py` stripping only leading list markers and backslash escapes (never modifying frozen `rules_reader.py`), attached `quote_plain` to all `4,622` exported rows in `rules.json`, documented all 3 additive fields in `SCHEMA.md`, and verified exact prefix/body rebuild across all `4,622` rows plus edge cases.
 
+- **Follow-up Part 4a (`PAPERS_PLAN.md`):** Pre-registered sampling frame (`700` main-HF studies), saved seed (`20261230`), PubMed + free PMC full-text rules, 3 mutually exclusive outcome groups, blind dual reading protocol, CI rule, and page-wording threshold before sampling or querying.
+
 ## Next
-- **Part 4:** Commit `PAPERS_PLAN.md`, then sample 100 of 700 main-HF studies via PubMed + free PMC full text (`seed = 20261230`).
+- **Part 4b:** Run `like_you/papers_screening.py` (`seed = 20261230`), strip author names/emails, dual blind read PMC full texts + adjudicator, write `papers_screening_100.json` and `PAPERS_FINDINGS.md`.
 - **Part 5:** `like_you/human_check.csv` (60 rows, blank human columns).
 - **Part 6:** Final `picture.html` rebuild with Part 4 findings, shipped `v1.3.0` error rates, parity tests, and 390/1280 screenshot inspection.
 - **Finish:** Independent Recounter, full `verify.md` checks, push to PR #147, reply/resolve 3 Codex threads, `@codex review`, verify CI green, `<250`-word report.
