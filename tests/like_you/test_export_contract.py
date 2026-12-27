@@ -273,3 +273,30 @@ def test_quote_plain_rebuilds_from_every_rule_quote() -> None:
     schema_text = (EXPORT_DIR / "SCHEMA.md").read_text(encoding="utf-8")
     for field in ("`rules.json[].quote_plain`", "`rules.json[].unit_in_quote`", "`rules.json[].is_alternative_pathway`"):
         assert field in schema_text
+
+
+def test_papers_screening_100_contract() -> None:
+    import re
+
+    p = DATA_DIR / "papers_screening_100.json"
+    raw = p.read_text(encoding="utf-8")
+    assert "\u2014" not in raw
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", raw)
+    data = json.loads(raw)
+    assert data["reading_label"] == "read by AI, not checked by a person"
+    assert data["seed"] == 20261230
+    assert data["sampling_frame_n"] == 700
+    assert data["sample_n"] == 100
+    assert len(data["trials"]) == 100
+    oc = data["outcome_counts"]
+    assert oc["no_main_results_paper_found"] + oc["paper_found_no_free_pmc_full_text"] + oc["pmc_full_text_read"] == 100
+    assert oc["pmc_full_text_read"] == 25
+    assert data["findings_among_pmc_readable"]["describes_not_enrolled_age_sex_or_race_direct"]["n"] == 25
+    assert data["findings_among_pmc_readable"]["describes_not_enrolled_age_sex_or_race_direct"]["k"] == 0
+    assert data["page_wording_rule"]["triggered_change_to_often"] is False
+    for row in data["trials"]:
+        if row["outcome_group"] == "pmc_full_text_read":
+            assert row["pmc_xml_sha256"] and len(row["pmc_xml_sha256"]) == 64
+            assert row["reading"] is not None
+        else:
+            assert row["reading"] is None

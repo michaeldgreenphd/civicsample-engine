@@ -20,8 +20,13 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
 
 - **Follow-up Part 4a (`PAPERS_PLAN.md`):** Pre-registered sampling frame (`700` main-HF studies), saved seed (`20261230`), PubMed + free PMC full-text rules, 3 mutually exclusive outcome groups, blind dual reading protocol, CI rule, and page-wording threshold before sampling or querying.
 
+- **Follow-up Part 4b (`papers_screening_100.json`, `PAPERS_FINDINGS.md`, `seed = 20261230`, `"read by AI, not checked by a person"`):**
+  - 100 main-HF trials split cleanly: `25` `pmc_full_text_read`, `30` `paper_found_no_free_pmc_full_text` (`28` no `PMCID`, `2` publisher-restricted `PMCID`), `45` `no_main_results_paper_found`.
+  - Among 25 readable free PMC papers: **`0/25`** (`0.0%`, 95% CI `0.0%` to `13.7%`) directly describe age/sex/race of non-enrolled people; **`0/25`** deducible; **`1/25`** (`NCT04737759`) qualitative unquantified remark only. Screened `10/25`, not-enrolled `12/25`, pre-enrollment reasons `11/25`, external supplement flow `2/25`.
+  - Blind A vs B agreed `24/25`–`25/25` (`96%`–`100%`); 3rd blind adjudicator settled 2 items. Full XML texts kept in session scratch only (per-article `pmc_xml_sha256` saved) so no in-text author names or journal articles enter git. Stopped `pmcoa.cgi` on HTTP `429` and used `ncbi_pmc_efetch` only at `1.2s` spacing.
+  - Free PMC sample over-represents smaller, US-only, non-industry studies (median `74` enrolled, `68.0%` US-only, `28.0%` industry) vs paywalled/restricted papers (`339.5` enrolled, `30.0%` US-only, `76.7%` industry).
+
 ## Next
-- **Part 4b:** Run `like_you/papers_screening.py` (`seed = 20261230`), strip author names/emails, dual blind read PMC full texts + adjudicator, write `papers_screening_100.json` and `PAPERS_FINDINGS.md`.
 - **Part 5:** `like_you/human_check.csv` (60 rows, blank human columns).
 - **Part 6:** Final `picture.html` rebuild with Part 4 findings, shipped `v1.3.0` error rates, parity tests, and 390/1280 screenshot inspection.
 - **Finish:** Independent Recounter, full `verify.md` checks, push to PR #147, reply/resolve 3 Codex threads, `@codex review`, verify CI green, `<250`-word report.
