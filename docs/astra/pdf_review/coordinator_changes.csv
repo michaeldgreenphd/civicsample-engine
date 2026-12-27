@@ -1,0 +1,12 @@
+submission_number,field,reader_rating,final_rating,reason
+K252571,race,partial,N,"Single source heading: a list under one heading counts for that field only, as both earlier readings coded K253595, K260667 and K253564 (Ethnicity heading: ethnicity Y, race N)."
+K252571,ethnicity,partial,Y,"Single source heading: a list under one heading counts for that field only, as both earlier readings coded K253595, K260667 and K253564 (Ethnicity heading: ethnicity Y, race N)."
+K260086,race,partial,Y,"Single source heading: a list under one heading counts for that field only, as both earlier readings coded K253595, K260667 and K253564 (Ethnicity heading: ethnicity Y, race N)."
+K260086,ethnicity,partial,N,"Single source heading: a list under one heading counts for that field only, as both earlier readings coded K253595, K260667 and K253564 (Ethnicity heading: ethnicity Y, race N)."
+K261835,ethnicity,Y,partial,"Coverage: categories leave subjects or a share unaccounted for, partial as in K253818 (race shares not totalling 100%)."
+K260055,sex,Y,partial,"Coverage: categories leave subjects or a share unaccounted for, partial as in K253818 (race shares not totalling 100%)."
+K261349,sex,Y,partial,"Cohorts: a validation on patient data has no demographics, so the distribution covers only some cohorts, partial as in K253148."
+K261349,age,Y,partial,"Cohorts: a validation on patient data has no demographics, so the distribution covers only some cohorts, partial as in K253148."
+K260008,sex,Y,partial,"Coverage: categories leave subjects or a share unaccounted for, partial as in K253818 (race shares not totalling 100%)."
+K253884,race,partial,N,"Single source heading: a list under one heading counts for that field only, as both earlier readings coded K253595, K260667 and K253564 (Ethnicity heading: ethnicity Y, race N)."
+K260898,race,partial,N,"Single source heading: a list under one heading counts for that field only, as both earlier readings coded K253595, K260667 and K253564 (Ethnicity heading: ethnicity Y, race N)."

@@ -1,0 +1,2 @@
+# For the optional review figures. The acquisition and tests do not import matplotlib.
+matplotlib>=3.8,<4

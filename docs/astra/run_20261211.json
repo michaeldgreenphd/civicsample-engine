@@ -1,0 +1,38 @@
+{
+  "pipeline_commit": "916e4441afcb3bc36aa2a62504fa55b91c3434f7",
+  "code_sha256": {
+    "fda_ai_update.py": "d0cbdf4595a672879e8f514aae5ce1a5d2158fef5dbd209cc76ad8d7953df401",
+    "fda_ai_documents.py": "fbbc97707bddfab1d1949d2d6adc99d025a1605b0c16ba5b264328e397f05467",
+    "inventory.py": "b6f868d86e1dfafbe14f3e87901b6edae986d7f8c4148519a7059d5ba358fdd5",
+    "documents.py": "f1098b69f823e7a2db7ff924df3a5ec5a45909adf99908136b6729fab9418311",
+    "acquire.py": "0d9f5d08a757247241b1aebd74258b7a6d026ef0cbfe725487aadc83a1ba2a1f",
+    "pdftext.py": "d31669cc6e32c3d30db55b5c5d5e36a75aa013e62312160816d15b22a3700e19"
+  },
+  "baseline_sample": 150,
+  "seed": 20261211,
+  "mode": "transcripts",
+  "source_url": "https://www.fda.gov/media/178541/download?attachment",
+  "page_url": null,
+  "downloaded_on": "2026-10-27",
+  "last_updated": "2026-09-04",
+  "update_label": "supplied from archive",
+  "sha256": "b1efeb680371f44cae574ae5a5aa548ac8a63391e6888a007b17177d17527880",
+  "source_rows": 1614,
+  "unique": 1614,
+  "baseline_sha256": "71a43ef2887d4960974957e6d7a826425b80188e2c3ec7328a9f82aa4ba619c3",
+  "baseline_unique": 1430,
+  "completed_sha256": [],
+  "absent_from_current": [
+    "DEN200030",
+    "K243042"
+  ],
+  "missing": 186,
+  "selected": 150,
+  "extracted_at": "2026-12-12T00:14:50+00:00",
+  "extractor": "archived text",
+  "duplicates": {},
+  "documents": {
+    "archived_text": 183,
+    "unavailable": 3
+  }
+}

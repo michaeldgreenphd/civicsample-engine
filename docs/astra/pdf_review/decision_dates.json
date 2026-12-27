@@ -1,0 +1,15 @@
+{
+  "earliest": "2026-07-01",
+  "latest": "2026-09-30",
+  "by_month": {
+    "2026-07": 37,
+    "2026-08": 24,
+    "2026-09": 34
+  },
+  "september_list_latest_decision": "2026-06-29",
+  "decided_on_or_before_september_list": [],
+  "letter_dates_read": 93,
+  "letter_differs_from_list": [
+    "K253794"
+  ]
+}

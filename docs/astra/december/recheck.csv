@@ -1,0 +1,30 @@
+submission_number,positives_checked,transcript_reopened,result
+K253779,0,Y,Bench testing and sample MRI images. No clinical study.
+K253770,0,N,No transcript. Coding blank and reason recorded.
+K261668,0,N,No transcript. Coding blank and reason recorded.
+K260378,1,Y,"p. 10. Adult and pediatric results for 6,246 radiographs. Reader studies separate."
+K252953,0,Y,Separate dental cohorts. Sex and age comparisons give no named groups.
+DEN250014,4,Y,pp. 7–8. 857 patients. Combined categories and corrupt totals flagged. First age label unclear.
+K252261,0,Y,Separate registration and segmentation tests. Age threshold applies to intended use.
+K260303,0,N,No transcript. Coding blank and reason recorded.
+K260844,2,Y,pp. 7–8. Valves and Heart AI separate. Conflicting Heart labels. Countries only.
+K251901,0,Y,Uncoded. Garbled transcript without reliable page markers.
+K260190,0,Y,One additional US clinic. Adult indication only.
+K253690,0,Y,Uncoded. 342 test images. Age range lacks clear cohort and page.
+K252190,3,Y,p. 8. 136 cases. Race includes 32 unknown. Training and predicate excluded.
+K261349,0,N,No transcript. Coding blank and reason recorded.
+K251306,2,Y,p. 6. 175 standalone cases. Race and ethnicity unavailable.
+K260724,3,Y,pp. 2–3. Counts refer to 806 polyps. Sex continues on p. 3.
+P250029,0,N,No transcript. Coding blank and reason recorded.
+K253699,0,N,No transcript. Coding blank and reason recorded.
+K253030,0,Y,Clinical data report skin tone only. Age groups describe intended use.
+K253720,2,Y,p. 10. EF pool of 68. Flag separate Echo test of 50 on p. 14 and differing Auto OB counts on pp. 15–16.
+K260524,3,Y,p. 10. Five separate cohorts. Source ethnicity heading preserved. Table 10 age conflict.
+K261517,0,N,No transcript. Coding blank and reason recorded.
+K252228,2,Y,p. 20. 300 samples from adult males. Unique donor count unknown.
+K260324,2,Y,p. 12. 89 validation cases. Geographic proxies excluded.
+K260973,0,N,No transcript. Coding blank and reason recorded.
+K260851,0,N,No transcript. Coding blank and reason recorded.
+K260419,0,Y,Section 10 states no clinical testing.
+K251200,0,Y,Nonclinical update. Age threshold applies to indication.
+K251218,4,Y,p. 11. SafeBeat demographics separate from 100 CSE recordings. Combined race and ethnicity.

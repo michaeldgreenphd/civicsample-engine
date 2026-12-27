@@ -1,0 +1,58 @@
+sample,submission_number,positives_checked,result,corrections
+remaining36,K252018,4,Summary p. 7 and subsequent cohorts list categories without counts. Combined race and ethnicity.,0
+remaining36,K251195,2,"Summary p. 7, Tables 3 and 4. Both distributions cover 544 cases.",0
+remaining36,K252091,2,Summary 6 of 6. Age includes 38% unknown. Gender describes 63 participants.,0
+remaining36,K252634,0,Summary 13 of 14 pools development and evaluation. External cohort held out of reporting rates.,0
+new186,K260166,0,No positive fields.,0
+new186,K260113,3,Verified ACS on p. 14. Separate algorithm cohorts retained.,0
+new186,K260780,0,No positive fields.,0
+new186,K252237,2,Verified both AI test cohorts on p. 10. Wearable study separate.,0
+new186,K252421,0,No positive fields.,0
+new186,K243349,2,Verified validation percentages and unknowns on p. 5.,0
+new186,K253686,0,No positive fields.,0
+new186,K261405,0,No positive fields.,0
+new186,K253057,2,Verified WMH counts and qualitative follow-up balance on p. 11.,0
+new186,K252953,0,No positive fields.,0
+new186,DEN250014,4,Verified main cohort on pp. 7–8. Illegible age band and corrupt combined total flagged.,0
+new186,K251200,0,No positive fields.,0
+new186,K260032,3,Verified 64 independent subjects on p. 8.,0
+new186,K260419,0,No positive fields.,0
+new186,P130020/S005,0,No positives. Supplement unavailable. No parent substituted.,0
+new186,K260524,3,"Verified DeepMAC on p. 10 and distinct cohorts on pp. 11, 13, 15 and 17.",0
+new186,DEN250057,4,Verified selected shares on p. 3. 119 applies to agreement analysis.,0
+new186,K252538,1,Verified testing population statement on p. 9. No observed distribution.,0
+new186,K252148,3,Verified participant age and ethnicity on p. 5 and race continuation on p. 6.,0
+blind336,K232899,2,Supported on p. 15 for 414 CT cases. Age counts do not reconcile as noted. MR data on p. 12.,0
+blind336,K163694,0,Reopened. No positive citations.,0
+blind336,K243617,0,Reopened. No positive citations.,0
+blind336,K260167,0,Reopened. No positive citations.,0
+blind336,K253801,4,"Supported on p. 4 for 25,525 validation records. Source combines race and ethnicity.",0
+blind336,K252190,3,Supported on p. 8 for 136 cases with 360 lesions.,0
+blind336,K202928,0,Reopened. No positive citations.,0
+blind336,K232250,0,Reopened. No positive citations.,0
+blind336,K254207,0,Reopened. No positive citations.,0
+blind336,K233211,0,Reopened. No positive citations.,0
+blind336,K250484,0,Reopened. No positive citations.,0
+blind336,K253057,2,Supported on p. 11 for 100 WMH subjects and qualitative follow-up data for 165 subjects.,0
+blind336,K221314,2,Supported on pp. 5–6 for 383 M1-LVO cases.,0
+blind336,K200750,0,Reopened. No positive citations.,0
+blind336,K213275,0,Reopened. No positive citations. Cohort evidence lacks a printed page label and remains unrated.,0
+blind336,K232156,2,Supported on pp. 5–6 for 102 scans including the 88 standalone cases. Supplemental cases excluded.,0
+blind336,K261713,0,Reopened. No positive citations. Cohort evidence lacks a printed page label and remains unrated.,0
+blind336,K202229,0,Reopened. No positive citations.,0
+blind336,K211678,0,Reopened. No positive citations.,0
+blind336,DEN230003,4,"Supported in Table 9 on p. 9 for 3,196 testing cases. Subgroup counts confirm garbled percentage rows.",0
+blind336,K211161,0,Reopened. No positive citations.,0
+blind336,K261405,0,Reopened. No positive citations.,0
+blind336,K222884,2,Supported on p. 6 for LVO subgroups. Denominators vary by field.,0
+blind336,K260724,3,Supported on pp. 2–3 for 806 polyps in a 252-video test set. Sex quote crosses the footer.,0
+blind336,K253689,2,Supported on pp. 9–10. Both quotes appear on p. 9. EVC corroboration appears on p. 10.,0
+blind336,K222970,0,Reopened. No positive citations.,0
+blind336,K254131,4,Supported on p. 4 for 850 FFDM and 925 DBT images. Table 1 reports many unknowns.,0
+blind336,K252360,4,"Supported on pp. 5–6 for 21,066 clinical records. Separate test subset lacks a distribution.",0
+blind336,K213886,0,Reopened. No positive citations.,0
+blind336,K253502,2,Supported on p. 5 for the 954-image test set.,0
+blind336,K253930,0,Reopened. No positive citations. Cohort evidence lacks a printed page label and remains unrated.,0
+blind336,K253686,0,Reopened. No positive citations.,0
+blind336,K253413,0,Reopened. No positive citations.,0
+blind336,K142512,0,Reopened. No positive citations.,0
