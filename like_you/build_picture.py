@@ -946,7 +946,7 @@ const DATA = __PAYLOAD_JSON__;
       const rp = document.createElement("p");
       rp.style.margin = "4px 0";
       const uRaw = (res.rule.uq !== null && res.rule.uq !== undefined)
-        ? String(res.rule.uq).replace(/\\\\([<>\\^\\*])/g, "$1")
+        ? String(res.rule.uq).replace(/\\\\/g, "")
         : "no unit written in quote";
       const limTxt = res.rule.op === "between" && res.rule.hi !== null && res.rule.hi !== undefined
         ? res.rule.lo + " to " + res.rule.hi
@@ -1391,7 +1391,8 @@ def build_picture() -> Path:
         f"Missing data across all views: {n_desc} of {len(posted_ta)} studies directly describe "
         "the age, sex, or race of people turned away before enrollment in ClinicalTrials.gov flow notes "
         "(1 study, NCT01375673, lets you deduce 15 screened women were not enrolled when combined with its baseline table). "
-        "Site screening logs or published papers may hold more."
+        "In a random check of 100 main heart failure studies, 0 of 25 readable free PubMed Central papers directly described "
+        "who was turned away (1 had an unquantified remark without counts; 30 papers had no free PMC full text and 45 had no main results paper found)."
     )
 
     fetch_date = run_meta.get("raw_fetch_date", "2026-12-26")
@@ -1405,25 +1406,26 @@ def build_picture() -> Path:
         f"studies with posted results at pinned cohort extraction {extracted}. "
         "US-only comparison benchmarks: CDC NHANES 2011 to 2023 self-reported heart failure (excludes nursing homes)."
     )
-    val60 = (run_meta.get("rule_error_rates") or {}).get("validation_60") or {}
-    if val60:
-        eg = val60.get("egfr", {}).get("trial_error", {})
-        lv = val60.get("lvef", {}).get("trial_error", {})
-        ag_e = val60.get("age", {}).get("trial_error", {})
-        pt = val60.get("potassium", {}).get("trial_error", {})
-        tw_e = val60.get("time_window", {}).get("trial_error", {})
+    ship60 = (run_meta.get("rule_error_rates") or {}).get("shipped_validation_60") or {}
+    if ship60:
+        def _e60(m: str) -> str:
+            blk = ship60.get(m, {})
+            all60 = blk.get("all_60_trials", {}).get("trial_error", {})
+            tlim = blk.get("among_true_limit_studies", {}).get("trial_error", {})
+            return f"{all60.get('k', '?')}/{all60.get('n', '?')} ({tlim.get('k', '?')}/{tlim.get('n', '?')} with limit)"
+
         err_bits = (
-            f"60-trial blind validation error rates: eGFR {eg.get('k', '?')}/{eg.get('n', '?')}, "
-            f"CrCl {val60.get('creatinine_clearance', {}).get('trial_error', {}).get('k', '?')}/60, "
-            f"potassium {pt.get('k', '?')}/{pt.get('n', '?')}, age {ag_e.get('k', '?')}/{ag_e.get('n', '?')}, "
-            f"LVEF {lv.get('k', '?')}/{lv.get('n', '?')}, time windows {tw_e.get('k', '?')}/{tw_e.get('n', '?')}. "
+            "60-trial blind audit of shipped v1.3.0 (all 60; among studies with a limit): "
+            f"eGFR {_e60('egfr')}, CrCl {_e60('creatinine_clearance')}, potassium {_e60('potassium')}, "
+            f"LVEF {_e60('lvef')}, age {_e60('age')}, SBP {_e60('sbp')}, DBP {_e60('dbp')}, "
+            f"language {_e60('language')}; time windows not reliable, don't use (21/60 prior check). "
         )
     else:
         err_bits = ""
     footer_audit = (
         "Entry rules were read by software and checked against a blind AI-read sample (not checked by a person trial by trial). "
         + err_bits
-        + "Participant flow notes were read by AI, not checked by a person."
+        + "Participant flow notes and PMC papers were read by AI, not checked by a person."
     )
 
     payload = {

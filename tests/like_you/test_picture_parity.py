@@ -43,14 +43,30 @@ def test_picture_js_classifier_matches_python_across_all_830_trials() -> None:
     tp_by_id = {r["nct_id"]: r for r in took_part}
 
     queries = [
+        ("kidney", 15),
+        ("kidney", 20),
         ("kidney", 23),
         ("kidney", 25),
         ("kidney", 29),
+        ("kidney", 30),
+        ("kidney", 45),
         ("kidney", 60),
+        ("kidney", 75),
+        ("lvef", 10),
+        ("lvef", 20),
+        ("lvef", 25),
+        ("lvef", 32),
+        ("lvef", 38),
+        ("lvef", 45),
+        ("lvef", 55),
+        ("potassium", 3.2),
+        ("potassium", 4.6),
+        ("potassium", 5.3),
+        ("age", 18),
+        ("age", 65),
         ("age", 78),
         ("sex", "female"),
         ("sex", "male"),
-        ("lvef", 32),
         ("race", "black_african_american"),
         ("ethnicity", "hispanic_latino"),
     ]
@@ -87,3 +103,34 @@ def test_picture_js_classifier_matches_python_across_all_830_trials() -> None:
         if py_states != js_out[nct]:
             mismatches.append((nct, py_states, js_out[nct]))
     assert not mismatches, f"JS/Python parity mismatches (first 5): {mismatches[:5]}"
+
+
+def test_picture_detail_shows_unit_as_written_without_backslashes() -> None:
+    html = PICTURE_HTML.read_text(encoding="utf-8")
+    m = re.search(r"<script>\s*(const DATA = .*?)\s*</script>", html, re.DOTALL)
+    assert m is not None
+    js_src = m.group(1)
+    assert "replace(/\\\\/g, \"\")" in js_src
+    # Test NCT03334188 (mL/min without 1.73) and NCT02769351 (mL without 1.73) render without 1.73 or backslashes.
+    node_script = (
+        "const noop = () => {};\n"
+        "const makeEl = () => ({ style: {}, dataset: {}, classList: { add: noop, remove: noop, toggle: noop }, "
+        "setAttribute: noop, getAttribute: () => 'false', addEventListener: noop, appendChild: noop, textContent: '', clientWidth: 800, hidden: false });\n"
+        "global.window = { addEventListener: noop };\n"
+        "global.document = { getElementById: makeEl, createElement: makeEl, querySelector: makeEl, querySelectorAll: () => [] };\n"
+        + js_src
+        + "\nconst check = ['NCT03334188', 'NCT02769351'].map(id => {\n"
+        "  const t = DATA.trials.find(x => x.nct === id);\n"
+        "  const r = window.__LIKE_YOU_CLASSIFY(t, 'kidney', 10);\n"
+        "  return { id, state: r.state, uq: r.rule && r.rule.uq, quote: r.quote };\n"
+        "});\nprocess.stdout.write(JSON.stringify(check));\n"
+    )
+    proc = subprocess.run(["node", "-"], input=node_script, capture_output=True, text=True, check=True)
+    res = json.loads(proc.stdout)
+    for item in res:
+        assert item["state"] == "RULE", item
+        assert item["uq"] and "1.73" not in item["uq"], item
+    # Also ensure picture gap line references Part 4 PMC paper check and footer cites shipped v1.3.0 audit.
+    assert "25 readable free PubMed Central papers" in html
+    assert "shipped v1.3.0" in html
+    assert "time windows not reliable" in html

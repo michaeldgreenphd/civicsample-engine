@@ -29,9 +29,13 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
 - **Follow-up Part 5 (`like_you/human_check.csv`, `seed = 20261231`):**
   - Built 60-row review sheet (`25` kidney, `15` LVEF, `10` potassium, `10` blood pressure) via `like_you/build_human_check.py`, using `unit_in_quote` as written (or `"with no unit written in the quote"`, never assuming `1.73`) and leaving all 4 human columns strictly blank.
 
+- **Follow-up Part 6 (`picture.html` rebuilt, parity & screenshots verified):**
+  - Updated `like_you/build_picture.py` (`uRaw` backslash strip simplified, gap line cites Part 4 `0 of 25` readable free PMC papers, footer cites shipped `v1.3.0` 60-study blind audit rates and `time windows not reliable, don't use`).
+  - Rebuilt `like_you/picture.html` (`1,776,848` bytes, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written check (`38/38` `tests/like_you` pass).
+  - Inspected real Playwright screenshots at `390px` and `1280px` (`scrollWidth == innerWidth`, `0` console/page errors, `NCT03334188` displays `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes).
+
 ## Next
-- **Part 6:** Final `picture.html` rebuild with Part 4 findings, shipped `v1.3.0` error rates, parity tests, and 390/1280 screenshot inspection.
-- **Finish:** Independent Recounter, full `verify.md` checks, push to PR #147, reply/resolve 3 Codex threads, `@codex review`, verify CI green, `<250`-word report.
+- **Finish:** Polish `build_human_check.py` trailing `(`, restore `/tmp/plan_part0_check/outcomes_index.json` for active holdout check, add `papers_screening_100` and `human_check_csv` to `run.json`, update `VERIFICATION.md`/`PLAN.md`/`STATE.md`, run fresh Independent Recounter, full `verify.md` checks, push to PR #147, reply/resolve 3 Codex threads, `@codex review`, verify CI green, `<250`-word report.
 
 ## Open Questions / Needs Owner
 - Human review of AI-read rules (using `like_you/human_check.csv` once built in Part 5) and participant flow notes remains pending.
