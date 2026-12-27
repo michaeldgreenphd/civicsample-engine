@@ -24,7 +24,7 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 - Added `unit_in_quote` (exact substring of `quote` or `null`) and `is_alternative_pathway`; never assumes `1.73` or any missing unit (`0` assumed `1.73` units across `4,622` rules). In `v1.3.0`, the `230` `egfr` rows break down cleanly into `164` with `1.73` in `unit_in_quote`, `53` non-null without `1.73`, and `13` with `unit_in_quote: null` (`66` total lacking `1.73`).
 - Marked all 5 diuretic/dialysis-only trials (`NCT00531661`, `NCT02279888`, `NCT02954341`, `NCT03237858`, `NCT03387813`) conditional (`CAN'T TELL`), excluded RVEF (`NCT00751972`, `NCT01966458`), fixed compound `AND` exclusions in both orderings (`NCT03300427`, `NCT04153136`), and fixed mandatory `must_have` conjunction evaluation (`NCT01381172` `lvef=20 -> RULE`).
 - Full before-and-after diff of all `149` changed, added, or removed kidney and potassium rows vs `97c675f`: [KIDNEY_FIXES.md](KIDNEY_FIXES.md).
-- **Corrected `kidney = 23` count:** `830` posted studies give **`140` `RULE`**, **`180` `CAN'T TELL`**, **`510` `NOT REPORTED`** (`9` left `RULE`, `4` entered `RULE` vs `145` prior). `700` main-HF studies give **`133` `RULE`**, **`157` `CAN'T TELL`**, **`410` `NOT REPORTED`**.
+- **Corrected `kidney = 23` count:** after Part 1 (`rules_reader.py` v1.3.0), `830` posted studies gave `140` `RULE`, `180` `CAN'T TELL`, `510` `NOT REPORTED` (`133` / `157` / `410` on `700` main-HF). After adding the unit-compatibility guard in `classifier.py` and `build_picture.py` (routing `6` posted studies with dimensionally distinct eGFR units to `CAN'T TELL` without editing frozen `rules_reader.py`), `830` posted studies give **`138` `RULE`**, **`186` `CAN'T TELL`**, **`506` `NOT REPORTED`** (`2` moved `RULE -> CAN'T TELL`: `NCT02173548`, `NCT02256345`; `4` moved `NOT REPORTED -> CAN'T TELL`: `NCT01102140`, `NCT02606253`, `NCT02769351`, `NCT03318809`). `700` main-HF studies give **`131` `RULE`**, **`162` `CAN'T TELL`**, **`407` `NOT REPORTED`**.
 
 ## Part 2: Entry Rules (`rules.json`) and Shipped `v1.3.0` Blind Audit
 
@@ -47,7 +47,7 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 | `sbp` | 9/60 (15.0%, 7.1% to 26.6%) | 4 / 0 / 5 (`9`, `5`) | 8/60 | 9/20 (45.0%, 23.1% to 68.5%) | 9/20 (45.0%) |
 
 - Prior validation (`rule_audit_60_validation.json`, `v1.1.0`, `seed = 20261227`) flagged `time_window` at **`21/60` (`35.0%`, 95% CI `23.1%` to `48.4%`)**; marked `"not reliable, don't use"` in `SCHEMA.md` and `run.json`.
-- `rules_reader.py` v1.3.0 was kept frozen after scoring, so `rule_audit_60_shipped.json` covers the exact shipped code. Known weaknesses documented rather than patched post-test: `sbp` (`NCT04435626` missed `>= 180` mmHg; `NCT01953874`/`NCT03505788` polarity bugs; `NCT03717194` DBP misread as SBP; `NCT04531280` risk-score components) and `language` (`NCT05708846` 11-language double negation; `NCT02819973` generic language barriers).
+- `rules_reader.py` v1.3.0 was kept frozen after scoring, so `rule_audit_60_shipped.json` covers the exact shipped code. Known weaknesses documented rather than patched post-test: `sbp` (`NCT04435626` missed `>= 180` mmHg; `NCT01953874`/`NCT03505788` polarity bugs; `NCT03717194` DBP misread as SBP; `NCT04531280` risk-score components), `language` (`NCT05708846` 11-language double negation; `NCT02819973` generic language barriers), and `_PRIOR_HISTORY_RE` over-matching measurement-recency clauses (`NCT01420393` `lvef > 45%` alternative branch marked conditional with note `"previous 12 months or preserved LV function ("`, and `NCT05492500` `lvef < 50%` marked conditional with note `"prior 12 months is not required in situations where"`; neither trial is in `rule_audit_60_shipped.json`).
 
 ## Part 3 & Part 4: Participation, Registry Flow, and 100 Main-HF Papers
 
@@ -64,29 +64,31 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 - Built by `like_you/build_human_check.py` (`seed = 20261231`, `60` rows: `25` kidney, `15` `lvef`, `10` `potassium`, `10` BP; `17,217` bytes, SHA-256 `6d7b8197fe240495bbeaccec0149046d3c9291ced9da43e11fa22c58faaf2d42`).
 - Uses `unit_in_quote` as written (or `"with no unit written in the quote"`, never assuming `1.73`). All 4 human columns (`right_or_wrong`, `the_correct_value`, `who_checked`, `date`) are strictly blank.
 
-## Part 5 (`place_trial` across 830 Posted Trials, `v1.3.0`)
+## Part 5 (`place_trial` across 830 Posted Trials, `v1.3.0` + unit-compatibility guard)
 
 | Query | TOOK PART | RULE | FEW | NOT REPORTED | CAN'T TELL | FINEARTS-HF (`NCT04435626`) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | woman (`sex=female`) | 620 | 4 | 188 | 12 | 6 | TOOK PART |
 | age 78 (`age=78`) | 169 | 65 | 61 | 527 | 8 | NOT REPORTED |
 | LVEF 32 (`lvef=32`) | 0 | 106 | 0 | 716 | 8 | RULE |
-| kidney 23 (`kidney=23`) | 0 | 140 | 0 | 510 | 180 | RULE |
-| kidney 25 (`kidney=25`) | 0 | 120 | 0 | 530 | 180 | NOT REPORTED |
-| kidney 29 (`kidney=29`) | 0 | 119 | 0 | 531 | 180 | NOT REPORTED |
-| kidney 30 (`kidney=30`) | 0 | 29 | 0 | 620 | 181 | NOT REPORTED |
-| kidney 45 (`kidney=45`) | 0 | 4 | 0 | 645 | 181 | NOT REPORTED |
-| kidney 60 (`kidney=60`) | 0 | 7 | 0 | 643 | 180 | NOT REPORTED |
-| potassium 4.6 (`potassium=4.6`) | 0 | 1 | 0 | 828 | 1 | NOT REPORTED |
-| potassium 4.7 (`potassium=4.7`) | 0 | 1 | 0 | 828 | 1 | NOT REPORTED |
+| kidney 23 (`kidney=23`) | 0 | 138 | 0 | 506 | 186 | RULE |
+| kidney 25 (`kidney=25`) | 0 | 118 | 0 | 526 | 186 | NOT REPORTED |
+| kidney 29 (`kidney=29`) | 0 | 117 | 0 | 527 | 186 | NOT REPORTED |
+| kidney 30 (`kidney=30`) | 0 | 28 | 0 | 615 | 187 | NOT REPORTED |
+| kidney 45 (`kidney=45`) | 0 | 3 | 0 | 640 | 187 | NOT REPORTED |
+| kidney 60 (`kidney=60`) | 0 | 5 | 0 | 639 | 186 | NOT REPORTED |
+| potassium 4.6 (`potassium=4.6`) | 0 | 1 | 0 | 822 | 7 | NOT REPORTED |
+| potassium 4.7 (`potassium=4.7`) | 0 | 1 | 0 | 822 | 7 | NOT REPORTED |
 | Black (`race=black_african_american`) | 377 | 0 | 60 | 357 | 36 | TOOK PART |
 | Hispanic (`ethnicity=hispanic_latino`) | 179 | 0 | 63 | 571 | 17 | NOT REPORTED |
 | Not Hispanic (`ethnicity=not_hispanic_latino`) | 246 | 0 | 0 | 581 | 3 | NOT REPORTED |
 
+- Unit-compatibility guard (`classifier.py` and `build_picture.py`, leaving `rules_reader.py` frozen): routes dimensionally distinct or ambiguous units (`egfr`: `cc/hr`, `mL/kg*min`, `mL/min/m2`, `mL`, `mg/min/1.73m2` across `6` posted studies; `potassium`: `mEq/dL` across `6` posted studies) to `CAN'T TELL` instead of numeric comparison.
+
 ## Part 6 & Part 7: NHANES and `picture.html`
 
 - NHANES 2011 to 2023 (race-free 2021 CKD-EPI, self-reported `MCQ160B == 1`, excludes nursing homes, age top-coded at 80; valid eGFR `n = 1,028`): `<20`: `1.9%` (`1.0%` to `3.3%`), `<25`: `3.2%` (`2.1%` to `4.7%`), `<30`: `5.2%` (`3.9%` to `6.7%`), `<45`: `16.0%` (`13.7%` to `18.6%`), `<60`: `32.7%` (`29.7%` to `35.8%`). Validated against Walther et al. (2022) (`n = 39,156`).
-- `like_you/picture.html` (`1,776,848` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes); Playwright screenshots verified at `390px` and `1280px` with `scrollWidth == innerWidth` and `0` console/page errors.
+- `like_you/picture.html` (`1,778,751` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes; `NCT02769351` and `NCT02173548` return `CAN'T TELL`); Playwright screenshots were inspected prior to the unit-guard logic patch (layout and CSS are unchanged).
 
 ## What Was Not Checked
 
@@ -94,3 +96,4 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 - Thirty paywalled/publisher-restricted primary papers and embedded CONSORT figure images / external supplementary PDFs in PMC were not read.
 - Local `.venv` ran Python `3.12.16` (CI targets Python `3.11`) and Node `v22.23.5`.
 - No connected `clinical-trial-populations` site build rehearsal was run because this branch changes only `like_you/` and `tests/like_you/`.
+- Playwright screenshots were not re-captured after the unit-guard patch because only JavaScript classification logic changed (Node parity tests re-verified every placement).

@@ -668,15 +668,33 @@ const DATA = {"meta":{"main_hf_count":700,"gap_line":"Missing data across all vi
       sbp: "sbp",
       dbp: "dbp"
     };
+    const COMPAT_UNITS = {
+      egfr: ["ml/min/1.73m2", "ml/min/1.732m2", "ml/min"],
+      creatinine_clearance: ["ml/min", "cc/min"],
+      potassium: ["mmol/l", "meq/l"],
+      lvef: ["%"],
+      sbp: ["mmhg"],
+      dbp: ["mmhg"],
+      age: ["years", "year", "months", "month", "mo", "weeks", "week", "wk", "days", "day"]
+    };
+    function isCompatibleUnit(measure, unit) {
+      if (unit === null || unit === undefined || String(unit).trim() === "") return true;
+      const allowed = COMPAT_UNITS[measure];
+      if (!allowed) return true;
+      return allowed.indexOf(String(unit).trim().toLowerCase()) !== -1;
+    }
+
     if (labMap[ch]) {
       const m = labMap[ch];
       const numVal = Number(value);
       const exact = t.ru.filter(function (r) { return r.m === m; });
-      const excl = findExcludingRule(exact, numVal, false);
+      const compat = exact.filter(function (r) { return isCompatibleUnit(m, r.u); });
+      const incompat = exact.filter(function (r) { return !isCompatibleUnit(m, r.u); });
+      const excl = findExcludingRule(compat, numVal, false);
       if (excl) {
         return { state: "RULE", detail: "excluded by posted rule", quote: excl.q, rule: excl };
       }
-      const condHit = findTriggeredConditionalRule(exact, numVal, false);
+      const condHit = findTriggeredConditionalRule(compat, numVal, false);
       if (condHit) {
         return {
           state: "CAN'T TELL",
@@ -686,7 +704,18 @@ const DATA = {"meta":{"main_hf_count":700,"gap_line":"Missing data across all vi
           note: "Conditional rule (" + (condHit.cn || "extra condition") + "): cannot tell from this characteristic alone."
         };
       }
-      const uncondExact = exact.filter(function (r) { return !r.c; });
+      if (incompat.length > 0) {
+        const bad = incompat[0];
+        const badUnit = (bad.uq !== null && bad.uq !== undefined) ? bad.uq : bad.u;
+        return {
+          state: "CAN'T TELL",
+          detail: "rule unit is incompatible or ambiguous",
+          quote: bad.q,
+          rule: bad,
+          note: "Posted rule uses unit '" + badUnit + "', which cannot be compared directly with this input."
+        };
+      }
+      const uncondExact = compat.filter(function (r) { return !r.c; });
       if (ch === "kidney" && uncondExact.length === 0) {
         const crcl = t.ru.filter(function (r) { return r.m === "creatinine_clearance" && !r.c; });
         if (crcl.length > 0) {
@@ -706,7 +735,7 @@ const DATA = {"meta":{"main_hf_count":700,"gap_line":"Missing data across all vi
           };
         }
       }
-      const hasCond = exact.some(function (r) { return r.c; });
+      const hasCond = compat.some(function (r) { return r.c; });
       return {
         state: "NOT REPORTED",
         detail: "allowed, number not reported",
@@ -718,7 +747,9 @@ const DATA = {"meta":{"main_hf_count":700,"gap_line":"Missing data across all vi
     if (ch === "age") {
       const ageVal = Number(value);
       const ageRules = t.ru.filter(function (r) { return r.m === "age"; });
-      const exclAge = findExcludingRule(ageRules, ageVal, true);
+      const compatAge = ageRules.filter(function (r) { return isCompatibleUnit("age", r.u); });
+      const incompatAge = ageRules.filter(function (r) { return !isCompatibleUnit("age", r.u); });
+      const exclAge = findExcludingRule(compatAge, ageVal, true);
       if (exclAge) {
         return { state: "RULE", detail: "excluded by posted age rule", quote: exclAge.q, rule: exclAge };
       }
@@ -728,7 +759,7 @@ const DATA = {"meta":{"main_hf_count":700,"gap_line":"Missing data across all vi
       if (t.mx !== null && ageVal > t.mx) {
         return { state: "RULE", detail: "excluded by posted maximum age", quote: "maximumAge: " + t.mx_raw };
       }
-      const condAge = findTriggeredConditionalRule(ageRules, ageVal, true);
+      const condAge = findTriggeredConditionalRule(compatAge, ageVal, true);
       if (condAge) {
         return {
           state: "CAN'T TELL",
@@ -736,6 +767,17 @@ const DATA = {"meta":{"main_hf_count":700,"gap_line":"Missing data across all vi
           quote: condAge.q,
           rule: condAge,
           note: "Conditional age rule (" + (condAge.cn || "extra condition") + "): cannot tell from age alone."
+        };
+      }
+      if (incompatAge.length > 0) {
+        const badAge = incompatAge[0];
+        const badAgeUnit = (badAge.uq !== null && badAge.uq !== undefined) ? badAge.uq : badAge.u;
+        return {
+          state: "CAN'T TELL",
+          detail: "rule unit is incompatible or ambiguous",
+          quote: badAge.q,
+          rule: badAge,
+          note: "Posted rule uses unit '" + badAgeUnit + "', which cannot be compared directly with age in years."
         };
       }
       if (!t.ag || !t.ag.cat) {

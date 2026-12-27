@@ -193,3 +193,35 @@ def test_zero_unsatisfiable_trial_characteristic_pairs_in_cohort() -> None:
             if all(place_trial(bundle, ch, v)["state"] == "RULE" for v in vals):
                 unsat.append((nct, ch))
     assert not unsat, f"Unsatisfiable (trial, characteristic) pairs remain: {unsat}"
+
+
+def test_incompatible_lab_units_return_cant_tell() -> None:
+    trials = {t["nct_id"]: t for t in json.loads((EXPORT_DIR / "trials.json").read_text(encoding="utf-8"))}
+    rules_by_id: dict[str, list[dict]] = {}
+    for r in json.loads((EXPORT_DIR / "rules.json").read_text(encoding="utf-8")):
+        rules_by_id.setdefault(r["nct_id"], []).append(r)
+    tp_by_id = {r["nct_id"]: r for r in json.loads((EXPORT_DIR / "took_part.json").read_text(encoding="utf-8"))}
+
+    def _bundle(nct: str) -> dict:
+        return {
+            "trial": trials[nct],
+            "rules": rules_by_id.get(nct, []),
+            "took_part": tp_by_id[nct],
+            "has_qualitative_renal_exclusion": trials[nct].get("has_qualitative_renal_exclusion", False),
+        }
+
+    for nct, ch, val in (
+        ("NCT02173548", "kidney", 23.0),
+        ("NCT02256345", "kidney", 23.0),
+        ("NCT02769351", "kidney", 10.0),
+        ("NCT00387621", "potassium", 4.6),
+        ("NCT00387621", "potassium", 5.3),
+    ):
+        res = place_trial(_bundle(nct), ch, val)
+        assert res["state"] == "CAN'T TELL", f"{nct} {ch}={val} returned {res['state']}"
+        assert res["detail_label"] == "rule unit is incompatible or ambiguous"
+
+    # Explicit eGFR mL/min shorthand without 1.73 remains comparable (displays unit_in_quote as written).
+    res_ok = place_trial(_bundle("NCT03334188"), "kidney", 10.0)
+    assert res_ok["state"] == "RULE"
+    assert res_ok["rule_unit"] == "mL/min"

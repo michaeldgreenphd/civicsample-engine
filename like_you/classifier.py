@@ -124,6 +124,32 @@ def _norm_rule_limits(rule: dict[str, Any], *, is_age: bool) -> tuple[float | No
     return lo, hi
 
 
+# Compatible unit sets (case-insensitive) for direct numeric comparison.
+# For eGFR, "mL/min" and None on explicit eGFR rules are retained as 1:1 clinical shorthand
+# per Part 1a/Part 6 (displaying unit_in_quote verbatim without assuming 1.73), while
+# dimensionally distinct units (for example mL/kg*min, mL/min/m2, cc/hr, mL, mg/min/1.73m2)
+# and potassium "mEq/dL" (10x concentration difference) are routed to CAN'T TELL.
+_COMPATIBLE_UNITS: dict[str, frozenset[str]] = {
+    "egfr": frozenset({"ml/min/1.73m2", "ml/min/1.732m2", "ml/min"}),
+    "creatinine_clearance": frozenset({"ml/min", "cc/min"}),
+    "potassium": frozenset({"mmol/l", "meq/l"}),
+    "lvef": frozenset({"%"}),
+    "sbp": frozenset({"mmhg"}),
+    "dbp": frozenset({"mmhg"}),
+    "age": frozenset({"years", "year", "months", "month", "mo", "weeks", "week", "wk", "days", "day"}),
+}
+
+
+def _is_compatible_unit(measure: str, unit: Any) -> bool:
+    """Return True iff `unit` is absent or directly comparable for `measure`."""
+    if unit is None or str(unit).strip() == "":
+        return True
+    allowed = _COMPATIBLE_UNITS.get(measure)
+    if allowed is None:
+        return True
+    return str(unit).strip().lower() in allowed
+
+
 def _rule_excludes(rule: dict[str, Any], value: float, *, is_age: bool = False) -> bool:
     """Return True iff an unconditional numeric rule excludes `value`."""
     if rule.get("is_conditional_or_alternative"):
@@ -404,7 +430,9 @@ def place_trial(
         num_val = float(value)
         rule_measure = _CHAR_TO_RULE_MEASURE[characteristic]
         exact_rules = [r for r in rules if r.get("measure") == rule_measure]
-        excl_rule = _find_excluding_rule(exact_rules, num_val, is_age=False)
+        compat_rules = [r for r in exact_rules if _is_compatible_unit(rule_measure, r.get("unit"))]
+        incompat_rules = [r for r in exact_rules if not _is_compatible_unit(rule_measure, r.get("unit"))]
+        excl_rule = _find_excluding_rule(compat_rules, num_val, is_age=False)
         if excl_rule is not None:
             r_unit = excl_rule.get("unit_in_quote") if excl_rule.get("unit_in_quote") is not None else excl_rule.get("unit")
             base.update({
@@ -420,7 +448,7 @@ def place_trial(
             return base
 
         # Conditional rules triggered by this value return CAN'T TELL rather than RULE or NOT REPORTED.
-        cond_hit = _find_triggered_conditional_rule(exact_rules, num_val, is_age=False)
+        cond_hit = _find_triggered_conditional_rule(compat_rules, num_val, is_age=False)
         if cond_hit is not None:
             c_unit = cond_hit.get("unit_in_quote") if cond_hit.get("unit_in_quote") is not None else cond_hit.get("unit")
             base.update({
@@ -438,9 +466,24 @@ def place_trial(
             })
             return base
 
+        if incompat_rules:
+            bad_rule = incompat_rules[0]
+            bad_unit = bad_rule.get("unit_in_quote") if bad_rule.get("unit_in_quote") is not None else bad_rule.get("unit")
+            base.update({
+                "state": "CAN'T TELL",
+                "detail_label": "rule unit is incompatible or ambiguous",
+                "quote": bad_rule.get("quote"),
+                "rule_measure": bad_rule.get("measure"),
+                "rule_comparison": bad_rule.get("comparison"),
+                "rule_limit": bad_rule.get("limit"),
+                "rule_unit": bad_unit,
+                "note": f"Posted rule uses unit '{bad_unit}', which cannot be compared directly with this input.",
+            })
+            return base
+
         # Check kidney fallback ambiguity: if querying eGFR and NO unconditional eGFR rule exists,
         # but a CrCl rule or qualitative renal exclusion exists, return CAN'T TELL.
-        uncond_exact = [r for r in exact_rules if not r.get("is_conditional_or_alternative")]
+        uncond_exact = [r for r in compat_rules if not r.get("is_conditional_or_alternative")]
         if characteristic == "kidney" and not uncond_exact:
             crcl_rules = [r for r in rules if r.get("measure") == "creatinine_clearance" and not r.get("is_conditional_or_alternative")]
             if crcl_rules:
@@ -464,7 +507,7 @@ def place_trial(
                 })
                 return base
 
-        cond_notes = [r.get("condition_note") or r.get("quote") for r in exact_rules if r.get("is_conditional_or_alternative")]
+        cond_notes = [r.get("condition_note") or r.get("quote") for r in compat_rules if r.get("is_conditional_or_alternative")]
         extra_note = (
             "Conditional or historical rule also present; not triggered by this value."
             if cond_notes
@@ -493,7 +536,9 @@ def place_trial(
     if characteristic == "age":
         age_val = float(value)
         age_rules = [r for r in rules if r.get("measure") == "age"]
-        excl_age = _find_excluding_rule(age_rules, age_val, is_age=True)
+        compat_age = [r for r in age_rules if _is_compatible_unit("age", r.get("unit"))]
+        incompat_age = [r for r in age_rules if not _is_compatible_unit("age", r.get("unit"))]
+        excl_age = _find_excluding_rule(compat_age, age_val, is_age=True)
         if excl_age is not None:
             a_unit = excl_age.get("unit_in_quote") if excl_age.get("unit_in_quote") is not None else excl_age.get("unit")
             base.update({
@@ -536,7 +581,7 @@ def place_trial(
             })
             return base
 
-        cond_age = _find_triggered_conditional_rule(age_rules, age_val, is_age=True)
+        cond_age = _find_triggered_conditional_rule(compat_age, age_val, is_age=True)
         if cond_age is not None:
             ca_unit = cond_age.get("unit_in_quote") if cond_age.get("unit_in_quote") is not None else cond_age.get("unit")
             base.update({
@@ -551,6 +596,21 @@ def place_trial(
                     f"Conditional age rule ({cond_age.get('condition_note') or 'extra condition'}): "
                     "cannot tell from age alone."
                 ),
+            })
+            return base
+
+        if incompat_age:
+            bad_age = incompat_age[0]
+            bad_age_unit = bad_age.get("unit_in_quote") if bad_age.get("unit_in_quote") is not None else bad_age.get("unit")
+            base.update({
+                "state": "CAN'T TELL",
+                "detail_label": "rule unit is incompatible or ambiguous",
+                "quote": bad_age.get("quote"),
+                "rule_measure": "age",
+                "rule_comparison": bad_age.get("comparison"),
+                "rule_limit": bad_age.get("limit"),
+                "rule_unit": bad_age_unit,
+                "note": f"Posted rule uses unit '{bad_age_unit}', which cannot be compared directly with age in years.",
             })
             return base
 

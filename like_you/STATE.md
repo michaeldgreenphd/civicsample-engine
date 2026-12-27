@@ -1,6 +1,6 @@
 # State: `like_you/`
 
-Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint blind audit scored)
+Last updated: 2026-12-27 (Unit-compatibility guard applied in `classifier.py` and `build_picture.py`; `rules_reader.py` v1.3.0 stays frozen)
 
 ## Done
 - **Initial build (`827199c`, `97c675f`, Draft PR #147):** Parts 0 through 8 completed on `gemini/like-you-data` (`833` archived studies, `830` posted-results, `700` main-HF).
@@ -8,7 +8,7 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
 - **Follow-up Part 1 (`480fa4b`, frozen `rules_reader.py` v1.3.0, SHA-256 `e9600805e105812eb524219676d196fefe033b368f29f578d6cbcbf691ff741c`):**
   - Reconciled `62` rows (`60` studies) vs `VERIFICATION.md`'s `48`: `48` rows wrote `mL/min` without `1.73`, `3` wrote other non-`1.73` units (`cc/hr`, `ml/kg*min`, `mL`), and `11` wrote no unit.
   - Added `unit_in_quote` and `is_alternative_pathway`; stopped assuming `mL/min/1.73m2` or any missing unit (`0` violations across `4,622` rules).
-  - Marked all 5 Part 1b diuretic/dialysis studies conditional; fixed Codex #1, #2, #3; corrected `kidney=23` across `830` posted studies to **`140` `RULE`, `180` `CAN'T TELL`, `510` `NOT REPORTED`** (`700` main-HF: `133` `RULE`, `157` `CAN'T TELL`, `410` `NOT REPORTED`).
+  - Marked all 5 Part 1b diuretic/dialysis studies conditional; fixed Codex #1, #2, #3; corrected `kidney=23` across `830` posted studies to `140` `RULE`, `180` `CAN'T TELL`, `510` `NOT REPORTED` (`700` main-HF: `133` `RULE`, `157` `CAN'T TELL`, `410` `NOT REPORTED`) prior to the unit-compatibility guard below.
   - Documented before-and-after diff (`149` changed/added/removed kidney & potassium rows) in `like_you/KIDNEY_FIXES.md`.
 - **Follow-up Part 2 (shipped `v1.3.0` 60-study disjoint blind audit, `like_you/data/rule_audit_60_shipped.json`, `seed = 20261229`, `"read by AI, not checked by a person"`):**
   - Pairwise disjoint from earlier 120-trial (`20261226`) and 60-trial (`20261227`) audits (`240` unique trials). Blind reader A vs B agreed on `473/480` (`98.5%`) cells; 3rd blind adjudicator settled 7 disagreements.
@@ -31,15 +31,16 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
 
 - **Follow-up Part 6 (`picture.html` rebuilt, parity & screenshots verified):**
   - Updated `like_you/build_picture.py` (`uRaw` backslash strip simplified, gap line cites Part 4 `0 of 25` readable free PMC papers, footer cites shipped `v1.3.0` 60-study blind audit rates and `time windows not reliable, don't use`).
-  - Rebuilt `like_you/picture.html` (`1,776,848` bytes, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written check (`38/38` `tests/like_you` pass).
-  - Inspected real Playwright screenshots at `390px` and `1280px` (`scrollWidth == innerWidth`, `0` console/page errors, `NCT03334188` displays `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes).
+  - Rebuilt `like_you/picture.html` (`1,778,751` bytes after unit-compatibility guard, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written and incompatible-unit checks.
+  - Inspected real Playwright screenshots at `390px` and `1280px` on `45fb244` (`scrollWidth == innerWidth`, `0` console/page errors, `NCT03334188` displays `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes); layout/CSS unchanged by the unit-guard patch.
 
-- **Follow-up Finish:**
-  - Polished `build_human_check.py` trailing unmatched `(` in `NCT00094302`, restored `/tmp/plan_part0_check/outcomes_index.json` (`e132699`, active `HX` holdout scan passed), wired `papers_screening_100` and `human_check_csv` metadata into `run.json`, updated `VERIFICATION.md` and `PLAN.md` Amendment Log.
+- **Follow-up Finish (`d17585a`, CI green) & Post-Review Unit Guard:**
+  - Polished `build_human_check.py` trailing unmatched `(` in `NCT00094302`, restored `/tmp/plan_part0_check/outcomes_index.json` (`e132699`, active `HX` holdout scan passed), wired `papers_screening_100` and `human_check_csv` metadata into `run.json`, resolved prior 3 Codex threads on `d17585a`.
+  - Addressed Codex P2 finding `5064242805` in `like_you/classifier.py` and `like_you/build_picture.py` (without editing frozen `rules_reader.py`): dimensionally distinct or ambiguous lab/age units route to `CAN'T TELL` (`egfr` `cc/hr`, `mL/kg*min`, `mL/min/m2`, `mL`, `mg/min/1.73m2`; `potassium` `mEq/dL`). Updated `kidney=23` across `830` posted studies: **`138` `RULE`, `186` `CAN'T TELL`, `506` `NOT REPORTED`** (`700` main-HF: `131` `RULE`, `162` `CAN'T TELL`, `407` `NOT REPORTED`). `potassium=4.6/4.7` across `830` posted studies: `0` `TOOK PART`, `1` `RULE`, `822` `NOT REPORTED`, `7` `CAN'T TELL`.
 
 ## Next
-- Complete independent recounter, `verify.md` checks, push to Draft PR #147, reply/resolve 3 Codex threads, post `@codex review`, verify CI green, and deliver `<250`-word report.
+- Push the unit-guard commit to `gemini/like-you-data`, reply/resolve Codex thread `PRRT_kwDOUGGDaM7JO6mw` (`5064242805`), reply leaving `PRRT_kwDOUGGDaM7JO6m1` (`5064242810`) open for the owner, update Draft PR #147 body, post `@codex review`, confirm CI green, and deliver the `<250`-word final report.
 
 ## Open Questions / Needs Owner
 - Human review of AI-read rules (`like_you/human_check.csv`, 60 blank rows), participant flow notes, and PMC papers remains pending.
-- `sbp` (`9/20` among true-limit studies, including `NCT04435626` missing `>= 180` and `NCT01953874`/`NCT03505788` polarity bugs) and `language` (`4/10`) are documented as known weaknesses of frozen `v1.3.0` rather than silently patched after testing.
+- Frozen `rules_reader.py` v1.3.0 limitations left unpatched so `rule_audit_60_shipped.json` stays valid for the shipped bytes: `sbp` (`9/20` among true-limit studies, including `NCT04435626` missing `>= 180` and `NCT01953874`/`NCT03505788` polarity bugs), `language` (`4/10`), and Codex P2 `5064242810` (`_PRIOR_HISTORY_RE` over-matching measurement-recency clauses in `NCT01420393` `lvef > 45%` and `NCT05492500` `lvef < 50%`). Decide whether to unfreeze `rules_reader.py` in a future PR with a fresh 60-study blind audit.

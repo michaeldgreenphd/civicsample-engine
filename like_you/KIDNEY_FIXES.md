@@ -194,3 +194,10 @@ Re-read all `355` rows from `97c675f` (now **`364` rows**: `230` `egfr`, `35` `c
 | updated | NCT05528588 | egfr | < 20.0 | < 20.0 | mL/min/1.73m2 | None | null | False (None) | False (alt=False, note=None) | * Chronic kidney disease stage 5 (eGFR\<20) or End Stage Kidney Disease |
 | updated | NCT06029712 | egfr | > 30.0 | > 30.0 | mL/min/1.73m2 | None | null | False (None) | False (alt=False, note=None) | * Last eGFR \> 30 |
 | updated | NCT06167707 | potassium | < 3.0 | < 3.0 | mmol/L | mEq/L | 'mEq/L' | False (None) | False (alt=False, note=None) | 5. Serum potassium \< 3.0 or \> 5.5 mEq/L at screening. |
+
+## Post-Review Update: Unit-Compatibility Guard (2026-12-27)
+
+Without editing frozen `rules_reader.py` (`v1.3.0`, SHA-256 unchanged), `like_you/classifier.py` and `like_you/build_picture.py` now route dimensionally distinct or ambiguous lab and age units to `CAN'T TELL` before applying numeric thresholds (`egfr`: `cc/hr`, `mL/kg*min`, `mL/min/m2`, `mL`, `mg/min/1.73m2`; `potassium`: `mEq/dL`). For `kidney = 23` across `830` posted-results studies, this moves `NCT02173548` (`ml/kg*min`) and `NCT02256345` (`mL/min/m2`) from `RULE` to `CAN'T TELL`, and moves `NCT01102140` (`cc/hr`), `NCT02606253` (`ml/min/m2`), `NCT02769351` (`mL`), and `NCT03318809` (`mg/min/1.73m2`) from `NOT REPORTED` to `CAN'T TELL`:
+
+- **Updated `kidney = 23` (`830` posted studies):** **`138` `RULE`**, **`186` `CAN'T TELL`**, **`506` `NOT REPORTED`**.
+- **Updated `kidney = 23` (`700` main-HF studies):** **`131` `RULE`**, **`162` `CAN'T TELL`**, **`407` `NOT REPORTED`**.

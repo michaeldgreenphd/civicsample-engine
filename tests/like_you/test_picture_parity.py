@@ -119,16 +119,18 @@ def test_picture_detail_shows_unit_as_written_without_backslashes() -> None:
         "global.window = { addEventListener: noop };\n"
         "global.document = { getElementById: makeEl, createElement: makeEl, querySelector: makeEl, querySelectorAll: () => [] };\n"
         + js_src
-        + "\nconst check = ['NCT03334188', 'NCT02769351'].map(id => {\n"
+        + "\nconst check = [['NCT03334188', 10], ['NCT02769351', 10], ['NCT02173548', 23]].map(([id, v]) => {\n"
         "  const t = DATA.trials.find(x => x.nct === id);\n"
-        "  const r = window.__LIKE_YOU_CLASSIFY(t, 'kidney', 10);\n"
+        "  const r = window.__LIKE_YOU_CLASSIFY(t, 'kidney', v);\n"
         "  return { id, state: r.state, uq: r.rule && r.rule.uq, quote: r.quote };\n"
         "});\nprocess.stdout.write(JSON.stringify(check));\n"
     )
     proc = subprocess.run(["node", "-"], input=node_script, capture_output=True, text=True, check=True)
-    res = json.loads(proc.stdout)
-    for item in res:
-        assert item["state"] == "RULE", item
+    res = {item["id"]: item for item in json.loads(proc.stdout)}
+    assert res["NCT03334188"]["state"] == "RULE", res["NCT03334188"]
+    assert res["NCT02769351"]["state"] == "CAN'T TELL", res["NCT02769351"]
+    assert res["NCT02173548"]["state"] == "CAN'T TELL", res["NCT02173548"]
+    for item in res.values():
         assert item["uq"] and "1.73" not in item["uq"], item
     # Also ensure picture gap line references Part 4 PMC paper check and footer cites shipped v1.3.0 audit.
     assert "25 readable free PubMed Central papers" in html
