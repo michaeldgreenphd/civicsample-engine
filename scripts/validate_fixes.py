@@ -184,6 +184,7 @@ from typing import Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from eligibility import parse_eligibility_text
 from src.baseline_overrides import APPLIED_FLAG, apply_baseline_override, flag_blocks
 from src.race_extractor import WORDING_SOURCES, extract_race_data
 from src.ethnicity_extractor import extract_ethnicity_data
@@ -1775,7 +1776,16 @@ def validate_study(study: dict, nct_id: str) -> None:
         check_joined_labels(race)
 
 
+def check_enzyme_order() -> None:
+    """One fictional entry rule specifies a single multiple for both enzymes."""
+    module = {"eligibilityCriteria": "Inclusion Criteria:\n- ALT and AST <= 3.4 x ULN"}
+    parsed = parse_eligibility_text(module["eligibilityCriteria"], module)
+    values = parsed.domains["hepatic_function"].extracted_thresholds
+    assert values == {"alt_max_uln": 3.4, "ast_max_uln": 3.4}, values
+
+
 def main() -> None:
+    check_enzyme_order()
     studies = [
         (MOCK_NCT02766335, "NCT02766335"),
         (MOCK_NCT01221441, "NCT01221441"),

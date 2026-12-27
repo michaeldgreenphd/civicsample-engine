@@ -141,6 +141,11 @@ MODIFIER_PATTERNS: dict[str, str] = {
     ),
 }
 
+# A shared comparison names each enzyme once. Match whole names before shorter single forms.
+_AST: str = r"(?:ast\b(?:\s*\(\s*sgot\s*\))?|sgot\b)"
+_ALT: str = r"(?:alt\b(?:\s*\(\s*sgpt\s*\))?|sgpt\b)"
+_ENZYME_JOIN: str = r"\s*(?:and\s*/\s*or|and|or|/|,)\s*\b"
+
 THRESHOLD_PATTERNS: dict[str, str] = {
     "egfr_value": (
         r"\b(?:egfr|estimated\s+(?:gfr|glomerular\s+filtration\s+rate)|glomerular\s+filtration\s+rate)"
@@ -168,9 +173,8 @@ THRESHOLD_PATTERNS: dict[str, str] = {
         r"(?P<val>\d+(?:\.\d+)?)\s*mg\s*/\s*dl\b"
     ),
     "ast_alt_uln": (
-        r"\b(?P<analyte>(?:ast(?:\s*\(\s*sgot\s*\))?|sgot)\s*(?:and\s*/\s*or|and|or|/|,)\s*"
-        r"(?:alt(?:\s*\(\s*sgpt\s*\))?|sgpt)|"
-        r"ast(?:\s*\(\s*sgot\s*\))?|sgot|alt(?:\s*\(\s*sgpt\s*\))?|sgpt|"
+        rf"\b(?P<analyte>{_AST}{_ENZYME_JOIN}{_ALT}|{_ALT}{_ENZYME_JOIN}{_AST}|"
+        rf"{_AST}|{_ALT}|"
         r"(?:hepatic\s+|serum\s+)?transaminases|aminotransferases)"
         r"[^\r\n.;]{0,35}?"
         r"(?:<=|≤|<|>=|≥|>|no\s+more\s+than|less\s+than|up\s+to|above|exceeding)\s*"
@@ -1219,7 +1223,7 @@ def compute_vocabulary_sha256(
 
 VOCABULARY_SHA256: str = compute_vocabulary_sha256()
 
-EXPECTED_VOCABULARY_SHA256: str = "250da05fcd443796d35493c3491def64fd84853d598eb6d5c6ce660cc763554d"
+EXPECTED_VOCABULARY_SHA256: str = "1125eb862d44d89d6d1186c9a4dc71beeb02d45c4b819e5ed2ee98a2c2909aa9"
 
 
 def verify_vocabulary_pin() -> None:
