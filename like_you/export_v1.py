@@ -271,6 +271,8 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         "- `rules.json[].quote_plain`: plain display copy of `quote` built by `like_you/quote_plain.py` by removing only leading list markers (bullets, numbered/lettered/roman markers, footnote markers) and backslash escapes (`\\`), changing nothing else (`prefix + body == quote` and `body.replace('\\\\', '') == quote_plain`).\n"
         "- `rules.json[].is_alternative_pathway`: boolean indicating an `OR` alternative inclusion branch (distinct from `is_conditional_or_alternative`).\n"
         "- `run.json.measure_reliability`: reliability status map flagging `time_window` as `\"not reliable, don't use\"`.\n"
+        "- `run.json.papers_screening_100`: summary of the 100-study PubMed and free PMC full-text check (`seed = 20261230`, 3 mutually exclusive outcome groups, readable findings).\n"
+        "- `run.json.human_check_csv`: seed, row count, byte size, and SHA-256 of `like_you/human_check.csv` (human review columns strictly blank).\n"
         "- `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).\n"
         "- `example.json.turned_away_gap.screened_pool_sex_deducible_trials`: list of trials where flow notes report sex of the screened pool and baseline reports 0 of that sex enrolled (`[\"NCT01375673\"]`).\n"
         "- `run.json.turned_away_audit_100`: blind 100-trial flow-note re-read agreement summary (`seed = 20261228`).\n"
@@ -317,6 +319,31 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
     posted_trials = [t for t in trials_rows if t["in_posted_results_cohort"]]
     main_hf_trials = [t for t in posted_trials if t["heart_failure_is_main_condition"] == "yes"]
 
+    p_papers = DATA_DIR / "papers_screening_100.json"
+    papers_summary = None
+    if not seed_4_only and p_papers.is_file():
+        ps_data = json.loads(p_papers.read_text(encoding="utf-8"))
+        papers_summary = {
+            "seed": ps_data.get("seed"),
+            "sample_n": ps_data.get("sample_n"),
+            "outcome_counts": ps_data.get("outcome_counts"),
+            "findings_among_pmc_readable": ps_data.get("findings_among_pmc_readable"),
+            "reading_label": ps_data.get("reading_label"),
+        }
+
+    p_hc = REPO_ROOT / "like_you" / "human_check.csv"
+    hc_meta = None
+    if not seed_4_only and p_hc.is_file():
+        hc_bytes = p_hc.read_bytes()
+        hc_meta = {
+            "path": "like_you/human_check.csv",
+            "seed": 20261231,
+            "rows": 60,
+            "bytes": len(hc_bytes),
+            "sha256": hashlib.sha256(hc_bytes).hexdigest(),
+            "human_columns_blank": True,
+        }
+
     run_payload = {
         "schema_version": "like_you_export_run/1.0",
         "export_mode": "seed_4_schema_commit" if seed_4_only else "full_833",
@@ -331,6 +358,8 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         "rule_error_rates": {} if seed_4_only else _load_rule_error_rates(),
         "measure_reliability": {"time_window": "not reliable, don't use"},
         "turned_away_audit_100": ta_audit_summary,
+        "papers_screening_100": papers_summary,
+        "human_check_csv": hc_meta,
         "main_condition_summary": None if seed_4_only else {
             "all_posted_hf": _subset_counts(posted_trials),
             "main_hf_yes": _subset_counts(main_hf_trials),

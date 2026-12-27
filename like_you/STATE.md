@@ -34,9 +34,12 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
   - Rebuilt `like_you/picture.html` (`1,776,848` bytes, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written check (`38/38` `tests/like_you` pass).
   - Inspected real Playwright screenshots at `390px` and `1280px` (`scrollWidth == innerWidth`, `0` console/page errors, `NCT03334188` displays `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes).
 
+- **Follow-up Finish:**
+  - Polished `build_human_check.py` trailing unmatched `(` in `NCT00094302`, restored `/tmp/plan_part0_check/outcomes_index.json` (`e132699`, active `HX` holdout scan passed), wired `papers_screening_100` and `human_check_csv` metadata into `run.json`, updated `VERIFICATION.md` and `PLAN.md` Amendment Log.
+
 ## Next
-- **Finish:** Polish `build_human_check.py` trailing `(`, restore `/tmp/plan_part0_check/outcomes_index.json` for active holdout check, add `papers_screening_100` and `human_check_csv` to `run.json`, update `VERIFICATION.md`/`PLAN.md`/`STATE.md`, run fresh Independent Recounter, full `verify.md` checks, push to PR #147, reply/resolve 3 Codex threads, `@codex review`, verify CI green, `<250`-word report.
+- Complete independent recounter, `verify.md` checks, push to Draft PR #147, reply/resolve 3 Codex threads, post `@codex review`, verify CI green, and deliver `<250`-word report.
 
 ## Open Questions / Needs Owner
-- Human review of AI-read rules (using `like_you/human_check.csv` once built in Part 5) and participant flow notes remains pending.
+- Human review of AI-read rules (`like_you/human_check.csv`, 60 blank rows), participant flow notes, and PMC papers remains pending.
 - `sbp` (`9/20` among true-limit studies, including `NCT04435626` missing `>= 180` and `NCT01953874`/`NCT03505788` polarity bugs) and `language` (`4/10`) are documented as known weaknesses of frozen `v1.3.0` rather than silently patched after testing.

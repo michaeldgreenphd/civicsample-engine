@@ -10,8 +10,8 @@
   "export_mode": "full_833",
   "files": {
     "SCHEMA.md": {
-      "bytes": 9945,
-      "sha256": "78ebd86c64e2f9427a6d16d029fb7c12dce8a3ed1907a9427d80ddec40cb2d17"
+      "bytes": 10257,
+      "sha256": "1b8d6fdbd4678ca3e693221abe0cc816eb1c818c790928944a00a820aff1180f"
     },
     "example.json": {
       "bytes": 37975,
@@ -38,12 +38,20 @@
       "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-27T02:32:43.724498+00:00",
+  "generated_at_utc": "2026-12-27T03:01:46.816934+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,
     "index_sha256": "20aa8b6ea3bcb8b76b63a01251bbb3367b8f9b1b87962f4ae23f0306abc883d2",
     "rules_version": "holdout-exclusion-1"
+  },
+  "human_check_csv": {
+    "bytes": 17217,
+    "human_columns_blank": true,
+    "path": "like_you/human_check.csv",
+    "rows": 60,
+    "seed": 20261231,
+    "sha256": "6d7b8197fe240495bbeaccec0149046d3c9291ced9da43e11fa22c58faaf2d42"
   },
   "main_condition_summary": {
     "all_posted_hf": {
@@ -73,6 +81,78 @@
   },
   "measure_reliability": {
     "time_window": "not reliable, don't use"
+  },
+  "papers_screening_100": {
+    "findings_among_pmc_readable": {
+      "deducible_from_screened_vs_enrolled": {
+        "ci_high": 0.1372,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 25,
+        "rate": 0.0
+      },
+      "describes_not_enrolled_age_sex_or_race_direct": {
+        "ci_high": 0.1372,
+        "ci_low": 0.0,
+        "k": 0,
+        "n": 25,
+        "rate": 0.0
+      },
+      "mentions_external_supplement_flow": {
+        "ci_high": 0.2603,
+        "ci_low": 0.0098,
+        "k": 2,
+        "n": 25,
+        "rate": 0.08
+      },
+      "qualitative_unquantified_mention_only": {
+        "ci_high": 0.2035,
+        "ci_low": 0.001,
+        "k": 1,
+        "n": 25,
+        "rate": 0.04
+      },
+      "reason_category_trial_counts": {
+        "another_illness": 5,
+        "chose_not_to_join": 7,
+        "couldnt_get_there_or_cost": 1,
+        "not_stated": 7,
+        "other": 6
+      },
+      "reports_people_not_enrolled": {
+        "ci_high": 0.6869,
+        "ci_low": 0.278,
+        "k": 12,
+        "n": 25,
+        "rate": 0.48
+      },
+      "reports_people_screened": {
+        "ci_high": 0.6133,
+        "ci_low": 0.2113,
+        "k": 10,
+        "n": 25,
+        "rate": 0.4
+      },
+      "reports_pre_enrollment_reasons": {
+        "ci_high": 0.6507,
+        "ci_low": 0.244,
+        "k": 11,
+        "n": 25,
+        "rate": 0.44
+      }
+    },
+    "outcome_counts": {
+      "no_main_results_paper_found": 45,
+      "paper_found_no_free_pmc_breakdown": {
+        "no_pmcid": 28,
+        "publisher_restricted_pmcid": 2
+      },
+      "paper_found_no_free_pmc_full_text": 30,
+      "pmc_full_text_read": 25
+    },
+    "reading_label": "read by AI, not checked by a person",
+    "sample_n": 100,
+    "seed": 20261230
   },
   "raw_archive_sha256": "51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6",
   "raw_fetch_date": "2026-12-26",

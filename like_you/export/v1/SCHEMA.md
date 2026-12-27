@@ -101,6 +101,8 @@ A value of `0` means the source explicitly posted zero.
 - `rules.json[].quote_plain`: plain display copy of `quote` built by `like_you/quote_plain.py` by removing only leading list markers (bullets, numbered/lettered/roman markers, footnote markers) and backslash escapes (`\`), changing nothing else (`prefix + body == quote` and `body.replace('\\', '') == quote_plain`).
 - `rules.json[].is_alternative_pathway`: boolean indicating an `OR` alternative inclusion branch (distinct from `is_conditional_or_alternative`).
 - `run.json.measure_reliability`: reliability status map flagging `time_window` as `"not reliable, don't use"`.
+- `run.json.papers_screening_100`: summary of the 100-study PubMed and free PMC full-text check (`seed = 20261230`, 3 mutually exclusive outcome groups, readable findings).
+- `run.json.human_check_csv`: seed, row count, byte size, and SHA-256 of `like_you/human_check.csv` (human review columns strictly blank).
 - `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).
 - `example.json.turned_away_gap.screened_pool_sex_deducible_trials`: list of trials where flow notes report sex of the screened pool and baseline reports 0 of that sex enrolled (`["NCT01375673"]`).
 - `run.json.turned_away_audit_100`: blind 100-trial flow-note re-read agreement summary (`seed = 20261228`).

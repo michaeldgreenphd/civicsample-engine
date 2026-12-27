@@ -1,120 +1,96 @@
 # Verification Record: `like_you/` (Heart Failure)
 
-Date: 2026-12-26. All checks ran against pinned commits and saved local files. Always distinguish **trials** from **people**.
+Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against pinned commits and saved local files. Always distinguish **trials** from **people**.
 
 ## Pinned Sources and Holdout Guard
 
 - Site dataset projection: `clinical-trial-populations` commit `e132699` (81,495 trials with posted results, extracted `2026-12-20T11:54:21.075310+00:00`).
-- Engine base commit: `civicsample-engine` commit `dd512be` (branch `gemini/like-you-data`; frozen v1 seed schema commit `827199c`).
+- Engine base commit: `civicsample-engine` commit `dd512be` (branch `gemini/like-you-data`; frozen v1 seed schema commit `827199c`; frozen reader `v1.3.0` commit `480fa4b`).
 - Saved raw archive: `like_you/data/raw_studies.jsonl.gz` (6.62 MiB, SHA-256 `51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6`, fetched 2026-12-26 from ClinicalTrials.gov API v2; contact blocks and email addresses stripped prior to saving).
-- Holdout exclusion: `data/outcomes/index.json` at `e132699` has 598 rows and 23 `in_audit: true` holdouts. **0 of 833** fetched heart failure trials are holdouts, and `refuse_holdout_mentions` verified 0 holdout IDs across `like_you/data/` and `like_you/export/v1/`.
+- Frozen rule reader: `like_you/rules_reader.py` (`like_you_rules_reader/1.3.0`, SHA-256 `e9600805e105812eb524219676d196fefe033b368f29f578d6cbcbf691ff741c`, unchanged since `480fa4b`).
+- Holdout exclusion: `data/outcomes/index.json` at `e132699` (SHA-256 `20aa8b6ea3bcb8b76b63a01251bbb3367b8f9b1b87962f4ae23f0306abc883d2`) has 598 rows and 23 `in_audit: true` holdouts. **0 of 833** fetched heart failure trials are holdouts; `refuse_holdout_mentions` ran actively against restored `outcomes_index.json` on `like_you/export/v1/` and `like_you/data/` with 0 hits.
 
 ## Cohort Counts and Participant Skew
 
 - Total archived records: **833 unique trials** (0 duplicates across `trials.json`, `took_part.json`, `turned_away.json`, and `raw_studies.jsonl.gz`).
 - Posted-results heart failure cohort: **830 trials** (`700` with `heart_failure_is_main_condition == "yes"`, `130` multi-condition).
 - Recruiting seed trials (no posted results yet): **3 trials** (`NCT06008197`, `NCT06024746`, `NCT06033950`), all `main_hf == "yes"`.
-- US-only sites: **473 of 830** posted-results trials (`390 of 700` main-condition trials). Remaining 357 posted trials: 186 non-US-only, 162 multinational including US, 9 no sites listed.
-- **Participant sums (heavily skewed by observational and multi-condition mega-trials; do not treat as unweighted trial averages):**
-  - Across all 830 posted-results trials: `3,587,102` people enrolled, `2,271,780` baseline participants.
-  - By study type: **752 interventional trials** hold `440,645` baseline participants (`19.4%`), whereas **78 observational trials** hold `1,831,135` baseline participants (`80.6%`).
-  - Largest baseline trials: `NCT03694392` (observational, `main_hf == "no"`, `2,776,278` enrolled, `1,630,328` baseline = `71.8%` of total baseline) and `NCT02612688` (interventional, `main_hf == "no"`, `197,692` enrolled, `103,048` baseline = `4.5%`).
+- US-only sites: **473 of 830** posted-results trials (`390 of 700` main-condition trials).
+- **Participant sums (skewed by observational and multi-condition mega-trials):** `3,587,102` people enrolled, `2,271,780` baseline participants across 830 posted-results trials (`752` interventional hold `440,645` baseline = `19.4%`; `78` observational hold `1,831,135` baseline = `80.6%`).
 
-## Part 2: Entry Rules and Validation Error Rates
+## Follow-up Part 1: Kidney Rule Fixes and `unit_in_quote`
 
-- Final export (`like_you/export/v1/rules.json`, `like_you_rules_reader/1.2.0` + `eligibility/1.0.1` fallback): **4,622 rule rows** (`4,529` from `v1.2.0`, `93` from `eligibility/1.0.1`).
-  - Rows by measure: `time_window` 2,639 (`within` 1,934, `at_least` 554, `at_most` 151), `age` 649 (`0` synthesized `=` rows), `lvef` 482, `sbp` 302, `egfr` 223, `language` 113 (`inclusion/must_have` 68, `exclusion/must_not_have` 38, `unheaded/must_have` 5, `unheaded/must_not_have` 2), `potassium` 99, `dbp` 82, `creatinine_clearance` 33.
-  - Quote integrity: **4,622 / 4,622** rows satisfy `raw_text[start_char:end_char] == quote`, and all 4,622 rows carry `"checked by a person": false` and `"checked_by_a_person": false`.
-- Trial-level renal limits (unique **trials**, posted 830 | main-HF 700):
-  - Unconditional numeric eGFR limit: **194 | 182 trials**.
-  - Unconditional CrCl-only (no unconditional eGFR): **27 | 21 trials**.
-  - Both unconditional eGFR and CrCl: **2 | 2 trials**.
-  - Qualitative renal exclusion (`eligibility/`): **258 | 231 trials** (`148 | 131` with neither unconditional numeric eGFR nor CrCl; total `CAN'T TELL` on eGFR query = `175` of 830 trials).
-  - Unconditional eGFR threshold distribution (trials with multiple rules appear in each bucket):
-    - **Most common ("usual") threshold: `30 mL/min/1.73 m2` in 99 | 92 trials** (`93 | 87` exclude `< 30`, `7 | 6` exclude `<= 30`, `1` overlaps).
-    - `25`: `25 | 25`; `20`: `25 | 24`; `15`: `17 | 15`; `45`: `14 | 14`; `60`: `13 | 10`; `35`: `2 | 2`; `40`: `2 | 2`; `90`: `2 | 2`; `50`: `1 | 1`; `70`: `1 | 1`.
-- **120-trial blind development audit** (`seed = 20261226`, `"read by AI, not checked by a person"`, `like_you/data/rule_audit_120_results.json`):
-  - Standalone `eligibility/1.0.1` trial error rates: `egfr` 27/120 (22.5%), `creatinine_clearance` 5/120 (4.2%), `lvef` 48/120 (40.0%), free-text `age` 46/120 (38.3%), `language` 8/120 (6.7%).
-  - `rules_reader.py` v1.0.0 trial error rates: `egfr` 2/120 (1.7%), `creatinine_clearance` 1/120 (0.8%), `potassium` 5/120 (4.2%), `lvef` 13/120 (10.8%), `age` 36/120 (30.0%), `sbp` 12/120 (10.0%), `dbp` 9/120 (7.5%), `language` 8/120 (6.7%), `time_window` 60/120 (50.0%).
-- **60-trial disjoint blind validation** (`seed = 20261227`, `"read by AI, not checked by a person"`, frozen benchmark of **`v1.1.0`** in `like_you/data/rule_audit_60_validation.json`; not re-scored after `v1.2.0` fixes):
+- Reconciliation of `62` rows (`60` studies) vs prior `VERIFICATION.md` count of `48`: in `97c675f`, `62` `egfr` rows in `60` studies lacked `"1.73"` in `quote` yet carried `unit == "mL/min/1.73m2"`: `48` wrote `mL/min` (or `milliliter/min`) without `1.73`, `3` wrote other units (`cc/hr`, `ml/kg*min`, `mL`), and `11` wrote no unit at all.
+- Added `unit_in_quote` (exact substring of `quote` or `null`) and `is_alternative_pathway`; never assumes `1.73` or any missing unit (`0` assumed `1.73` units across `4,622` rules). In `v1.3.0`, the `230` `egfr` rows break down cleanly into `164` with `1.73` in `unit_in_quote`, `53` non-null without `1.73`, and `13` with `unit_in_quote: null` (`66` total lacking `1.73`).
+- Marked all 5 diuretic/dialysis-only trials (`NCT00531661`, `NCT02279888`, `NCT02954341`, `NCT03237858`, `NCT03387813`) conditional (`CAN'T TELL`), excluded RVEF (`NCT00751972`, `NCT01966458`), fixed compound `AND` exclusions in both orderings (`NCT03300427`, `NCT04153136`), and fixed mandatory `must_have` conjunction evaluation (`NCT01381172` `lvef=20 -> RULE`).
+- Full before-and-after diff of all `149` changed, added, or removed kidney and potassium rows vs `97c675f`: [KIDNEY_FIXES.md](KIDNEY_FIXES.md).
+- **Corrected `kidney = 23` count:** `830` posted studies give **`140` `RULE`**, **`180` `CAN'T TELL`**, **`510` `NOT REPORTED`** (`9` left `RULE`, `4` entered `RULE` vs `145` prior). `700` main-HF studies give **`133` `RULE`**, **`157` `CAN'T TELL`**, **`410` `NOT REPORTED`**.
 
-| Measure | Errors / 60 trials | Rate | 95% Clopper-Pearson CI | Miss / Extra / Both | Blind Reader A vs B |
-| --- | ---: | ---: | --- | --- | --- |
-| `egfr` | 0/60 | 0.0% | 0.0% to 6.0% | 0 / 0 / 0 | 60/60 (100.0%) |
-| `creatinine_clearance` | 0/60 | 0.0% | 0.0% to 6.0% | 0 / 0 / 0 | 60/60 (100.0%) |
-| `sbp` | 0/60 | 0.0% | 0.0% to 6.0% | 0 / 0 / 0 | 60/60 (100.0%) |
-| `dbp` | 0/60 | 0.0% | 0.0% to 6.0% | 0 / 0 / 0 | 60/60 (100.0%) |
-| `language` | 0/60 | 0.0% | 0.0% to 6.0% | 0 / 0 / 0 | 60/60 (100.0%) |
-| `potassium` | 2/60 | 3.3% | 0.4% to 11.5% | 1 / 1 / 0 | 60/60 (100.0%) |
-| `age` (free text) | 2/60 | 3.3% | 0.4% to 11.5% | 0 / 0 / 2 | 60/60 (100.0%) |
-| `lvef` | 4/60 | 6.7% | 1.8% to 16.2% | 2 / 1 / 1 | 60/60 (100.0%) |
-| `time_window` | 21/60 | 35.0% | 23.1% to 48.4% | 6 / 15 / 0 | 56/60 (93.3%) |
+## Part 2: Entry Rules (`rules.json`) and Shipped `v1.3.0` Blind Audit
 
-## Part 3: Who Took Part (`took_part.json`)
+- Final export (`like_you/export/v1/rules.json`, `like_you_rules_reader/1.3.0` + `eligibility/1.0.1` fallback): **4,622 rule rows** (`4,535` from `v1.3.0`, `87` from `eligibility/1.0.1`).
+  - Rows by measure: `time_window` 2,637 (**not reliable, don't use**; excluded from `place_trial` and the shipped `v1.3.0` audit), `age` 642, `lvef` 481, `sbp` 303, `egfr` 230, `language` 113, `potassium` 99, `dbp` 82, `creatinine_clearance` 35.
+  - Quote integrity: **4,622 / 4,622** rows satisfy `raw_text[start_char:end_char] == quote`, rebuild `quote_plain` deterministically (`prefix + body == quote` and `body.replace("\\", "") == quote_plain`, `0` backslashes in `quote_plain`), and carry `"checked by a person": false` and `"checked_by_a_person": false`.
+- Trial-level unconditional renal limits (unique **trials**, posted `830` | main-HF `700`): `egfr` **189 | 178**, `creatinine_clearance`-only **26 | 20**, both **2 | 2**.
+  - Unconditional `egfr` limit buckets (`830 | 700`): `15`: `16 | 14`; `20`: `30 | 29`; `25`: `21 | 21`; **`30`: `99 | 92`** (most common); `35`: `2 | 2`; `40`: `2 | 2`; `45`: `14 | 14`; `50`: `2 | 2`; `60`: `9 | 7`; `75`: `3 | 3`; `90`: `2 | 2`.
+- **Shipped `v1.3.0` 60-study disjoint blind audit** (`seed = 20261229`, `"read by AI, not checked by a person"`, `like_you/data/rule_audit_60_shipped.json`, pairwise disjoint from earlier 120-trial `20261226` and 60-trial `20261227` audits -> `240` unique trials). Blind Reader A vs B agreed on **`473/480` (`98.5%`)** cells (`60/60` on `egfr`, `creatinine_clearance`, `potassium`, `dbp`; `59/60` `lvef`, `sbp`; `58/60` `language`; `57/60` `age`); 3rd blind adjudicator settled 7 disagreements. Exact Clopper-Pearson 95% CIs computed via binomial tail sums:
 
-- Reporting counts across **830 posted-results trials** (`700` main-HF):
-  - Sex reported: **819 | 689** (`11 | 11` uninformative). Posted zeros: female **29** (`19` US-only), male **7** (`6` US-only). `NCT01277783` has female `category_not_listed` (male=106, baseline_total=136).
-  - Race reported: **506 | 422**. Black posted zeros: **74** (`38` US-only); `category_not_listed`: **33**.
-  - Ethnicity reported: **263 | 211** (all 22 combined race/ethnicity tables now satisfy `sum(groups) == table_total`, and `NCT03133793` equals `153 == baseline_total` with 0 mismatches across all 263 ethnicity-reported trials). Hispanic posted zeros: **52** (`35` US-only).
-  - Age groups: categorical **266 | 223** (533 brackets, widths 1.5 to 66 years, median 20 years), continuous-only **523 | 440**, neither/uninformative **41 | 37**.
-  - Multi-characteristic combination tables: **3 of 830** (`1` main-HF: `NCT02271230`; also `NCT02543281`, `NCT05315908`), all race-by-ethnicity compound labels. **0 of 830** combine sex or age with another characteristic.
-- `FINEARTS-HF` (`NCT04435626`, **people**): `6,016` enrolled, `6,001` baseline participants (`2,732` women, `3,269` men, `88` Black, `4,735` White, `996` Asian; ethnicity not reported; age continuous-only, mean `71.99` years, SD `9.65`).
+| Measure | Errors / 60 trials (95% CI) | Miss-only / Wrong-only / Both (`miss_any`, `wrong_any`) | Value/presence only / 60 | Among true-limit studies (95% CI) | Among true-or-reader studies |
+| --- | --- | --- | ---: | --- | --- |
+| `potassium` | 0/60 (0.0%, 0.0% to 6.0%) | 0 / 0 / 0 (`0`, `0`) | 0/60 | 0/7 (0.0%, 0.0% to 41.0%) | 0/7 (0.0%) |
+| `egfr` | 1/60 (1.7%, 0.0% to 8.9%) | 0 / 0 / 1 (`1`, `1`) | 0/60 | 1/17 (5.9%, 0.1% to 28.7%) | 1/17 (5.9%) |
+| `creatinine_clearance` | 1/60 (1.7%, 0.0% to 8.9%) | 0 / 0 / 1 (`1`, `1`) | 0/60 | 1/1 (100.0%, 2.5% to 100.0%) | 1/1 (100.0%) |
+| `dbp` | 2/60 (3.3%, 0.4% to 11.5%) | 1 / 1 / 0 (`1`, `1`) | 2/60 | 2/6 (33.3%, 4.3% to 77.7%) | 2/6 (33.3%) |
+| `language` | 4/60 (6.7%, 1.8% to 16.2%) | 2 / 0 / 2 (`4`, `2`) | 2/60 | 4/10 (40.0%, 12.2% to 73.8%) | 4/10 (40.0%) |
+| `lvef` | 5/60 (8.3%, 2.8% to 18.4%) | 1 / 2 / 2 (`3`, `4`) | 4/60 | 4/24 (16.7%, 4.7% to 37.4%) | 5/25 (20.0%) |
+| `age` | 8/60 (13.3%, 5.9% to 24.6%) | 4 / 2 / 2 (`6`, `4`) | 5/60 | 7/40 (17.5%, 7.3% to 32.8%) | 8/41 (19.5%) |
+| `sbp` | 9/60 (15.0%, 7.1% to 26.6%) | 4 / 0 / 5 (`9`, `5`) | 8/60 | 9/20 (45.0%, 23.1% to 68.5%) | 9/20 (45.0%) |
 
-## Part 4: Who Was Turned Away (`turned_away.json`)
+- Prior validation (`rule_audit_60_validation.json`, `v1.1.0`, `seed = 20261227`) flagged `time_window` at **`21/60` (`35.0%`, 95% CI `23.1%` to `48.4%`)**; marked `"not reliable, don't use"` in `SCHEMA.md` and `run.json`.
+- `rules_reader.py` v1.3.0 was kept frozen after scoring, so `rule_audit_60_shipped.json` covers the exact shipped code. Known weaknesses documented rather than patched post-test: `sbp` (`NCT04435626` missed `>= 180` mmHg; `NCT01953874`/`NCT03505788` polarity bugs; `NCT03717194` DBP misread as SBP; `NCT04531280` risk-score components) and `language` (`NCT05708846` 11-language double negation; `NCT02819973` generic language barriers).
 
-- Read all **431** non-empty `preAssignmentDetails` / `recruitmentDetails` notes directly (`"read by AI, not checked by a person"`), plus scanned all remaining participant-flow fields across 830 trials.
-- **0 of 830 trials** directly describe the age, sex, or race of people turned away before enrollment in ClinicalTrials.gov flow notes. One trial (`NCT01375673`) reports `15` women among `98` screened alongside baseline `0` female / `14` male, allowing deduction that all `15` screened women were not enrolled.
-- `people_screened` reported: **152 trials**, `538,273` people (`151` trials and `136,668` people excluding VITAL `NCT02271230`'s `401,605` screened = `74.6%`).
-- `people_not_enrolled` reported: **177 trials**, `425,390` people (`176` trials and `49,656` people excluding VITAL's `375,734` = `88.3%`).
-- `mentions_rescreening`: **3 trials** (`NCT00894387`, `NCT01166347`, `NCT04561778`).
-- Free-text reason categories (186 trials, 319 rows): `other` 108 trials, `chose_not_to_join` 51, `not_stated` 48, `another_illness` 29, `a_test_result` 25, `couldnt_get_there_or_cost` 15, `a_medicine` 9.
-- **100-trial blind re-read** (`seed = 20261228`, 48 non-empty / 52 empty): `describes_turned_away_people` **100/100** (48/48 non-empty), `mentions_rescreening` **100/100** (48/48), `people_not_enrolled` exact **93/100** (41/48), `reason_categories` exact set **92/100** (40/48), `people_screened` exact **84/100** (32/48; all 16 differences were blind `null` vs primary integer due to wording convention around recruited/enrolled).
-- Caveat: ClinicalTrials.gov silence does not mean site logs or published papers lacked screening records.
+## Part 3 & Part 4: Participation, Registry Flow, and 100 Main-HF Papers
 
-## Part 5: Post-Fix Worked Example (`place_trial` across 830 Posted Trials)
+- **Who took part (`took_part.json`, `830` posted | `700` main-HF):** sex **819 | 689**, race **506 | 422**, ethnicity **263 | 211**, categorical age **266 | 223**, continuous-only age **523 | 440**, multi-characteristic combinations **3 | 1** (`0` combine sex or age with another characteristic). `FINEARTS-HF` (`NCT04435626`): `6,016` enrolled, `6,001` baseline (`2,732` women, `3,269` men, `88` Black, `4,735` White, `996` Asian).
+- **Registry flow (`turned_away.json`):** **0 of 830 trials** directly describe the age, sex, or race of people turned away in ClinicalTrials.gov flow notes (`1` trial, `NCT01375673`, lets you deduce `15` screened women were not enrolled). Blind 100-trial flow re-read (`seed = 20261228`): `100/100` agreement on `describes_turned_away_people`.
+- **100 main-HF papers check (`papers_screening_100.json`, [PAPERS_FINDINGS.md](PAPERS_FINDINGS.md), `seed = 20261230`, `"read by AI, not checked by a person"`):**
+  - 3 mutually exclusive groups summing to 100: **`25` `pmc_full_text_read`**, **`30` `paper_found_no_free_pmc_full_text`** (`28` no `PMCID`, `2` publisher-restricted XML), **`45` `no_main_results_paper_found`**.
+  - Among 25 readable free PMC papers: **`0/25`** (`0.0%`, 95% CI `0.0%` to `13.7%`) directly describe age/sex/race of non-enrolled people; **`0/25`** deducible; **`1/25`** (`NCT04737759`) qualitative unquantified remark only. Screened `10/25`, not-enrolled `12/25`, reasons `11/25`, external supplement flow `2/25`.
+  - Free PMC over-represents smaller US non-industry studies (median `74` enrolled, `68.0%` US-only, `28.0%` industry) vs paywalled/restricted papers (median `339.5`, `30.0%` US-only, `76.7%` industry).
+  - Full PMC XML bodies stayed in session scratch only (per-article `pmc_xml_sha256` saved) so no in-text author names or full journal articles enter git. Stopped `pmcoa.cgi` after one HTTP `429` and queried only `eutils.ncbi.nlm.nih.gov` `efetch` at `1.2s` delay.
+
+## Part 5: Human Review Sheet (`human_check.csv`)
+
+- Built by `like_you/build_human_check.py` (`seed = 20261231`, `60` rows: `25` kidney, `15` `lvef`, `10` `potassium`, `10` BP; `17,217` bytes, SHA-256 `6d7b8197fe240495bbeaccec0149046d3c9291ced9da43e11fa22c58faaf2d42`).
+- Uses `unit_in_quote` as written (or `"with no unit written in the quote"`, never assuming `1.73`). All 4 human columns (`right_or_wrong`, `the_correct_value`, `who_checked`, `date`) are strictly blank.
+
+## Part 5 (`place_trial` across 830 Posted Trials, `v1.3.0`)
 
 | Query | TOOK PART | RULE | FEW | NOT REPORTED | CAN'T TELL | FINEARTS-HF (`NCT04435626`) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| woman (`sex=female`) | 620 | 4 | 188 | 12 | 6 | TOOK PART (`2,732/6,001`, non-US) |
-| age 78 (`age=78`) | 171 | 61 | 62 | 529 | 7 | NOT REPORTED (continuous only) |
-| LVEF 32 (`lvef=32`) | 0 | 100 | 0 | 730 | 0 | RULE (`>= 40.0%`) |
-| kidney 23 (`kidney=23`) | 0 | 145 | 0 | 510 | 175 | RULE (`< 25.0 mL/min/1.73 m2`) |
-| kidney 25 (`kidney=25`) | 0 | 121 | 0 | 534 | 175 | NOT REPORTED (allowed, count not posted) |
-| kidney 29 (`kidney=29`) | 0 | 120 | 0 | 535 | 175 | NOT REPORTED (allowed, count not posted) |
-| kidney 30 (`kidney=30`) | 0 | 30 | 0 | 625 | 175 | NOT REPORTED |
-| kidney 45 (`kidney=45`) | 0 | 6 | 0 | 649 | 175 | NOT REPORTED |
-| kidney 60 (`kidney=60`) | 0 | 8 | 0 | 647 | 175 | NOT REPORTED |
-| potassium 4.6 (`potassium=4.6`) | 0 | 1 | 0 | 829 | 0 | NOT REPORTED |
-| potassium 4.7 (`potassium=4.7`) | 0 | 1 | 0 | 829 | 0 | NOT REPORTED |
-| Black (`race=black_african_american`) | 377 | 0 | 60 | 357 | 36 | TOOK PART (`88/6,001`, non-US) |
+| woman (`sex=female`) | 620 | 4 | 188 | 12 | 6 | TOOK PART |
+| age 78 (`age=78`) | 169 | 65 | 61 | 527 | 8 | NOT REPORTED |
+| LVEF 32 (`lvef=32`) | 0 | 106 | 0 | 716 | 8 | RULE |
+| kidney 23 (`kidney=23`) | 0 | 140 | 0 | 510 | 180 | RULE |
+| kidney 25 (`kidney=25`) | 0 | 120 | 0 | 530 | 180 | NOT REPORTED |
+| kidney 29 (`kidney=29`) | 0 | 119 | 0 | 531 | 180 | NOT REPORTED |
+| kidney 30 (`kidney=30`) | 0 | 29 | 0 | 620 | 181 | NOT REPORTED |
+| kidney 45 (`kidney=45`) | 0 | 4 | 0 | 645 | 181 | NOT REPORTED |
+| kidney 60 (`kidney=60`) | 0 | 7 | 0 | 643 | 180 | NOT REPORTED |
+| potassium 4.6 (`potassium=4.6`) | 0 | 1 | 0 | 828 | 1 | NOT REPORTED |
+| potassium 4.7 (`potassium=4.7`) | 0 | 1 | 0 | 828 | 1 | NOT REPORTED |
+| Black (`race=black_african_american`) | 377 | 0 | 60 | 357 | 36 | TOOK PART |
 | Hispanic (`ethnicity=hispanic_latino`) | 179 | 0 | 63 | 571 | 17 | NOT REPORTED |
 | Not Hispanic (`ethnicity=not_hispanic_latino`) | 246 | 0 | 0 | 581 | 3 | NOT REPORTED |
 
-The single remaining `RULE` hit at `potassium=4.6`/`4.7` is `NCT04142788`, a hyperkalemia trial requiring serum potassium `> 5.0 mmol/L`.
+## Part 6 & Part 7: NHANES and `picture.html`
 
-## Part 6: NHANES Kidney Rule Reach (`nhanes_results.json`)
-
-- Pooled 2011 to 2023 (11.2 non-overlapping years, race-free 2021 CKD-EPI): interview `n = 1,287`, valid eGFR `n = 1,028` (self-reported `MCQ160B == 1`, excludes nursing homes, age top-coded at 80).
-- Overall eGFR exclusion (none suppressed, 0 exact threshold ties): `<20`: `1.9%` (`1.0% to 3.3%`, 29/1,028); `<25`: `3.2%` (`2.1% to 4.7%`, 42/1,028); `<30`: `5.2%` (`3.9% to 6.7%`, 68/1,028); `<45`: `16.0%` (`13.7% to 18.6%`, 189/1,028); `<60`: `32.7%` (`29.7% to 35.8%`, 378/1,028).
-- Suppressed cells per Parker et al. (2017): 2/15 age cells, 1/10 sex cells, 14/25 race/ethnicity cells. All suppressed cells store `null` for `estimate`, `ci_low`, and `ci_high`.
-- Published validation against Walther et al. (2022) (`doi:10.1001/jamanetworkopen.2022.0460`): 2011 to 2018 sample size `39,156` exact match; Black eGFR `<60`: 2009 `6.71%` (published `7.1%`), 2021 `9.34%` (published `9.9%`); non-Black: 2009 `7.23%` (published `7.5%`), 2021 `5.57%` (published `5.9%`).
-
-## Part 7: Picture Verification (`picture.html`)
-
-- Self-contained offline single-file HTML (`1,706,785` bytes, 830 trials, zero external scripts/fonts/images, `prefers-reduced-motion: reduce`).
-- Verified **100% Node/Python parity** across all `830 x 10 = 8,300` placements (`tests/like_you/test_picture_parity.py`).
-- Playwright screenshots at `390px` and `1280px` wide verified `scrollWidth == innerWidth`, zero console/page errors, collapsed optional race/ethnicity drawer on load, linear slider ticks (`10, 20, 30, 45, 60, 75, 90`), crisp hollow diamonds, solid race-button border, unescaped display quotes, `Posted count in baseline table:` label, and NHANES benchmark shares with 95% CIs in `query-note`.
-- Fresh blind `research` agent inspecting only the screenshots correctly identified one mark = one trial, all five lanes, kidney 35 -> 23 movement, FINEARTS-HF's placement and rule quote, the turned-away gap line, and the medical-advice disclaimer.
-
-## Adversarial Breaker Audit and Resolutions
-
-- **Resolved:** 50 mathematically unsatisfiable `(trial, characteristic)` pairs reduced to **0** (enforced by `test_zero_unsatisfiable_trial_characteristic_pairs_in_cohort`); 15 false `age = X` rules reduced to **0**; `age` unit blindness (`days`/`weeks`/`months`) fixed in both Python and JS; hyphenated/pathway section headers (`NCT02941705`, `NCT02157506`, `NCT03170219`) fixed; `creatinine`, seated/supine BP, and ventricular pacing stopwords added; Cockcroft-Gault -> `creatinine_clearance` fixed; 151 `time_window` `"at_least"` polarity bugs fixed to `"at_most"`; language inclusion polarity fixed (`68` inclusion rules now `must_have`); 22 combined-table ethnicity totals fixed (`0` sum mismatches).
-- **Clean checks:** 0 duplicate trials; 0 exact duplicate rules; 0 `FEW` calls on non-US-only trials; 0 `TOOK PART`/`FEW` calls on lab measures; 0 quote/offset mismatches; 0 holdout IDs; 0 `"checked by a person"` values set to `true`; all `run.json` byte sizes and SHA-256 checksums match; AST check found `0` missing parameter/return type hints across `like_you/*.py` and `tests/like_you/*.py`.
-- **Known residual caveats (kept transparent, not hidden):** `raw_studies.jsonl.gz` was kept frozen at its original SHA-256 per Part 1 after contact/email stripping, so public registry facility names and one IPD-access string (`NCT02660385`) still contain sponsor-submitted text inside the archive (never emitted in `export/v1/` or authored files); `rules.json` keeps both `"checked by a person"` and `"checked_by_a_person"` (`false`) to preserve frozen v1 keys from `827199c`; `time_window` remains high-error (`21/60`) and is not used by `place_trial`; 48 `egfr` rows quote `mL/min` without `/1.73 m2` and 12 potassium rows quote sponsor typo `mEq/dL` (labeled `mEq/L`).
+- NHANES 2011 to 2023 (race-free 2021 CKD-EPI, self-reported `MCQ160B == 1`, excludes nursing homes, age top-coded at 80; valid eGFR `n = 1,028`): `<20`: `1.9%` (`1.0%` to `3.3%`), `<25`: `3.2%` (`2.1%` to `4.7%`), `<30`: `5.2%` (`3.9%` to `6.7%`), `<45`: `16.0%` (`13.7%` to `18.6%`), `<60`: `32.7%` (`29.7%` to `35.8%`). Validated against Walther et al. (2022) (`n = 39,156`).
+- `like_you/picture.html` (`1,776,848` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes); Playwright screenshots verified at `390px` and `1280px` with `scrollWidth == innerWidth` and `0` console/page errors.
 
 ## What Was Not Checked
 
-- No human clinician or reviewer verified the AI-read entry rules or participant flow notes trial by trial.
-- `rules_reader.py` v1.2.0 was checked with targeted regression tests and the cohort-wide satisfiability invariant, not re-validated on a third 60-trial blind sample.
+- No human clinician or reviewer has filled in `like_you/human_check.csv` or verified the AI-read rules, flow notes, or PMC papers trial by trial.
+- Thirty paywalled/publisher-restricted primary papers and embedded CONSORT figure images / external supplementary PDFs in PMC were not read.
 - Local `.venv` ran Python `3.12.16` (CI targets Python `3.11`) and Node `v22.23.5`.
-- No connected `clinical-trial-populations` site build rehearsal was run because this branch touches only `like_you/` and `tests/like_you/`.
+- No connected `clinical-trial-populations` site build rehearsal was run because this branch changes only `like_you/` and `tests/like_you/`.

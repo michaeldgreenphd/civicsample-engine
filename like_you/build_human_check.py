@@ -74,7 +74,7 @@ def summarize_rule_plain(rule: dict[str, Any]) -> str:
 
     qualifiers: list[str] = []
     if rule.get("is_conditional_or_alternative"):
-        note = str(rule.get("condition_note") or "").strip().rstrip(".")
+        note = str(rule.get("condition_note") or "").strip().rstrip(". (")
         qualifiers.append(f"conditional ({note})" if note else "conditional")
     elif rule.get("is_alternative_pathway"):
         qualifiers.append("one alternative pathway")
