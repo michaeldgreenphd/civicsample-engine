@@ -240,3 +240,36 @@ def test_shipped_audit_matches_frozen_reader_and_is_disjoint() -> None:
     assert run["measure_reliability"]["time_window"] == "not reliable, don't use"
     assert "shipped_validation_60" in run["rule_error_rates"]
     assert run["rule_error_rates"]["shipped_validation_60"]["egfr"]["all_60_trials"]["trial_error"]["k"] == 1
+
+
+def test_quote_plain_rebuilds_from_every_rule_quote() -> None:
+    from like_you.quote_plain import make_quote_plain, split_leading_list_marker
+
+    rules = json.loads((EXPORT_DIR / "rules.json").read_text(encoding="utf-8"))
+    assert len(rules) == 4622
+    for r in rules:
+        q = r["quote"]
+        qp = r["quote_plain"]
+        pref, body = split_leading_list_marker(q)
+        assert pref + body == q, f"Prefix split changed quote for {r['nct_id']}"
+        assert body.replace("\\", "") == qp, f"quote_plain altered text for {r['nct_id']}"
+        assert make_quote_plain(q) == qp
+        assert "\\" not in qp
+        if r["unit_in_quote"] is not None:
+            assert r["unit_in_quote"] in q
+
+    # Edge cases: preserve numeric quantities, prose starting with A/a, strip list markers and backslashes only.
+    assert make_quote_plain("18 years of age or older") == "18 years of age or older"
+    assert make_quote_plain("30 </= eGFR </= 60") == "30 </= eGFR </= 60"
+    assert make_quote_plain("6 months prior") == "6 months prior"
+    assert make_quote_plain("12-lead ECG") == "12-lead ECG"
+    assert make_quote_plain("A Heart Failure diagnosis") == "A Heart Failure diagnosis"
+    assert make_quote_plain("* 1\\) eGFR \\< 30 mL/min") == "eGFR < 30 mL/min"
+    assert make_quote_plain("1 eGFR \\< 30 mL/min") == "eGFR < 30 mL/min"
+    assert make_quote_plain("iii. - Age \\> 18") == "Age > 18"
+    assert make_quote_plain("(\\*\\*)e.g., MOLST") == "e.g., MOLST"
+    assert make_quote_plain("●Healthy normal") == "Healthy normal"
+
+    schema_text = (EXPORT_DIR / "SCHEMA.md").read_text(encoding="utf-8")
+    for field in ("`rules.json[].quote_plain`", "`rules.json[].unit_in_quote`", "`rules.json[].is_alternative_pathway`"):
+        assert field in schema_text

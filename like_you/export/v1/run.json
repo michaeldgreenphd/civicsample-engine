@@ -10,8 +10,8 @@
   "export_mode": "full_833",
   "files": {
     "SCHEMA.md": {
-      "bytes": 9096,
-      "sha256": "eccebb73dea1ab14fba8acaa0116b7540000dcd44e7c1c06b374100a00f77039"
+      "bytes": 9945,
+      "sha256": "78ebd86c64e2f9427a6d16d029fb7c12dce8a3ed1907a9427d80ddec40cb2d17"
     },
     "example.json": {
       "bytes": 37975,
@@ -22,8 +22,8 @@
       "sha256": "6e4202c6e57d9903c182ff4568ac7ce4905eb05221d4333091d42c480308483f"
     },
     "rules.json": {
-      "bytes": 3661856,
-      "sha256": "ac39016c14610e18605306bd2242c9a129583d0a7c9c0d000b1002fbc8e92eab"
+      "bytes": 4415954,
+      "sha256": "a49afcc5cf446c6067a69ac9025ea10f9283ec6a6b68764947ef401cd1dbcce1"
     },
     "took_part.json": {
       "bytes": 2773634,
@@ -38,7 +38,7 @@
       "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-27T02:30:55.304682+00:00",
+  "generated_at_utc": "2026-12-27T02:32:43.724498+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,

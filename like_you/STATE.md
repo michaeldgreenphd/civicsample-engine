@@ -15,8 +15,10 @@ Last updated: 2026-12-26 (Follow-up Part 2 complete; `v1.3.0` 60-study disjoint 
   - `rules_reader.py` v1.3.0 kept frozen unchanged. Strict error rates (all 60 | among true-limit studies): `potassium` `0/60` (`0/7`), `egfr` `1/60` (`1/17`, `0/60` val/pres), `creatinine_clearance` `1/60` (`1/1`, cond-only), `dbp` `2/60` (`2/6`), `language` `4/60` (`4/10`), `lvef` `5/60` (`4/24`), `age` `8/60` (`7/40`), `sbp` `9/60` (`9/20`).
   - Marked `time_window` `"not reliable, don't use"` (`21/60` prior validation) in `SCHEMA.md` and `run.json`.
 
+- **Follow-up Part 3 (`quote_plain`, `unit_in_quote`, `is_alternative_pathway` docs):**
+  - Added `like_you/quote_plain.py` stripping only leading list markers and backslash escapes (never modifying frozen `rules_reader.py`), attached `quote_plain` to all `4,622` exported rows in `rules.json`, documented all 3 additive fields in `SCHEMA.md`, and verified exact prefix/body rebuild across all `4,622` rows plus edge cases.
+
 ## Next
-- **Part 3:** `quote_plain` helper + export + `SCHEMA.md` + rebuild tests.
 - **Part 4:** Commit `PAPERS_PLAN.md`, then sample 100 of 700 main-HF studies via PubMed + free PMC full text (`seed = 20261230`).
 - **Part 5:** `like_you/human_check.csv` (60 rows, blank human columns).
 - **Part 6:** Final `picture.html` rebuild with Part 4 findings, shipped `v1.3.0` error rates, parity tests, and 390/1280 screenshot inspection.

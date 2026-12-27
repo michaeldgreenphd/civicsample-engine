@@ -20,6 +20,7 @@ from like_you.cohort import (
     load_saved_manifest,
     load_saved_studies,
 )
+from like_you.quote_plain import make_quote_plain
 from like_you.rules_reader import DEFAULT_DATE_READ, READER_VERSION, extract_rules_for_study
 from like_you.took_part import extract_took_part
 from like_you.turned_away import extract_turned_away, load_ai_readings
@@ -170,6 +171,8 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
     for study in studies:
         tr = build_trial_row(study)
         ru, elig_summary = extract_rules_for_study(study, date_read=DEFAULT_DATE_READ)
+        for row in ru:
+            row["quote_plain"] = make_quote_plain(row["quote"])
         tr["has_qualitative_renal_exclusion"] = bool(elig_summary.get("has_qualitative_renal_exclusion"))
         tp = extract_took_part(study, snapshot_date=raw_manifest.get("fetch_date", DEFAULT_DATE_READ))
         ta = extract_turned_away(study, ai_readings=ai_readings)
@@ -264,6 +267,10 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
 
     schema_text = SCHEMA_MD.strip() + (
         "\n\n## Optional Additive Fields (v1-compatible)\n\n"
+        "- `rules.json[].unit_in_quote`: exact unit substring written inside `quote` (preserving source spellings such as `mL/min` without `1.73`, or `mEq/dL`), or `null` when no unit appears in `quote`. Consumers should display `unit_in_quote` rather than assuming `mL/min/1.73m2`.\n"
+        "- `rules.json[].quote_plain`: plain display copy of `quote` built by `like_you/quote_plain.py` by removing only leading list markers (bullets, numbered/lettered/roman markers, footnote markers) and backslash escapes (`\\`), changing nothing else (`prefix + body == quote` and `body.replace('\\\\', '') == quote_plain`).\n"
+        "- `rules.json[].is_alternative_pathway`: boolean indicating an `OR` alternative inclusion branch (distinct from `is_conditional_or_alternative`).\n"
+        "- `run.json.measure_reliability`: reliability status map flagging `time_window` as `\"not reliable, don't use\"`.\n"
         "- `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).\n"
         "- `example.json.turned_away_gap.screened_pool_sex_deducible_trials`: list of trials where flow notes report sex of the screened pool and baseline reports 0 of that sex enrolled (`[\"NCT01375673\"]`).\n"
         "- `run.json.turned_away_audit_100`: blind 100-trial flow-note re-read agreement summary (`seed = 20261228`).\n"

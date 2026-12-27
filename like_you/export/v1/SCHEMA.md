@@ -97,6 +97,10 @@ A value of `0` means the source explicitly posted zero.
 
 ## Optional Additive Fields (v1-compatible)
 
+- `rules.json[].unit_in_quote`: exact unit substring written inside `quote` (preserving source spellings such as `mL/min` without `1.73`, or `mEq/dL`), or `null` when no unit appears in `quote`. Consumers should display `unit_in_quote` rather than assuming `mL/min/1.73m2`.
+- `rules.json[].quote_plain`: plain display copy of `quote` built by `like_you/quote_plain.py` by removing only leading list markers (bullets, numbered/lettered/roman markers, footnote markers) and backslash escapes (`\`), changing nothing else (`prefix + body == quote` and `body.replace('\\', '') == quote_plain`).
+- `rules.json[].is_alternative_pathway`: boolean indicating an `OR` alternative inclusion branch (distinct from `is_conditional_or_alternative`).
+- `run.json.measure_reliability`: reliability status map flagging `time_window` as `"not reliable, don't use"`.
 - `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).
 - `example.json.turned_away_gap.screened_pool_sex_deducible_trials`: list of trials where flow notes report sex of the screened pool and baseline reports 0 of that sex enrolled (`["NCT01375673"]`).
 - `run.json.turned_away_audit_100`: blind 100-trial flow-note re-read agreement summary (`seed = 20261228`).
