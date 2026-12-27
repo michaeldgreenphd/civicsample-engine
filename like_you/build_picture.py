@@ -742,7 +742,8 @@ const DATA = __PAYLOAD_JSON__;
       }
       const uncondExact = compat.filter(function (r) { return !r.c; });
       if (ch === "kidney" && uncondExact.length === 0) {
-        const crcl = t.ru.filter(function (r) { return r.m === "creatinine_clearance" && !r.c; });
+        const crcl = t.ru.filter(function (r) { return r.m === "creatinine_clearance" && !r.c; })
+          .concat(t.ru.filter(function (r) { return r.m === "creatinine_clearance" && r.c; }));
         if (crcl.length > 0) {
           return {
             state: "CAN'T TELL",

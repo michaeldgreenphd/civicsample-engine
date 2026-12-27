@@ -226,6 +226,12 @@ def test_incompatible_lab_units_return_cant_tell() -> None:
     assert res_ok["state"] == "RULE"
     assert res_ok["rule_unit"] == "mL/min"
 
+    # Conditional-only CrCl rule still triggers the kidney ambiguity fallback instead of returning NOT REPORTED.
+    for val in (10.0, 23.0):
+        res_crcl = place_trial(_bundle("NCT02827500"), "kidney", val)
+        assert res_crcl["state"] == "CAN'T TELL", f"NCT02827500 kidney={val} returned {res_crcl['state']}"
+        assert res_crcl["detail_label"] == "rule uses creatinine clearance, not eGFR"
+
 
 def test_partial_combined_table_preserves_participant_denominator() -> None:
     trials = {t["nct_id"]: t for t in json.loads((EXPORT_DIR / "trials.json").read_text(encoding="utf-8"))}

@@ -202,3 +202,10 @@ Without editing frozen `rules_reader.py` (`v1.3.0`, SHA-256 unchanged), `like_yo
 
 - **Updated `kidney = 23` (`830` posted studies):** **`138` `RULE`**, **`186` `CAN'T TELL`**, **`506` `NOT REPORTED`**.
 - **Updated `kidney = 23` (`700` main-HF studies):** **`131` `RULE`**, **`162` `CAN'T TELL`**, **`407` `NOT REPORTED`**.
+
+## Post-Review Update: Conditional CrCl Fallback (2026-12-27)
+
+Without editing frozen `rules_reader.py`, `like_you/classifier.py` and `like_you/build_picture.py` now retain conditional `creatinine_clearance` rules (ordered after unconditional ones) in the `kidney` ambiguity fallback when no unconditional eGFR rule exists. This moves `NCT02827500` (conditional CrCl `< 15 mL/min` unless AKI resolved) from `NOT REPORTED` to `CAN'T TELL`:
+
+- **Updated `kidney = 23` (`830` posted studies):** **`138` `RULE`**, **`187` `CAN'T TELL`**, **`505` `NOT REPORTED`**.
+- **Updated `kidney = 23` (`700` main-HF studies):** **`131` `RULE`**, **`163` `CAN'T TELL`**, **`406` `NOT REPORTED`**.

@@ -485,7 +485,10 @@ def place_trial(
         # but a CrCl rule or qualitative renal exclusion exists, return CAN'T TELL.
         uncond_exact = [r for r in compat_rules if not r.get("is_conditional_or_alternative")]
         if characteristic == "kidney" and not uncond_exact:
-            crcl_rules = [r for r in rules if r.get("measure") == "creatinine_clearance" and not r.get("is_conditional_or_alternative")]
+            crcl_rules = sorted(
+                (r for r in rules if r.get("measure") == "creatinine_clearance"),
+                key=lambda r: bool(r.get("is_conditional_or_alternative")),
+            )
             if crcl_rules:
                 crcl_unit = crcl_rules[0].get("unit_in_quote") if crcl_rules[0].get("unit_in_quote") is not None else crcl_rules[0].get("unit")
                 base.update({
