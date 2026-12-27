@@ -14,16 +14,16 @@
       "sha256": "28f8b1f643476717e2db275434e2f3a65937c78696aead671cc10a9fc29ec016"
     },
     "example.json": {
-      "bytes": 37993,
-      "sha256": "85442b8db92ead52ee62a828b69463d343dbd7a3f56b54904e40898f14586d28"
+      "bytes": 37975,
+      "sha256": "135095da7dd268877a0d13ee72ed65a67175ae20463536b940282c249b3c2933"
     },
     "rule_reach.json": {
       "bytes": 65170,
       "sha256": "6e4202c6e57d9903c182ff4568ac7ce4905eb05221d4333091d42c480308483f"
     },
     "rules.json": {
-      "bytes": 3350231,
-      "sha256": "661905fccab0ed5bf9dbf4a97ffc614af28b28c79394815bcb4353f23f2de32c"
+      "bytes": 3661856,
+      "sha256": "ac39016c14610e18605306bd2242c9a129583d0a7c9c0d000b1002fbc8e92eab"
     },
     "took_part.json": {
       "bytes": 2773634,
@@ -38,7 +38,7 @@
       "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-26T23:34:01.162330+00:00",
+  "generated_at_utc": "2026-12-27T02:19:36.833538+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,
@@ -55,7 +55,7 @@
       "n_reports_any_combination": 3,
       "n_sex_reported": 819,
       "n_trials": 830,
-      "n_unconditional_egfr_rule": 194,
+      "n_unconditional_egfr_rule": 189,
       "n_us_only": 473
     },
     "main_hf_yes": {
@@ -67,13 +67,13 @@
       "n_reports_any_combination": 1,
       "n_sex_reported": 689,
       "n_trials": 700,
-      "n_unconditional_egfr_rule": 182,
+      "n_unconditional_egfr_rule": 178,
       "n_us_only": 390
     }
   },
   "raw_archive_sha256": "51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6",
   "raw_fetch_date": "2026-12-26",
-  "reader_version": "like_you_rules_reader/1.2.0",
+  "reader_version": "like_you_rules_reader/1.3.0",
   "rule_error_rates": {
     "audit_120": {
       "age": {

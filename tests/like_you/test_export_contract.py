@@ -14,6 +14,113 @@ EXPORT_DIR = REPO_ROOT / "like_you" / "export" / "v1"
 DATA_DIR = REPO_ROOT / "like_you" / "data"
 SEED_COMMIT = "827199c"
 
+# Exact _collect_keys() snapshot from commit 827199c:like_you/export/v1/*.json
+# so shallow CI clones (fetch-depth: 1) still enforce the frozen v1 schema.
+FROZEN_SEED_KEYS: dict[str, frozenset[str]] = {
+    "trials.json": frozenset({
+        "acronym", "cohort_role", "completion_date", "completion_date_type",
+        "conditions", "countries", "enrollment_type", "has_results",
+        "heart_failure_is_main_condition", "heart_failure_main_reason",
+        "in_posted_results_cohort", "last_update_post_date", "lead_sponsor_class",
+        "lead_sponsor_name", "n_listed_sites", "name", "nct_id", "official_title",
+        "people_enrolled", "phases", "primary_completion_date",
+        "primary_completion_date_type", "raw_http_sha256", "registry_url",
+        "results_first_post_date", "site_scope", "start_date", "start_date_type",
+        "status", "structured_healthy_volunteers", "structured_max_age",
+        "structured_min_age", "structured_sex", "structured_std_ages",
+        "study_type", "us_only",
+    }),
+    "rules.json": frozenset({
+        "checked by a person", "checked_by_a_person", "cohort_label", "comparison",
+        "condition_note", "date_read", "end_char", "is_conditional_or_alternative",
+        "limit", "limit_high", "measure", "nct_id", "quote", "reader", "section",
+        "side", "start_char", "text_value", "time_window", "unit",
+    }),
+    "took_part.json": frozenset({
+        "age", "age.age_report_status", "age.baseline_total", "age.brackets",
+        "age.brackets_tile_cleanly", "age.categorical_measure_title",
+        "age.continuous_only_note", "age.full_range_max", "age.full_range_min",
+        "age.has_categorical_groups", "age.has_continuous_summary",
+        "age.mean_years", "age.median_years", "age.n_classified", "age.n_unknown",
+        "age.sd_years", "age.table_total", "age.uninformative_reason",
+        "baseline_absent_reason", "baseline_participants", "combinations_found",
+        "ethnicity", "ethnicity.baseline_total", "ethnicity.flags",
+        "ethnicity.groups", "ethnicity.groups.hispanic_latino",
+        "ethnicity.groups.hispanic_latino.count",
+        "ethnicity.groups.hispanic_latino.state",
+        "ethnicity.groups.not_hispanic_latino",
+        "ethnicity.groups.not_hispanic_latino.count",
+        "ethnicity.groups.not_hispanic_latino.state",
+        "ethnicity.groups.unknown_not_reported",
+        "ethnicity.groups.unknown_not_reported.count",
+        "ethnicity.groups.unknown_not_reported.state",
+        "ethnicity.known_total", "ethnicity.reported", "ethnicity.table_total",
+        "ethnicity.unknown_explicit", "ethnicity.unknown_inferred_by_extractor",
+        "has_results", "nct_id", "race", "race.baseline_total", "race.flags",
+        "race.groups", "race.groups.american_indian_alaska_native",
+        "race.groups.american_indian_alaska_native.count",
+        "race.groups.american_indian_alaska_native.state", "race.groups.asian",
+        "race.groups.asian.count", "race.groups.asian.state",
+        "race.groups.black_african_american",
+        "race.groups.black_african_american.count",
+        "race.groups.black_african_american.state",
+        "race.groups.more_than_one_race",
+        "race.groups.more_than_one_race.count",
+        "race.groups.more_than_one_race.state",
+        "race.groups.native_hawaiian_pacific_islander",
+        "race.groups.native_hawaiian_pacific_islander.count",
+        "race.groups.native_hawaiian_pacific_islander.state", "race.groups.other",
+        "race.groups.other.count", "race.groups.other.state",
+        "race.groups.unknown_not_reported",
+        "race.groups.unknown_not_reported.count",
+        "race.groups.unknown_not_reported.state", "race.groups.white",
+        "race.groups.white.count", "race.groups.white.state",
+        "race.has_joint_sex_counts", "race.known_total", "race.reported",
+        "race.table_total", "race.unknown_explicit",
+        "race.unknown_inferred_by_extractor", "race.unknown_row_count",
+        "reports_any_combination", "sex", "sex.baseline_total",
+        "sex.enrollment_minus_parsed", "sex.female", "sex.female.count",
+        "sex.female.state", "sex.is_participant_count", "sex.known_total",
+        "sex.male", "sex.male.count", "sex.male.state",
+        "sex.parser_rules_version", "sex.reported", "sex.sex_report_status",
+        "sex.unknown_explicit",
+    }),
+    "turned_away.json": frozenset({
+        "describes_turned_away_people", "flow_status", "has_pre_assignment_note",
+        "has_results", "mentions_rescreening", "nct_id", "people_not_enrolled",
+        "people_screened", "period1_completed", "period1_drop_withdraw_reasons",
+        "period1_started", "pre_assignment_details", "reading_label",
+        "reading_status", "reasons", "recruitment_details", "registry_caveat",
+        "rescreening_quote", "turned_away_description_fields",
+        "turned_away_description_quote",
+    }),
+    "rule_reach.json": frozenset({
+        "by_age", "by_race_ethnicity", "by_sex", "caveats",
+        "hf_demographic_shares", "overall", "overlap_note",
+        "published_validation", "schema_version",
+        "sensitivity_2011_2020_mec_only", "source", "status", "thresholds",
+    }),
+    "example.json": frozenset({
+        "description", "queries", "queries.characteristic", "queries.label",
+        "queries.value", "schema_version", "trials", "turned_away_gap",
+        "turned_away_gap.note", "turned_away_gap.posted_results_trials_in_export",
+        "turned_away_gap.status",
+        "turned_away_gap.trials_describing_turned_away_people",
+        "turned_away_gap.trials_with_any_pre_assignment_note",
+    }),
+    "run.json": frozenset({
+        "counts", "counts.n_posted_results_cohort",
+        "counts.n_recruiting_seed_only", "counts.n_rules",
+        "counts.n_took_part_rows", "counts.n_trials",
+        "counts.n_turned_away_rows", "export_mode", "files", "generated_at_utc",
+        "holdout_exclusion", "holdout_exclusion.excluded_from_universe",
+        "holdout_exclusion.holdouts_in_index", "holdout_exclusion.index_sha256",
+        "holdout_exclusion.rules_version", "raw_archive_sha256", "raw_fetch_date",
+        "reader_version", "rule_error_rates", "schema_version",
+        "source_engine_commit", "source_site_commit", "source_site_extracted_at",
+    }),
+}
+
 
 def _collect_keys(obj: Any, prefix: str = "") -> set[str]:
     keys: set[str] = set()
@@ -54,19 +161,29 @@ def _collect_keys(obj: Any, prefix: str = "") -> set[str]:
 
 
 def test_v1_schema_preserves_all_seed_commit_keys() -> None:
-    for fname in ("trials.json", "rules.json", "took_part.json", "turned_away.json", "rule_reach.json", "example.json", "run.json"):
-        old_raw = subprocess.run(
-            ["git", "show", f"{SEED_COMMIT}:like_you/export/v1/{fname}"],
+    has_seed_commit = (
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{SEED_COMMIT}^{{commit}}"],
             cwd=REPO_ROOT,
             capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-        old_obj = json.loads(old_raw)
+            check=False,
+        ).returncode
+        == 0
+    )
+    for fname, frozen_keys in FROZEN_SEED_KEYS.items():
+        if has_seed_commit:
+            old_raw = subprocess.run(
+                ["git", "show", f"{SEED_COMMIT}:like_you/export/v1/{fname}"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+            old_keys = _collect_keys(json.loads(old_raw))
+            assert old_keys == frozen_keys, f"FROZEN_SEED_KEYS[{fname!r}] drifted from {SEED_COMMIT}"
         new_obj = json.loads((EXPORT_DIR / fname).read_text(encoding="utf-8"))
-        old_keys = _collect_keys(old_obj)
         new_keys = _collect_keys(new_obj)
-        missing = sorted(old_keys - new_keys)
+        missing = sorted(frozen_keys - new_keys)
         assert not missing, f"{fname} dropped/renamed keys from {SEED_COMMIT}: {missing}"
 
 

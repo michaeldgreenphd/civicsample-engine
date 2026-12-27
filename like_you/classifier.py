@@ -147,27 +147,39 @@ def _find_excluding_rule(
     *,
     is_age: bool = False,
 ) -> dict[str, Any] | None:
-    """Evaluate unconditional exclusions (AND) and inclusion pathways (OR across cohorts).
+    """Evaluate unconditional exclusions and mandatory/alternative inclusion criteria.
 
     - Step A: Any unconditional must_not_have rule matching `value` excludes it immediately.
-    - Step B: Unconditional must_have rules are grouped into pathways by clause (`start_char`).
-      A clause with one lower bound (>, >=) and one upper bound (<, <=) where lo <= hi forms
-      one paired interval pathway; otherwise each rule is its own pathway. Identical pathways
-      are deduplicated. If exactly 2 single-rule pathways remain forming one lower bound and
-      one upper bound with lo <= hi, they are merged into one single-cohort interval pathway.
-      `value` passes iff at least one pathway passes; otherwise return the first failing rule.
+    - Step B: Mandatory unconditional must_have rules (`is_alternative_pathway` falsy) are
+      evaluated with logical AND: failing any mandatory clause returns that rule.
+    - Step C: Explicit alternative pathways (`is_alternative_pathway` truthy) are grouped by
+      clause (`start_char`) with valid lower+upper bounds paired inside a clause. `value`
+      passes iff at least one alternative pathway passes; otherwise return the first failing rule.
     """
     uncond = [r for r in exact_rules if not r.get("is_conditional_or_alternative")]
     for rule in uncond:
         if rule.get("side") == "must_not_have" and _rule_excludes(rule, value, is_age=is_age):
             return rule
 
-    must_have = [r for r in uncond if r.get("side") == "must_have" and r.get("comparison") is not None and r.get("limit") is not None]
+    must_have = [
+        r
+        for r in uncond
+        if r.get("side") == "must_have" and r.get("comparison") is not None and r.get("limit") is not None
+    ]
     if not must_have:
         return None
 
+    mandatory = [r for r in must_have if not r.get("is_alternative_pathway")]
+    for rule in mandatory:
+        if _rule_excludes(rule, value, is_age=is_age):
+            return rule
+
+    alternatives = [r for r in must_have if r.get("is_alternative_pathway")]
+    if not alternatives:
+        return None
+
     by_clause: dict[Any, list[dict[str, Any]]] = {}
-    for r in must_have:
+    for r in alternatives:
         by_clause.setdefault(r.get("start_char"), []).append(r)
 
     def _is_valid_pair(c_lo: str, l_lo: float, c_hi: str, l_hi: float) -> bool:
@@ -223,6 +235,45 @@ def _find_excluding_rule(
         if first_fail is None:
             first_fail = pw_fail
     return first_fail
+
+
+def _find_triggered_conditional_rule(
+    exact_rules: list[dict[str, Any]],
+    value: float,
+    *,
+    is_age: bool = False,
+) -> dict[str, Any] | None:
+    """Return a conditional rule triggered by `value` (so caller returns CAN'T TELL, not RULE)."""
+    cond_rules = [
+        r
+        for r in exact_rules
+        if r.get("is_conditional_or_alternative")
+        and r.get("comparison") is not None
+        and r.get("limit") is not None
+    ]
+    if not cond_rules:
+        return None
+    for r in cond_rules:
+        if r.get("side") == "must_not_have":
+            lo, hi = _norm_rule_limits(r, is_age=is_age)
+            if lo is not None and _value_matches_comparison(float(value), str(r.get("comparison")), lo, hi):
+                return r
+    has_uncond_must_have = any(
+        (not r.get("is_conditional_or_alternative")) and r.get("side") == "must_have"
+        for r in exact_rules
+    )
+    if not has_uncond_must_have:
+        cond_mh = [r for r in cond_rules if r.get("side") == "must_have"]
+        if cond_mh:
+            any_pass = False
+            for r in cond_mh:
+                lo, hi = _norm_rule_limits(r, is_age=is_age)
+                if lo is not None and _value_matches_comparison(float(value), str(r.get("comparison")), lo, hi):
+                    any_pass = True
+                    break
+            if not any_pass:
+                return cond_mh[0]
+    return None
 
 
 def _lookup_benchmark(
@@ -355,6 +406,7 @@ def place_trial(
         exact_rules = [r for r in rules if r.get("measure") == rule_measure]
         excl_rule = _find_excluding_rule(exact_rules, num_val, is_age=False)
         if excl_rule is not None:
+            r_unit = excl_rule.get("unit_in_quote") if excl_rule.get("unit_in_quote") is not None else excl_rule.get("unit")
             base.update({
                 "state": "RULE",
                 "detail_label": "excluded by posted rule",
@@ -362,8 +414,27 @@ def place_trial(
                 "rule_measure": excl_rule.get("measure"),
                 "rule_comparison": excl_rule.get("comparison"),
                 "rule_limit": excl_rule.get("limit"),
-                "rule_unit": excl_rule.get("unit"),
-                "note": f"Posted {excl_rule.get('section')} rule ({excl_rule.get('side')}): {excl_rule.get('comparison')} {excl_rule.get('limit')} {excl_rule.get('unit') or ''}".strip(),
+                "rule_unit": r_unit,
+                "note": f"Posted {excl_rule.get('section')} rule ({excl_rule.get('side')}): {excl_rule.get('comparison')} {excl_rule.get('limit')} {r_unit or 'no unit written in quote'}".strip(),
+            })
+            return base
+
+        # Conditional rules triggered by this value return CAN'T TELL rather than RULE or NOT REPORTED.
+        cond_hit = _find_triggered_conditional_rule(exact_rules, num_val, is_age=False)
+        if cond_hit is not None:
+            c_unit = cond_hit.get("unit_in_quote") if cond_hit.get("unit_in_quote") is not None else cond_hit.get("unit")
+            base.update({
+                "state": "CAN'T TELL",
+                "detail_label": "conditional rule depends on other factors",
+                "quote": cond_hit.get("quote"),
+                "rule_measure": cond_hit.get("measure"),
+                "rule_comparison": cond_hit.get("comparison"),
+                "rule_limit": cond_hit.get("limit"),
+                "rule_unit": c_unit,
+                "note": (
+                    f"Conditional rule ({cond_hit.get('condition_note') or 'extra condition'}): "
+                    "cannot tell from this characteristic alone."
+                ),
             })
             return base
 
@@ -373,6 +444,7 @@ def place_trial(
         if characteristic == "kidney" and not uncond_exact:
             crcl_rules = [r for r in rules if r.get("measure") == "creatinine_clearance" and not r.get("is_conditional_or_alternative")]
             if crcl_rules:
+                crcl_unit = crcl_rules[0].get("unit_in_quote") if crcl_rules[0].get("unit_in_quote") is not None else crcl_rules[0].get("unit")
                 base.update({
                     "state": "CAN'T TELL",
                     "detail_label": "rule uses creatinine clearance, not eGFR",
@@ -380,7 +452,7 @@ def place_trial(
                     "rule_measure": "creatinine_clearance",
                     "rule_comparison": crcl_rules[0].get("comparison"),
                     "rule_limit": crcl_rules[0].get("limit"),
-                    "rule_unit": crcl_rules[0].get("unit"),
+                    "rule_unit": crcl_unit,
                     "note": "Creatinine clearance (mL/min) is not converted to eGFR (mL/min/1.73 m2).",
                 })
                 return base
@@ -392,11 +464,9 @@ def place_trial(
                 })
                 return base
 
-        # Conditional rules on the exact measure (e.g. prior potassium >= 6.0 in MRA setting,
-        # SBP >= 160 if not on >= 3 meds): do not exclude unconditionally, attach note.
         cond_notes = [r.get("condition_note") or r.get("quote") for r in exact_rules if r.get("is_conditional_or_alternative")]
         extra_note = (
-            "Conditional or historical rule also present; not applied without extra clinical context."
+            "Conditional or historical rule also present; not triggered by this value."
             if cond_notes
             else None
         )
@@ -425,6 +495,7 @@ def place_trial(
         age_rules = [r for r in rules if r.get("measure") == "age"]
         excl_age = _find_excluding_rule(age_rules, age_val, is_age=True)
         if excl_age is not None:
+            a_unit = excl_age.get("unit_in_quote") if excl_age.get("unit_in_quote") is not None else excl_age.get("unit")
             base.update({
                 "state": "RULE",
                 "detail_label": "excluded by posted age rule",
@@ -432,7 +503,7 @@ def place_trial(
                 "rule_measure": "age",
                 "rule_comparison": excl_age.get("comparison"),
                 "rule_limit": excl_age.get("limit"),
-                "rule_unit": excl_age.get("unit") or "years",
+                "rule_unit": a_unit or "years",
                 "note": "Free-text eligibility rule excludes this age.",
             })
             return base
@@ -462,6 +533,24 @@ def place_trial(
                 "rule_limit": s_max,
                 "rule_unit": "years",
                 "note": "Structured ClinicalTrials.gov maximumAge field excludes this age.",
+            })
+            return base
+
+        cond_age = _find_triggered_conditional_rule(age_rules, age_val, is_age=True)
+        if cond_age is not None:
+            ca_unit = cond_age.get("unit_in_quote") if cond_age.get("unit_in_quote") is not None else cond_age.get("unit")
+            base.update({
+                "state": "CAN'T TELL",
+                "detail_label": "conditional age rule depends on other factors",
+                "quote": cond_age.get("quote"),
+                "rule_measure": "age",
+                "rule_comparison": cond_age.get("comparison"),
+                "rule_limit": cond_age.get("limit"),
+                "rule_unit": ca_unit,
+                "note": (
+                    f"Conditional age rule ({cond_age.get('condition_note') or 'extra condition'}): "
+                    "cannot tell from age alone."
+                ),
             })
             return base
 

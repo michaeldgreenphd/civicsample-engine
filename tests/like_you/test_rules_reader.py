@@ -134,3 +134,83 @@ def test_stopword_pacing_cockcroft_and_time_window_at_most() -> None:
     assert any(r["measure"] == "dbp" and r["limit"] == 100.0 for r in rows)
     assert any(r["measure"] == "creatinine_clearance" and r["limit"] == 30.0 and r["unit"] == "mL/min" for r in rows)
     assert not any(r["measure"] == "egfr" for r in rows)
+
+
+def test_rvef_excluded_while_lvef_kept() -> None:
+    text = (
+        "Inclusion Criteria:\n"
+        "* Left ventricular ejection fraction \\<= 25%\n"
+        "Exclusion Criteria:\n"
+        "* Right ventricular ejection fraction (RVEF) \\< 15%\n"
+        "* RV ejection fraction \\< 20%\n"
+    )
+    rows, _ = extract_rules_for_study(_study(text))
+    lvefs = [r for r in rows if r["measure"] == "lvef"]
+    assert len(lvefs) == 1
+    assert lvefs[0]["comparison"] == "<="
+    assert lvefs[0]["limit"] == 25.0
+    assert lvefs[0]["side"] == "must_have"
+
+
+def test_compound_and_exclusion_both_orderings_are_conditional() -> None:
+    text = (
+        "Exclusion Criteria:\n"
+        "* Serum potassium \\> 5.2 mmol/l and creatinine \\>1.5 x ULN\n"
+        "9. Creatinine (Cr)\\>1.5 mg/dL and estimated glomerular filtration rate (eGFR) \\<60 mL/min/1.73m2\n"
+    )
+    rows, _ = extract_rules_for_study(_study(text))
+    pot = [r for r in rows if r["measure"] == "potassium"]
+    egfr = [r for r in rows if r["measure"] == "egfr"]
+    assert len(pot) == 1
+    assert pot[0]["is_conditional_or_alternative"] is True
+    assert "compound AND" in str(pot[0]["condition_note"])
+    assert len(egfr) == 1
+    assert egfr[0]["is_conditional_or_alternative"] is True
+    assert "compound AND" in str(egfr[0]["condition_note"])
+
+
+def test_unit_in_quote_and_no_assumed_173_or_mmol() -> None:
+    text = (
+        "Exclusion Criteria:\n"
+        "* eGFR \\< 25 mL/min\n"
+        "* eGFR \\< 30\n"
+        "* Serum potassium \\> 5.5 mEq/dL\n"
+        "* eGFR \\< 20 mL/min/1.73 m2\n"
+    )
+    rows, _ = extract_rules_for_study(_study(text))
+    r25 = next(r for r in rows if r["measure"] == "egfr" and r["limit"] == 25.0)
+    r30 = next(r for r in rows if r["measure"] == "egfr" and r["limit"] == 30.0)
+    r20 = next(r for r in rows if r["measure"] == "egfr" and r["limit"] == 20.0)
+    rk = next(r for r in rows if r["measure"] == "potassium")
+    assert r25["unit"] == "mL/min" and r25["unit_in_quote"] == "mL/min"
+    assert r30["unit"] is None and r30["unit_in_quote"] is None
+    assert r20["unit"] == "mL/min/1.73m2" and r20["unit_in_quote"] == "mL/min/1.73 m2"
+    assert rk["unit"] == "mEq/dL" and rk["unit_in_quote"] == "mEq/dL"
+
+    exported = json.loads((EXPORT_DIR / "rules.json").read_text(encoding="utf-8"))
+    for r in exported:
+        uq = r["unit_in_quote"]
+        assert uq is None or uq in r["quote"], f"unit_in_quote missing from quote: {r['nct_id']} {uq!r}"
+        if r["measure"] == "egfr" and "1.73" not in r["quote"]:
+            assert r["unit"] != "mL/min/1.73m2", f"Assumed 1.73 unit on {r['nct_id']}"
+        if r["measure"] == "potassium" and "mEq/dL" in r["quote"]:
+            assert r["unit"] == "mEq/dL"
+
+
+def test_diuretic_nonresponsive_and_non_patient_age_fallback_guards() -> None:
+    text = (
+        "Inclusion Criteria:\n"
+        "* Serum NT-proBNP \\>= 800 pg/mL (most recent - less than 3 months old)\n"
+        "Exclusion Criteria:\n"
+        "* Glomerular Filtration Rate (GFR) \\< 25 ml/min who are non-responsive to diuretic therapy or who are on chronic renal dialysis\n"
+        "* Subjects with an active implanted RA or RV lead that is greater than 10 years old\n"
+        "* Patients with eGFR \\< 30 mL/min/1.73 m2 (60 days allowed if a proctor is required)\n"
+    )
+    rows, _ = extract_rules_for_study(_study(text))
+    assert not any(r["measure"] == "age" for r in rows)
+    e25 = next(r for r in rows if r["measure"] == "egfr" and r["limit"] == 25.0)
+    e30 = next(r for r in rows if r["measure"] == "egfr" and r["limit"] == 30.0)
+    assert e25["is_conditional_or_alternative"] is True
+    assert "diuretic" in str(e25["condition_note"]).lower()
+    assert e30["is_conditional_or_alternative"] is False
+

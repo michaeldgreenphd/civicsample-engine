@@ -98,10 +98,10 @@ def test_multi_cohort_or_must_have_pathways() -> None:
     bundle = {
         "trial": {"nct_id": "NCTOR", "us_only": False, "has_results": True},
         "rules": [
-            {"nct_id": "NCTOR", "measure": "potassium", "comparison": "between", "limit": 5.1, "limit_high": 5.9, "unit": "mmol/L", "side": "must_have", "section": "inclusion", "start_char": 10, "is_conditional_or_alternative": False, "quote": "Cohort 1: K 5.1-5.9"},
-            {"nct_id": "NCTOR", "measure": "potassium", "comparison": "between", "limit": 3.5, "limit_high": 5.0, "unit": "mmol/L", "side": "must_have", "section": "inclusion", "start_char": 40, "is_conditional_or_alternative": False, "quote": "Cohort 2: K 3.5-5.0"},
-            {"nct_id": "NCTOR", "measure": "lvef", "comparison": "<=", "limit": 40.0, "limit_high": None, "unit": "%", "side": "must_have", "section": "inclusion", "start_char": 80, "is_conditional_or_alternative": False, "quote": "HFrEF <= 40%"},
-            {"nct_id": "NCTOR", "measure": "lvef", "comparison": ">=", "limit": 50.0, "limit_high": None, "unit": "%", "side": "must_have", "section": "inclusion", "start_char": 110, "is_conditional_or_alternative": False, "quote": "HFpEF >= 50%"},
+            {"nct_id": "NCTOR", "measure": "potassium", "comparison": "between", "limit": 5.1, "limit_high": 5.9, "unit": "mmol/L", "side": "must_have", "section": "inclusion", "start_char": 10, "is_conditional_or_alternative": False, "is_alternative_pathway": True, "quote": "Cohort 1: K 5.1-5.9"},
+            {"nct_id": "NCTOR", "measure": "potassium", "comparison": "between", "limit": 3.5, "limit_high": 5.0, "unit": "mmol/L", "side": "must_have", "section": "inclusion", "start_char": 40, "is_conditional_or_alternative": False, "is_alternative_pathway": True, "quote": "Cohort 2: K 3.5-5.0"},
+            {"nct_id": "NCTOR", "measure": "lvef", "comparison": "<=", "limit": 40.0, "limit_high": None, "unit": "%", "side": "must_have", "section": "inclusion", "start_char": 80, "is_conditional_or_alternative": False, "is_alternative_pathway": True, "quote": "HFrEF <= 40%"},
+            {"nct_id": "NCTOR", "measure": "lvef", "comparison": ">=", "limit": 50.0, "limit_high": None, "unit": "%", "side": "must_have", "section": "inclusion", "start_char": 110, "is_conditional_or_alternative": False, "is_alternative_pathway": True, "quote": "HFpEF >= 50%"},
         ],
         "took_part": {
             "sex": {"reported": False},
@@ -117,6 +117,42 @@ def test_multi_cohort_or_must_have_pathways() -> None:
     assert place_trial(bundle, "lvef", 32.0)["state"] == "NOT REPORTED"
     assert place_trial(bundle, "lvef", 55.0)["state"] == "NOT REPORTED"
     assert place_trial(bundle, "lvef", 45.0)["state"] == "RULE"
+
+
+def test_mandatory_clauses_are_conjunctions_and_codex_part1b_cases() -> None:
+    trials = {t["nct_id"]: t for t in json.loads((EXPORT_DIR / "trials.json").read_text(encoding="utf-8"))}
+    rules_by_id: dict[str, list[dict]] = {}
+    for r in json.loads((EXPORT_DIR / "rules.json").read_text(encoding="utf-8")):
+        rules_by_id.setdefault(r["nct_id"], []).append(r)
+    tp_by_id = {r["nct_id"]: r for r in json.loads((EXPORT_DIR / "took_part.json").read_text(encoding="utf-8"))}
+
+    def _bundle(nct: str) -> dict:
+        return {
+            "trial": trials[nct],
+            "rules": rules_by_id.get(nct, []),
+            "took_part": tp_by_id[nct],
+            "has_qualitative_renal_exclusion": trials[nct].get("has_qualitative_renal_exclusion", False),
+        }
+
+    # Codex #1: mandatory LVEF 25-45% is NOT bypassed by a separate clause.
+    assert place_trial(_bundle("NCT01381172"), "lvef", 20.0)["state"] == "RULE"
+    assert place_trial(_bundle("NCT01381172"), "lvef", 32.0)["state"] == "NOT REPORTED"
+
+    # Codex #2: RVEF < 15% does NOT exclude LVEF = 10%.
+    assert place_trial(_bundle("NCT00751972"), "lvef", 10.0)["state"] == "NOT REPORTED"
+    assert place_trial(_bundle("NCT01966458"), "lvef", 10.0)["state"] == "NOT REPORTED"
+    assert place_trial(_bundle("NCT01966458"), "lvef", 30.0)["state"] == "RULE"
+
+    # Codex #3: compound AND exclusions return CAN'T TELL, not RULE.
+    assert place_trial(_bundle("NCT03300427"), "potassium", 5.3)["state"] == "CAN'T TELL"
+    assert place_trial(_bundle("NCT04153136"), "kidney", 23.0)["state"] == "CAN'T TELL"
+
+    # Part 1b: all five diuretic non-responsive / dialysis trials return CAN'T TELL at kidney=23.
+    for nct in ("NCT00531661", "NCT02279888", "NCT02954341", "NCT03237858", "NCT03387813"):
+        res = place_trial(_bundle(nct), "kidney", 23.0)
+        assert res["state"] == "CAN'T TELL", f"{nct} returned {res['state']}"
+        assert res["rule_unit"] is not None and "1.73" not in str(res["rule_unit"])
+
 
 
 def test_combined_table_ethnicity_populates_not_hispanic_and_no_double_unknown() -> None:

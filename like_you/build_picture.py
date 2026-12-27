@@ -498,15 +498,25 @@ const DATA = __PAYLOAD_JSON__;
     });
     if (mustHave.length === 0) return null;
 
+    const mandatory = mustHave.filter(function (r) { return !r.ap; });
+    for (let i = 0; i < mandatory.length; i++) {
+      if (ruleExcludes(mandatory[i], val, isAge)) {
+        return mandatory[i];
+      }
+    }
+
+    const alternatives = mustHave.filter(function (r) { return !!r.ap; });
+    if (alternatives.length === 0) return null;
+
     const byClause = {};
     const clauseOrder = [];
-    for (let i = 0; i < mustHave.length; i++) {
-      const ck = String(mustHave[i].ci);
+    for (let i = 0; i < alternatives.length; i++) {
+      const ck = String(alternatives[i].ci);
       if (!byClause[ck]) {
         byClause[ck] = [];
         clauseOrder.push(ck);
       }
-      byClause[ck].push(mustHave[i]);
+      byClause[ck].push(alternatives[i]);
     }
     function isValidPair(cLo, lLo, cHi, lHi) {
       return (lLo < lHi) || (lLo === lHi && cLo === ">=" && cHi === "<=");
@@ -571,6 +581,40 @@ const DATA = __PAYLOAD_JSON__;
       if (firstFail === null) firstFail = pwFail;
     }
     return firstFail;
+  }
+
+  function findTriggeredConditionalRule(exactRules, val, isAge) {
+    const condRules = exactRules.filter(function (r) {
+      return r.c && r.op && r.lo !== null && r.lo !== undefined;
+    });
+    if (condRules.length === 0) return null;
+    for (let i = 0; i < condRules.length; i++) {
+      const r = condRules[i];
+      if (r.s === "must_not_have") {
+        const pair = normRuleLimits(r, isAge);
+        if (pair[0] !== null && matchComparison(val, r.op, pair[0], pair[1])) {
+          return r;
+        }
+      }
+    }
+    const hasUncondMustHave = exactRules.some(function (r) {
+      return !r.c && r.s === "must_have";
+    });
+    if (!hasUncondMustHave) {
+      const condMh = condRules.filter(function (r) { return r.s === "must_have"; });
+      if (condMh.length > 0) {
+        let anyPass = false;
+        for (let i = 0; i < condMh.length; i++) {
+          const pair = normRuleLimits(condMh[i], isAge);
+          if (pair[0] !== null && matchComparison(val, condMh[i].op, pair[0], pair[1])) {
+            anyPass = true;
+            break;
+          }
+        }
+        if (!anyPass) return condMh[0];
+      }
+    }
+    return null;
   }
 
   function lookupBench(family, key) {
@@ -657,6 +701,16 @@ const DATA = __PAYLOAD_JSON__;
       if (excl) {
         return { state: "RULE", detail: "excluded by posted rule", quote: excl.q, rule: excl };
       }
+      const condHit = findTriggeredConditionalRule(exact, numVal, false);
+      if (condHit) {
+        return {
+          state: "CAN'T TELL",
+          detail: "conditional rule depends on other factors",
+          quote: condHit.q,
+          rule: condHit,
+          note: "Conditional rule (" + (condHit.cn || "extra condition") + "): cannot tell from this characteristic alone."
+        };
+      }
       const uncondExact = exact.filter(function (r) { return !r.c; });
       if (ch === "kidney" && uncondExact.length === 0) {
         const crcl = t.ru.filter(function (r) { return r.m === "creatinine_clearance" && !r.c; });
@@ -665,6 +719,7 @@ const DATA = __PAYLOAD_JSON__;
             state: "CAN'T TELL",
             detail: "rule uses creatinine clearance, not eGFR",
             quote: crcl[0].q,
+            rule: crcl[0],
             note: "Creatinine clearance (mL/min) is not converted to eGFR (mL/min/1.73 m2)."
           };
         }
@@ -681,7 +736,7 @@ const DATA = __PAYLOAD_JSON__;
         state: "NOT REPORTED",
         detail: "allowed, number not reported",
         note: "No unconditional posted rule blocks this value, and registry results do not report how many enrolled participants had a value near it." +
-          (hasCond ? " Conditional or historical rule also present; not applied without extra clinical context." : "")
+          (hasCond ? " Conditional or historical rule also present; not triggered by this value." : "")
       };
     }
 
@@ -697,6 +752,16 @@ const DATA = __PAYLOAD_JSON__;
       }
       if (t.mx !== null && ageVal > t.mx) {
         return { state: "RULE", detail: "excluded by posted maximum age", quote: "maximumAge: " + t.mx_raw };
+      }
+      const condAge = findTriggeredConditionalRule(ageRules, ageVal, true);
+      if (condAge) {
+        return {
+          state: "CAN'T TELL",
+          detail: "conditional age rule depends on other factors",
+          quote: condAge.q,
+          rule: condAge,
+          note: "Conditional age rule (" + (condAge.cn || "extra condition") + "): cannot tell from age alone."
+        };
       }
       if (!t.ag || !t.ag.cat) {
         return {
@@ -877,10 +942,23 @@ const DATA = __PAYLOAD_JSON__;
       box.appendChild(cp);
     }
 
+    if (res.rule) {
+      const rp = document.createElement("p");
+      rp.style.margin = "4px 0";
+      const uRaw = (res.rule.uq !== null && res.rule.uq !== undefined)
+        ? String(res.rule.uq).replace(/\\\\([<>\\^\\*])/g, "$1")
+        : "no unit written in quote";
+      const limTxt = res.rule.op === "between" && res.rule.hi !== null && res.rule.hi !== undefined
+        ? res.rule.lo + " to " + res.rule.hi
+        : res.rule.op + " " + res.rule.lo;
+      rp.textContent = "Rule limit read: " + res.rule.m + " " + limTxt + " (" + uRaw + ")";
+      box.appendChild(rp);
+    }
+
     if (res.quote) {
       const q = document.createElement("div");
       q.className = "detail-quote";
-      q.textContent = res.quote.replace(/\\\\([<>])/g, "$1");
+      q.textContent = res.quote.replace(/\\\\/g, "");
       box.appendChild(q);
     }
 
@@ -1230,8 +1308,11 @@ def build_picture() -> Path:
             "lo": r.get("limit"),
             "hi": r.get("limit_high"),
             "u": r.get("unit"),
+            "uq": r.get("unit_in_quote"),
             "ci": r.get("start_char"),
             "c": bool(r.get("is_conditional_or_alternative")),
+            "ap": bool(r.get("is_alternative_pathway")),
+            "cn": r.get("condition_note"),
             "q": r.get("quote"),
         })
 
