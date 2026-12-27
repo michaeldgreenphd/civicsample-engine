@@ -1479,6 +1479,16 @@ EXPECTED_RACE = {
 }
 
 
+def check_qtc_source_pair() -> None:
+    """A fictional criterion gives two numbers and writes the measurement once."""
+    from eligibility import extract_qtc_pairs, parse_eligibility_sections
+
+    text = "Inclusion Criteria:\n- QTcF ≤ 427 ms in women or ≤ 413 ms in men"
+    ((first, second),) = extract_qtc_pairs(parse_eligibility_sections(text))
+    assert (first.group_text, first.value_ms) == ("women", 427.0)
+    assert (second.group_text, second.value_ms) == ("men", 413.0)
+
+
 def check_expected(nct_id: str, race: dict, breakdown: Optional[dict]) -> None:
     """Assert a title-rule study's race block and raceBreakdown."""
     expected = EXPECTED_RACE[nct_id]
@@ -1823,6 +1833,7 @@ def main() -> None:
     ]
     for study, nct_id in studies:
         validate_study(study, nct_id)
+    check_qtc_source_pair()
 
     print(f"\n{'='*70}")
     print("  Validation complete.")

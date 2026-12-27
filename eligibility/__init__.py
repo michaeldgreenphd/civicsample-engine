@@ -17,6 +17,7 @@ from eligibility.parser import (
     audit_structured_vs_text,
     parse_eligibility_text,
 )
+from eligibility.qtc import QTcReading, extract_qtc_pairs
 from eligibility.sections import (
     SECTION_KINDS,
     SECTION_LAYOUT_LEVELS,
@@ -73,6 +74,7 @@ __all__: list[str] = [
     "MODIFIER_PATTERNS",
     "PARSER_MODULE_VERSION",
     "ParsedEligibility",
+    "QTcReading",
     "RULES",
     "RULE_EFFECTS",
     "SECTION_KINDS",
@@ -90,6 +92,7 @@ __all__: list[str] = [
     "compute_vocabulary_sha256",
     "extract_clause_age_bounds",
     "extract_domain_thresholds",
+    "extract_qtc_pairs",
     "lean_eligibility_row",
     "parse_eligibility_sections",
     "parse_eligibility_text",
