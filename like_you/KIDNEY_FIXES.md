@@ -7,10 +7,11 @@ Frozen reader file SHA-256 (`like_you/rules_reader.py`): `e9600805e105812eb52421
 In commit `97c675f`, `rules.json` had `223` `egfr` rows, of which **62 rows in 60 unique studies** lacked `1.73` anywhere in `quote` yet carried the assumed unit `mL/min/1.73m2`.
 `VERIFICATION.md` reported `48` because its regex only counted rows whose quote wrote `mL/min` (or `milliliter/min`) without `1.73`:
 
-- **48 rows in 46 studies**: quote wrote `mL/min` (or spelled-out `milliliter per minute`) with no `1.73`.
+- **46 rows in 44 studies**: quote wrote `mL/min` (or spelled-out `Milliliter per minute`) with no `1.73`.
+- **2 rows in 2 studies**: quote wrote `mL/min/m2` with no `1.73` (`NCT02256345`, `NCT02606253`); the regex in `VERIFICATION.md` grouped these with the `46` `mL/min` rows (`46 + 2 = 48`).
 - **3 rows in 3 studies**: quote wrote a different non-`1.73` unit (`NCT01102140`: `cc/hr`; `NCT02173548`: `ml/kg*min`; `NCT02769351`: `mL`).
 - **11 rows in 11 studies**: quote wrote no unit at all (for example `eGFR < 30`).
-- **Total**: `48 + 3 + 11 = 62` rows across `60` unique studies (2 studies had 2 `egfr` rows each without `1.73`: `NCT00094302` and `NCT03476460`).
+- **Total**: `46 + 2 + 3 + 11 = 62` rows across `60` unique studies (2 studies had 2 `egfr` rows each without `1.73`: `NCT00094302` and `NCT03476460`).
 
 In `rules_reader.py` v1.3.0, every row carries additive field `unit_in_quote` holding the unit substring exactly as written in `quote` (or `null` if no unit is attached to the threshold). Canonical `unit` is derived strictly from `unit_in_quote`, never assuming `mL/min/1.73m2`, `mL/min`, `mmol/L`, `mmHg`, `%`, or `years` when absent. After the fix: **0 `egfr` rows** lacking `1.73` in `quote` carry `unit == "mL/min/1.73m2"`, and **0 rows** have a non-null `unit_in_quote` missing from `quote`.
 

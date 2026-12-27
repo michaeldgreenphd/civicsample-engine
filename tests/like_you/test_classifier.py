@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from like_you.classifier import place_trial
+from like_you.classifier import load_nhanes_results, place_trial
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPORT_DIR = REPO_ROOT / "like_you" / "export" / "v1"
@@ -225,3 +225,25 @@ def test_incompatible_lab_units_return_cant_tell() -> None:
     res_ok = place_trial(_bundle("NCT03334188"), "kidney", 10.0)
     assert res_ok["state"] == "RULE"
     assert res_ok["rule_unit"] == "mL/min"
+
+
+def test_partial_combined_table_preserves_participant_denominator() -> None:
+    trials = {t["nct_id"]: t for t in json.loads((EXPORT_DIR / "trials.json").read_text(encoding="utf-8"))}
+    tp_by_id = {r["nct_id"]: r for r in json.loads((EXPORT_DIR / "took_part.json").read_text(encoding="utf-8"))}
+    eth = tp_by_id["NCT04584645"]["ethnicity"]
+    assert eth["groups"]["hispanic_latino"]["count"] == 694
+    assert eth["groups"]["not_hispanic_latino"]["count"] is None
+    assert eth["groups"]["not_hispanic_latino"]["state"] == "category_not_listed"
+    assert eth["known_total"] == 694
+    assert eth["table_total"] == 11237
+    assert eth["unknown_inferred_by_extractor"] == 10543
+
+    bundle_4645 = {
+        "trial": trials["NCT04584645"],
+        "rules": [],
+        "took_part": tp_by_id["NCT04584645"],
+    }
+    res = place_trial(bundle_4645, "ethnicity", "hispanic_latino", nhanes=load_nhanes_results())
+    assert res["state"] == "FEW"
+    assert res["count"] == 694
+    assert res["total"] == 11237

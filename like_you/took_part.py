@@ -180,7 +180,15 @@ def _build_race_block(race_raw: dict[str, Any], baseline_count: int | None) -> d
             present_cats[cat_key] = present_cats.get(cat_key, 0) + int(cnt)
 
     # Note: joint_sex_counts inside race_extractor captures race x sex when present.
-    table_total = sum(present_cats.values()) if reported and present_cats else None
+    row_sum = sum(present_cats.values())
+    race_flags = list(race_raw.get("flags") or [])
+    omb_sum = sum(int(v) for v in (race_raw.get("omb_totals") or {}).values() if isinstance(v, (int, float)))
+    # Preserve denominator-balanced source population denominator without inventing unlisted category counts.
+    table_total = (
+        (max(row_sum, omb_sum) if "denominator_balanced" in race_flags else row_sum)
+        if reported and present_cats
+        else None
+    )
     unknown_count = present_cats.get("unknown_not_reported") if "unknown_not_reported" in present_cats else None
     # Distinguish unknown row vs inferred shortfall; never fold inferred into posted count.
     unknown_inferred = int(race_raw.get("unknown_inferred") or 0) if reported else None
@@ -210,7 +218,7 @@ def _build_race_block(race_raw: dict[str, Any], baseline_count: int | None) -> d
         "unknown_inferred_by_extractor": unknown_inferred,
         "unknown_row_count": unknown_count,
         "has_joint_sex_counts": bool(race_raw.get("joint_sex_counts")),
-        "flags": list(race_raw.get("flags") or []),
+        "flags": race_flags,
     }
 
 
@@ -252,11 +260,23 @@ def _build_ethnicity_block(eth_raw: dict[str, Any], baseline_count: int | None) 
             present_cats["not_hispanic_latino"] = not_hisp_race
 
     has_any_counts = bool(present_cats)
-    table_total = sum(present_cats.values()) if reported and has_any_counts else None
+    row_sum = sum(present_cats.values())
+    omb_sum = sum(int(v) for v in (eth_raw.get("omb_totals") or {}).values() if isinstance(v, (int, float)))
+    # Preserve denominator-balanced participant denominator separately from recognized category coverage.
+    table_total = (
+        (max(row_sum, omb_sum) if "denominator_balanced" in flags else row_sum)
+        if reported and has_any_counts
+        else None
+    )
     known_total = (
         sum(v for k, v in present_cats.items() if k != "unknown_not_reported")
         if reported and has_any_counts
         else None
+    )
+    unknown_inferred = (
+        max(0, table_total - row_sum)
+        if reported and table_total is not None
+        else (0 if reported else None)
     )
 
     groups: dict[str, dict[str, Any]] = {}
@@ -276,7 +296,7 @@ def _build_ethnicity_block(eth_raw: dict[str, Any], baseline_count: int | None) 
         "known_total": known_total,
         "baseline_total": baseline_count,
         "unknown_explicit": present_cats.get("unknown_not_reported", 0) if reported else None,
-        "unknown_inferred_by_extractor": int(eth_raw.get("unknown_inferred") or 0) if reported else None,
+        "unknown_inferred_by_extractor": unknown_inferred,
         "flags": flags,
     }
 

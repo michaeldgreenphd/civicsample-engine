@@ -95,7 +95,7 @@
       "has_joint_sex_counts": false,
       "known_total": 1924,
       "reported": true,
-      "table_total": 1924,
+      "table_total": 2201,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -1725,9 +1725,9 @@
       },
       "known_total": 195,
       "reported": true,
-      "table_total": 195,
+      "table_total": 200,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 5
     },
     "has_results": true,
     "nct_id": "NCT00121485",
@@ -1778,7 +1778,7 @@
       "has_joint_sex_counts": false,
       "known_total": 196,
       "reported": true,
-      "table_total": 196,
+      "table_total": 200,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -4233,9 +4233,9 @@
       },
       "known_total": 4,
       "reported": true,
-      "table_total": 4,
+      "table_total": 186,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 182
     },
     "has_results": true,
     "nct_id": "NCT00271544",
@@ -4286,7 +4286,7 @@
       "has_joint_sex_counts": false,
       "known_total": 176,
       "reported": true,
-      "table_total": 176,
+      "table_total": 186,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 10,
       "unknown_row_count": null
@@ -4536,9 +4536,9 @@
       },
       "known_total": 206,
       "reported": true,
-      "table_total": 206,
+      "table_total": 2883,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 2677
     },
     "has_results": true,
     "nct_id": "NCT00277524",
@@ -4588,7 +4588,7 @@
       "has_joint_sex_counts": false,
       "known_total": 2611,
       "reported": true,
-      "table_total": 2611,
+      "table_total": 2883,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 272,
       "unknown_row_count": null
@@ -6427,7 +6427,7 @@
       "has_joint_sex_counts": false,
       "known_total": 2096,
       "reported": true,
-      "table_total": 2096,
+      "table_total": 2278,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -13292,7 +13292,7 @@
       "has_joint_sex_counts": false,
       "known_total": 5,
       "reported": true,
-      "table_total": 5,
+      "table_total": 8,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -16174,7 +16174,7 @@
       "has_joint_sex_counts": false,
       "known_total": 2072,
       "reported": true,
-      "table_total": 2254,
+      "table_total": 2498,
       "unknown_explicit": 182,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": 182
@@ -16792,7 +16792,7 @@
       "has_joint_sex_counts": false,
       "known_total": 30,
       "reported": true,
-      "table_total": 30,
+      "table_total": 32,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -17393,9 +17393,9 @@
       },
       "known_total": 89,
       "reported": true,
-      "table_total": 89,
+      "table_total": 1668,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1579
     },
     "has_results": true,
     "nct_id": "NCT00847288",
@@ -17446,7 +17446,7 @@
       "has_joint_sex_counts": false,
       "known_total": 1554,
       "reported": true,
-      "table_total": 1554,
+      "table_total": 1668,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 114,
       "unknown_row_count": null
@@ -17549,9 +17549,9 @@
       },
       "known_total": 6,
       "reported": true,
-      "table_total": 6,
+      "table_total": 193,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 187
     },
     "has_results": true,
     "nct_id": "NCT00853593",
@@ -17601,7 +17601,7 @@
       "has_joint_sex_counts": false,
       "known_total": 181,
       "reported": true,
-      "table_total": 181,
+      "table_total": 193,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 12,
       "unknown_row_count": null
@@ -19722,9 +19722,9 @@
       },
       "known_total": 56,
       "reported": true,
-      "table_total": 56,
+      "table_total": 1701,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1645
     },
     "has_results": true,
     "nct_id": "NCT00940888",
@@ -19776,7 +19776,7 @@
       "has_joint_sex_counts": false,
       "known_total": 1647,
       "reported": true,
-      "table_total": 1647,
+      "table_total": 1701,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -20180,7 +20180,7 @@
       "has_joint_sex_counts": false,
       "known_total": 44,
       "reported": true,
-      "table_total": 44,
+      "table_total": 58,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -20338,7 +20338,7 @@
       "has_joint_sex_counts": false,
       "known_total": 1222,
       "reported": true,
-      "table_total": 1251,
+      "table_total": 1303,
       "unknown_explicit": 29,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": 29
@@ -20633,9 +20633,9 @@
       },
       "known_total": 18,
       "reported": true,
-      "table_total": 18,
+      "table_total": 478,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 460
     },
     "has_results": true,
     "nct_id": "NCT00980057",
@@ -20686,7 +20686,7 @@
       "has_joint_sex_counts": false,
       "known_total": 447,
       "reported": true,
-      "table_total": 447,
+      "table_total": 478,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 31,
       "unknown_row_count": null
@@ -23253,9 +23253,9 @@
       },
       "known_total": 1,
       "reported": true,
-      "table_total": 1,
+      "table_total": 370,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 369
     },
     "has_results": true,
     "nct_id": "NCT01076361",
@@ -23306,7 +23306,7 @@
       "has_joint_sex_counts": false,
       "known_total": 367,
       "reported": true,
-      "table_total": 367,
+      "table_total": 370,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 3,
       "unknown_row_count": null
@@ -24985,9 +24985,9 @@
       },
       "known_total": 129,
       "reported": true,
-      "table_total": 129,
+      "table_total": 136,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 7
     },
     "has_results": true,
     "nct_id": "NCT01144182",
@@ -25038,7 +25038,7 @@
       "has_joint_sex_counts": false,
       "known_total": 104,
       "reported": true,
-      "table_total": 104,
+      "table_total": 136,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -26536,7 +26536,7 @@
       "has_joint_sex_counts": false,
       "known_total": 1863,
       "reported": true,
-      "table_total": 1863,
+      "table_total": 1930,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -26865,9 +26865,9 @@
       },
       "known_total": 4,
       "reported": true,
-      "table_total": 4,
+      "table_total": 126,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 122
     },
     "has_results": true,
     "nct_id": "NCT01213251",
@@ -26917,7 +26917,7 @@
       "has_joint_sex_counts": false,
       "known_total": 65,
       "reported": true,
-      "table_total": 65,
+      "table_total": 126,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 61,
       "unknown_row_count": null
@@ -30486,9 +30486,9 @@
       },
       "known_total": 93,
       "reported": true,
-      "table_total": 93,
+      "table_total": 99,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 6
     },
     "has_results": true,
     "nct_id": "NCT01404988",
@@ -30539,7 +30539,7 @@
       "has_joint_sex_counts": false,
       "known_total": 86,
       "reported": true,
-      "table_total": 86,
+      "table_total": 99,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -32665,7 +32665,7 @@
       "has_joint_sex_counts": false,
       "known_total": 21,
       "reported": true,
-      "table_total": 21,
+      "table_total": 22,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -35897,7 +35897,7 @@
       "has_joint_sex_counts": false,
       "known_total": 736,
       "reported": true,
-      "table_total": 736,
+      "table_total": 776,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -36053,7 +36053,7 @@
       "has_joint_sex_counts": false,
       "known_total": 6324,
       "reported": true,
-      "table_total": 6324,
+      "table_total": 6329,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 5,
       "unknown_row_count": null
@@ -37684,7 +37684,7 @@
       "has_joint_sex_counts": false,
       "known_total": 31,
       "reported": true,
-      "table_total": 31,
+      "table_total": 35,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 4,
       "unknown_row_count": null
@@ -37866,9 +37866,9 @@
       },
       "known_total": 40,
       "reported": true,
-      "table_total": 40,
+      "table_total": 1125,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1085
     },
     "has_results": true,
     "nct_id": "NCT01751022",
@@ -37919,7 +37919,7 @@
       "has_joint_sex_counts": false,
       "known_total": 958,
       "reported": true,
-      "table_total": 958,
+      "table_total": 1125,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 167,
       "unknown_row_count": null
@@ -39001,9 +39001,9 @@
       },
       "known_total": 113,
       "reported": true,
-      "table_total": 113,
+      "table_total": 1524,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1411
     },
     "has_results": true,
     "nct_id": "NCT01805154",
@@ -39052,7 +39052,7 @@
       "has_joint_sex_counts": false,
       "known_total": 1315,
       "reported": true,
-      "table_total": 1315,
+      "table_total": 1524,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 209,
       "unknown_row_count": null
@@ -40496,7 +40496,7 @@
       "has_joint_sex_counts": false,
       "known_total": 14,
       "reported": true,
-      "table_total": 14,
+      "table_total": 15,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 1,
       "unknown_row_count": null
@@ -42108,9 +42108,9 @@
       },
       "known_total": 629,
       "reported": true,
-      "table_total": 631,
+      "table_total": 792,
       "unknown_explicit": 2,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 161
     },
     "has_results": true,
     "nct_id": "NCT01933789",
@@ -45783,9 +45783,9 @@
       },
       "known_total": 8,
       "reported": true,
-      "table_total": 8,
+      "table_total": 210,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 202
     },
     "has_results": true,
     "nct_id": "NCT02097290",
@@ -45835,7 +45835,7 @@
       "has_joint_sex_counts": false,
       "known_total": 200,
       "reported": true,
-      "table_total": 200,
+      "table_total": 210,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 10,
       "unknown_row_count": null
@@ -48892,7 +48892,7 @@
       "has_joint_sex_counts": false,
       "known_total": 22,
       "reported": true,
-      "table_total": 22,
+      "table_total": 32,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 10,
       "unknown_row_count": null
@@ -49341,9 +49341,9 @@
       },
       "known_total": 179,
       "reported": true,
-      "table_total": 179,
+      "table_total": 181,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 2
     },
     "has_results": true,
     "nct_id": "NCT02232126",
@@ -49395,7 +49395,7 @@
       "has_joint_sex_counts": false,
       "known_total": 165,
       "reported": true,
-      "table_total": 165,
+      "table_total": 181,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -50695,9 +50695,9 @@
       },
       "known_total": 18046,
       "reported": true,
-      "table_total": 18046,
+      "table_total": 25871,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 7825
     },
     "has_results": true,
     "nct_id": "NCT02271230",
@@ -50750,7 +50750,7 @@
       "has_joint_sex_counts": false,
       "known_total": 24291,
       "reported": true,
-      "table_total": 24291,
+      "table_total": 25871,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 1580,
       "unknown_row_count": null
@@ -52797,7 +52797,7 @@
       "has_joint_sex_counts": false,
       "known_total": 108,
       "reported": true,
-      "table_total": 109,
+      "table_total": 112,
       "unknown_explicit": 1,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": 1
@@ -54868,9 +54868,9 @@
       },
       "known_total": 33,
       "reported": true,
-      "table_total": 33,
+      "table_total": 40,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 7
     },
     "has_results": true,
     "nct_id": "NCT02524145",
@@ -54916,7 +54916,7 @@
       "has_joint_sex_counts": false,
       "known_total": 33,
       "reported": true,
-      "table_total": 33,
+      "table_total": 40,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 7,
       "unknown_row_count": 0
@@ -54999,9 +54999,9 @@
       },
       "known_total": 31,
       "reported": true,
-      "table_total": 31,
+      "table_total": 32,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1
     },
     "has_results": true,
     "nct_id": "NCT02543281",
@@ -55051,7 +55051,7 @@
       "has_joint_sex_counts": false,
       "known_total": 31,
       "reported": true,
-      "table_total": 31,
+      "table_total": 32,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 1,
       "unknown_row_count": null
@@ -56031,7 +56031,7 @@
       "has_joint_sex_counts": false,
       "known_total": 7,
       "reported": true,
-      "table_total": 7,
+      "table_total": 20,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -56497,7 +56497,7 @@
       "has_joint_sex_counts": false,
       "known_total": 101540,
       "reported": true,
-      "table_total": 102135,
+      "table_total": 103048,
       "unknown_explicit": 595,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": 595
@@ -59244,7 +59244,7 @@
       "has_joint_sex_counts": false,
       "known_total": 38,
       "reported": true,
-      "table_total": 38,
+      "table_total": 40,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -61892,9 +61892,9 @@
       },
       "known_total": 372,
       "reported": true,
-      "table_total": 372,
+      "table_total": 433,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 61
     },
     "has_results": true,
     "nct_id": "NCT02832622",
@@ -61945,7 +61945,7 @@
       "has_joint_sex_counts": false,
       "known_total": 399,
       "reported": true,
-      "table_total": 399,
+      "table_total": 433,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -63395,7 +63395,7 @@
       "has_joint_sex_counts": false,
       "known_total": 598,
       "reported": true,
-      "table_total": 619,
+      "table_total": 621,
       "unknown_explicit": 21,
       "unknown_inferred_by_extractor": 2,
       "unknown_row_count": 21
@@ -65200,7 +65200,7 @@
       "has_joint_sex_counts": false,
       "known_total": 24,
       "reported": true,
-      "table_total": 24,
+      "table_total": 26,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 2,
       "unknown_row_count": null
@@ -66448,9 +66448,9 @@
       },
       "known_total": 12,
       "reported": true,
-      "table_total": 12,
+      "table_total": 602,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 590
     },
     "has_results": true,
     "nct_id": "NCT03016754",
@@ -66501,7 +66501,7 @@
       "has_joint_sex_counts": false,
       "known_total": 571,
       "reported": true,
-      "table_total": 571,
+      "table_total": 602,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 31,
       "unknown_row_count": null
@@ -68451,9 +68451,9 @@
       },
       "known_total": 21,
       "reported": true,
-      "table_total": 21,
+      "table_total": 440,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 419
     },
     "has_results": true,
     "nct_id": "NCT03089281",
@@ -68503,7 +68503,7 @@
       "has_joint_sex_counts": false,
       "known_total": 375,
       "reported": true,
-      "table_total": 375,
+      "table_total": 440,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 65,
       "unknown_row_count": null
@@ -68961,7 +68961,7 @@
       "has_joint_sex_counts": false,
       "known_total": 70,
       "reported": true,
-      "table_total": 70,
+      "table_total": 96,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 26,
       "unknown_row_count": null
@@ -71651,9 +71651,9 @@
       },
       "known_total": 62,
       "reported": true,
-      "table_total": 62,
+      "table_total": 80,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 18
     },
     "has_results": true,
     "nct_id": "NCT03245255",
@@ -71704,7 +71704,7 @@
       "has_joint_sex_counts": false,
       "known_total": 79,
       "reported": true,
-      "table_total": 79,
+      "table_total": 80,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -73272,7 +73272,7 @@
       "has_joint_sex_counts": false,
       "known_total": 188,
       "reported": true,
-      "table_total": 188,
+      "table_total": 193,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 5,
       "unknown_row_count": null
@@ -75600,7 +75600,7 @@
       "has_joint_sex_counts": false,
       "known_total": 17,
       "reported": true,
-      "table_total": 17,
+      "table_total": 40,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -76026,9 +76026,9 @@
       },
       "known_total": 53,
       "reported": true,
-      "table_total": 53,
+      "table_total": 63,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 10
     },
     "has_results": true,
     "nct_id": "NCT03424265",
@@ -77475,9 +77475,9 @@
       },
       "known_total": 244,
       "reported": true,
-      "table_total": 244,
+      "table_total": 245,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1
     },
     "has_results": true,
     "nct_id": "NCT03476187",
@@ -77529,7 +77529,7 @@
       "has_joint_sex_counts": false,
       "known_total": 229,
       "reported": true,
-      "table_total": 229,
+      "table_total": 245,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -86330,9 +86330,9 @@
       },
       "known_total": 43,
       "reported": true,
-      "table_total": 43,
+      "table_total": 249,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 206
     },
     "has_results": true,
     "nct_id": "NCT04096040",
@@ -86382,7 +86382,7 @@
       "has_joint_sex_counts": false,
       "known_total": 207,
       "reported": true,
-      "table_total": 207,
+      "table_total": 249,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 42,
       "unknown_row_count": null
@@ -87057,7 +87057,7 @@
       "has_joint_sex_counts": false,
       "known_total": 992,
       "reported": true,
-      "table_total": 992,
+      "table_total": 1915,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": 0
@@ -89213,7 +89213,7 @@
       "has_joint_sex_counts": false,
       "known_total": 10,
       "reported": true,
-      "table_total": 10,
+      "table_total": 26,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 16,
       "unknown_row_count": 0
@@ -90010,9 +90010,9 @@
       },
       "known_total": 181,
       "reported": true,
-      "table_total": 181,
+      "table_total": 182,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1
     },
     "has_results": true,
     "nct_id": "NCT04394754",
@@ -90063,7 +90063,7 @@
       "has_joint_sex_counts": false,
       "known_total": 168,
       "reported": true,
-      "table_total": 168,
+      "table_total": 182,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -90133,9 +90133,9 @@
       },
       "known_total": 653,
       "reported": true,
-      "table_total": 653,
+      "table_total": 838,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 185
     },
     "has_results": true,
     "nct_id": "NCT04415658",
@@ -90187,7 +90187,7 @@
       "has_joint_sex_counts": false,
       "known_total": 677,
       "reported": true,
-      "table_total": 677,
+      "table_total": 838,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 161,
       "unknown_row_count": null
@@ -92097,9 +92097,9 @@
       },
       "known_total": 694,
       "reported": true,
-      "table_total": 694,
+      "table_total": 11237,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 10543
     },
     "has_results": true,
     "nct_id": "NCT04584645",
@@ -93560,7 +93560,7 @@
       "has_joint_sex_counts": false,
       "known_total": 27632,
       "reported": true,
-      "table_total": 27632,
+      "table_total": 33100,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 5468,
       "unknown_row_count": null
@@ -96329,7 +96329,7 @@
       "has_joint_sex_counts": false,
       "known_total": 38,
       "reported": true,
-      "table_total": 38,
+      "table_total": 39,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -97269,9 +97269,9 @@
       },
       "known_total": 55,
       "reported": true,
-      "table_total": 55,
+      "table_total": 56,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1
     },
     "has_results": true,
     "nct_id": "NCT05130008",
@@ -97322,7 +97322,7 @@
       "has_joint_sex_counts": false,
       "known_total": 52,
       "reported": true,
-      "table_total": 52,
+      "table_total": 56,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -98480,9 +98480,9 @@
       },
       "known_total": 32,
       "reported": true,
-      "table_total": 32,
+      "table_total": 37,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 5
     },
     "has_results": true,
     "nct_id": "NCT05315908",
@@ -98532,7 +98532,7 @@
       "has_joint_sex_counts": false,
       "known_total": 9,
       "reported": true,
-      "table_total": 9,
+      "table_total": 37,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 28,
       "unknown_row_count": null
@@ -100750,7 +100750,7 @@
       "has_joint_sex_counts": false,
       "known_total": 132,
       "reported": true,
-      "table_total": 132,
+      "table_total": 134,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -101570,7 +101570,7 @@
       "has_joint_sex_counts": false,
       "known_total": 81,
       "reported": true,
-      "table_total": 81,
+      "table_total": 89,
       "unknown_explicit": 0,
       "unknown_inferred_by_extractor": 0,
       "unknown_row_count": null
@@ -101758,9 +101758,9 @@
       },
       "known_total": 30,
       "reported": true,
-      "table_total": 30,
+      "table_total": 39,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 9
     },
     "has_results": true,
     "nct_id": "NCT05835063",
@@ -102937,9 +102937,9 @@
       },
       "known_total": 60,
       "reported": true,
-      "table_total": 60,
+      "table_total": 61,
       "unknown_explicit": 0,
-      "unknown_inferred_by_extractor": 0
+      "unknown_inferred_by_extractor": 1
     },
     "has_results": true,
     "nct_id": "NCT06089694",

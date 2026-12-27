@@ -20,7 +20,7 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 
 ## Follow-up Part 1: Kidney Rule Fixes and `unit_in_quote`
 
-- Reconciliation of `62` rows (`60` studies) vs prior `VERIFICATION.md` count of `48`: in `97c675f`, `62` `egfr` rows in `60` studies lacked `"1.73"` in `quote` yet carried `unit == "mL/min/1.73m2"`: `48` wrote `mL/min` (or `milliliter/min`) without `1.73`, `3` wrote other units (`cc/hr`, `ml/kg*min`, `mL`), and `11` wrote no unit at all.
+- Reconciliation of `62` rows (`60` studies) vs prior `VERIFICATION.md` count of `48`: in `97c675f`, `62` `egfr` rows in `60` studies lacked `"1.73"` in `quote` yet carried `unit == "mL/min/1.73m2"`: `46` wrote `mL/min` (or `Milliliter per minute`) without `1.73`, `2` wrote `mL/min/m2` (`NCT02256345`, `NCT02606253`; grouped with `mL/min` in the prior `48` regex), `3` wrote other units (`cc/hr`, `ml/kg*min`, `mL`), and `11` wrote no unit at all (`46 + 2 + 3 + 11 = 62`).
 - Added `unit_in_quote` (exact substring of `quote` or `null`) and `is_alternative_pathway`; never assumes `1.73` or any missing unit (`0` assumed `1.73` units across `4,622` rules). In `v1.3.0`, the `230` `egfr` rows break down cleanly into `164` with `1.73` in `unit_in_quote`, `53` non-null without `1.73`, and `13` with `unit_in_quote: null` (`66` total lacking `1.73`).
 - Marked all 5 diuretic/dialysis-only trials (`NCT00531661`, `NCT02279888`, `NCT02954341`, `NCT03237858`, `NCT03387813`) conditional (`CAN'T TELL`), excluded RVEF (`NCT00751972`, `NCT01966458`), fixed compound `AND` exclusions in both orderings (`NCT03300427`, `NCT04153136`), and fixed mandatory `must_have` conjunction evaluation (`NCT01381172` `lvef=20 -> RULE`).
 - Full before-and-after diff of all `149` changed, added, or removed kidney and potassium rows vs `97c675f`: [KIDNEY_FIXES.md](KIDNEY_FIXES.md).
@@ -47,11 +47,13 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 | `sbp` | 9/60 (15.0%, 7.1% to 26.6%) | 4 / 0 / 5 (`9`, `5`) | 8/60 | 9/20 (45.0%, 23.1% to 68.5%) | 9/20 (45.0%) |
 
 - Prior validation (`rule_audit_60_validation.json`, `v1.1.0`, `seed = 20261227`) flagged `time_window` at **`21/60` (`35.0%`, 95% CI `23.1%` to `48.4%`)**; marked `"not reliable, don't use"` in `SCHEMA.md` and `run.json`.
-- `rules_reader.py` v1.3.0 was kept frozen after scoring, so `rule_audit_60_shipped.json` covers the exact shipped code. Known weaknesses documented rather than patched post-test: `sbp` (`NCT04435626` missed `>= 180` mmHg; `NCT01953874`/`NCT03505788` polarity bugs; `NCT03717194` DBP misread as SBP; `NCT04531280` risk-score components), `language` (`NCT05708846` 11-language double negation; `NCT02819973` generic language barriers), and `_PRIOR_HISTORY_RE` over-matching measurement-recency clauses (`NCT01420393` `lvef > 45%` alternative branch marked conditional with note `"previous 12 months or preserved LV function ("`, and `NCT05492500` `lvef < 50%` marked conditional with note `"prior 12 months is not required in situations where"`; neither trial is in `rule_audit_60_shipped.json`).
+- `rules_reader.py` v1.3.0 was kept frozen after scoring, so `rule_audit_60_shipped.json` covers the exact shipped code. Known weaknesses documented rather than patched post-test: `sbp` (`NCT04435626` missed `>= 180` mmHg; `NCT01953874`/`NCT03505788` polarity bugs; `NCT03717194` DBP misread as SBP; `NCT04531280` risk-score components), `language` (`NCT05708846` 11-language double negation; `NCT02819973` generic language barriers), `_PRIOR_HISTORY_RE` over-matching measurement-recency clauses (`NCT01420393` `lvef > 45%` alternative branch marked conditional with note `"previous 12 months or preserved LV function ("`, and `NCT05492500` `lvef < 50%` marked conditional with note `"prior 12 months is not required in situations where"`; neither trial is in `rule_audit_60_shipped.json`), and cross-characteristic OR criteria treated as unconditional (`NCT00004562` `EF <50% or site of occlusion is proximal`; `NCT00126425` reduced LVEF or healthy volunteers).
 
 ## Part 3 & Part 4: Participation, Registry Flow, and 100 Main-HF Papers
 
 - **Who took part (`took_part.json`, `830` posted | `700` main-HF):** sex **819 | 689**, race **506 | 422**, ethnicity **263 | 211**, categorical age **266 | 223**, continuous-only age **523 | 440**, multi-characteristic combinations **3 | 1** (`0` combine sex or age with another characteristic). `FINEARTS-HF` (`NCT04435626`): `6,016` enrolled, `6,001` baseline (`2,732` women, `3,269` men, `88` Black, `4,735` White, `996` Asian).
+- **Partial combined tables (`took_part.py`):** When `denominator_balanced` is present in extractor `flags`, `table_total` preserves `max(row_sum, omb_sum)` (and ethnicity `unknown_inferred_by_extractor` records `max(0, table_total - row_sum)`), keeping `groups` and `known_total` strictly from recognized rows without inventing unlisted counts (`NCT04584645` Hispanic: `694 / 11,237` -> `FEW`).
+- **Categorical clinical brackets (v1 scope boundary):** Per Part 3 and Part 5, `took_part.json` covers demographics (`sex`, `race`, `ethnicity`, `age`) only, and clinical queries without a blocking rule return `"allowed, number not reported"`. Across `830` posted trials, `23` post categorical LVEF rows and `5` post categorical eGFR/CrCl rows (mostly wide dichotomies).
 - **Registry flow (`turned_away.json`):** **0 of 830 trials** directly describe the age, sex, or race of people turned away in ClinicalTrials.gov flow notes (`1` trial, `NCT01375673`, lets you deduce `15` screened women were not enrolled). Blind 100-trial flow re-read (`seed = 20261228`): `100/100` agreement on `describes_turned_away_people`.
 - **100 main-HF papers check (`papers_screening_100.json`, [PAPERS_FINDINGS.md](PAPERS_FINDINGS.md), `seed = 20261230`, `"read by AI, not checked by a person"`):**
   - 3 mutually exclusive groups summing to 100: **`25` `pmc_full_text_read`**, **`30` `paper_found_no_free_pmc_full_text`** (`28` no `PMCID`, `2` publisher-restricted XML), **`45` `no_main_results_paper_found`**.
@@ -64,7 +66,7 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 - Built by `like_you/build_human_check.py` (`seed = 20261231`, `60` rows: `25` kidney, `15` `lvef`, `10` `potassium`, `10` BP; `17,217` bytes, SHA-256 `6d7b8197fe240495bbeaccec0149046d3c9291ced9da43e11fa22c58faaf2d42`).
 - Uses `unit_in_quote` as written (or `"with no unit written in the quote"`, never assuming `1.73`). All 4 human columns (`right_or_wrong`, `the_correct_value`, `who_checked`, `date`) are strictly blank.
 
-## Part 5 (`place_trial` across 830 Posted Trials, `v1.3.0` + unit-compatibility guard)
+## Part 5 (`place_trial` across 830 Posted Trials, `v1.3.0` + unit-compatibility guard + partial-table denominator fix)
 
 | Query | TOOK PART | RULE | FEW | NOT REPORTED | CAN'T TELL | FINEARTS-HF (`NCT04435626`) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -80,15 +82,16 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 | potassium 4.6 (`potassium=4.6`) | 0 | 1 | 0 | 822 | 7 | NOT REPORTED |
 | potassium 4.7 (`potassium=4.7`) | 0 | 1 | 0 | 822 | 7 | NOT REPORTED |
 | Black (`race=black_african_american`) | 377 | 0 | 60 | 357 | 36 | TOOK PART |
-| Hispanic (`ethnicity=hispanic_latino`) | 179 | 0 | 63 | 571 | 17 | NOT REPORTED |
+| Hispanic (`ethnicity=hispanic_latino`) | 175 | 0 | 67 | 571 | 17 | NOT REPORTED |
 | Not Hispanic (`ethnicity=not_hispanic_latino`) | 246 | 0 | 0 | 581 | 3 | NOT REPORTED |
 
 - Unit-compatibility guard (`classifier.py` and `build_picture.py`, leaving `rules_reader.py` frozen): routes dimensionally distinct or ambiguous units (`egfr`: `cc/hr`, `mL/kg*min`, `mL/min/m2`, `mL`, `mg/min/1.73m2` across `6` posted studies; `potassium`: `mEq/dL` across `6` posted studies) to `CAN'T TELL` instead of numeric comparison.
+- Partial combined table denominator fix (`took_part.py`): moved `4` US-only trials (`NCT00847288`, `NCT00940888`, `NCT03245255`, `NCT04584645`) from `TOOK PART` to `FEW` on `ethnicity=hispanic_latino` (`700` main-HF: `146` `TOOK PART`, `49` `FEW`, `491` `NOT REPORTED`, `14` `CAN'T TELL`).
 
 ## Part 6 & Part 7: NHANES and `picture.html`
 
 - NHANES 2011 to 2023 (race-free 2021 CKD-EPI, self-reported `MCQ160B == 1`, excludes nursing homes, age top-coded at 80; valid eGFR `n = 1,028`): `<20`: `1.9%` (`1.0%` to `3.3%`), `<25`: `3.2%` (`2.1%` to `4.7%`), `<30`: `5.2%` (`3.9%` to `6.7%`), `<45`: `16.0%` (`13.7%` to `18.6%`), `<60`: `32.7%` (`29.7%` to `35.8%`). Validated against Walther et al. (2022) (`n = 39,156`).
-- `like_you/picture.html` (`1,778,751` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes; `NCT02769351` and `NCT02173548` return `CAN'T TELL`); Playwright screenshots were inspected prior to the unit-guard logic patch (layout and CSS are unchanged).
+- `like_you/picture.html` (`1,778,879` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes; `NCT02769351` and `NCT02173548` return `CAN'T TELL`); Playwright screenshots were inspected on `45fb244` (layout and CSS are unchanged).
 
 ## What Was Not Checked
 
@@ -96,4 +99,4 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 - Thirty paywalled/publisher-restricted primary papers and embedded CONSORT figure images / external supplementary PDFs in PMC were not read.
 - Local `.venv` ran Python `3.12.16` (CI targets Python `3.11`) and Node `v22.23.5`.
 - No connected `clinical-trial-populations` site build rehearsal was run because this branch changes only `like_you/` and `tests/like_you/`.
-- Playwright screenshots were not re-captured after the unit-guard patch because only JavaScript classification logic changed (Node parity tests re-verified every placement).
+- Playwright screenshots were not re-captured after `45fb244` (JavaScript classification logic and embedded denominator values only; Node parity tests re-verified every placement).
