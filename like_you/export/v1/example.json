@@ -1,0 +1,849 @@
+{
+  "description": "Worked single-characteristic example checks (never combined into one score). FINEARTS-HF (NCT04435626) gives RULE for LVEF 32, RULE for kidney 23, and NOT REPORTED (allowed, number not reported) for kidney 29.",
+  "queries": [
+    {
+      "characteristic": "sex",
+      "label": "sex_female",
+      "value": "female"
+    },
+    {
+      "characteristic": "age",
+      "label": "age_78",
+      "value": 78
+    },
+    {
+      "characteristic": "lvef",
+      "label": "lvef_32",
+      "value": 32
+    },
+    {
+      "characteristic": "kidney",
+      "label": "kidney_23",
+      "value": 23
+    },
+    {
+      "characteristic": "kidney",
+      "label": "kidney_29",
+      "value": 29
+    },
+    {
+      "characteristic": "potassium",
+      "label": "potassium_4_6",
+      "value": 4.6
+    },
+    {
+      "characteristic": "potassium",
+      "label": "potassium_4_7",
+      "value": 4.7
+    }
+  ],
+  "schema_version": "like_you_example/1.0",
+  "trials": {
+    "NCT04435626": {
+      "age_78": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "age",
+        "comparison": null,
+        "count": null,
+        "detail_label": "average age only; age groups not posted",
+        "nct_id": "NCT04435626",
+        "note": "Only continuous age summary posted; cannot determine counts for a specific age without posted age groups.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 78
+      },
+      "kidney_23": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT04435626",
+        "note": "Posted exclusion rule (must_not_have): < 25.0 mL/min/1.73 m²",
+        "quote": "* Estimated glomerular filtration rate (eGFR) \\<25 mL/min/1.73 m² at either screening or randomization visit.",
+        "rule_comparison": "<",
+        "rule_limit": 25.0,
+        "rule_measure": "egfr",
+        "rule_unit": "mL/min/1.73 m²",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 23
+      },
+      "kidney_29": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT04435626",
+        "note": "No unconditional posted rule blocks this value, and registry results do not report how many enrolled participants had a value near it.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 29
+      },
+      "lvef_32": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "lvef",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT04435626",
+        "note": "Posted inclusion rule (must_have): >= 40.0 %",
+        "quote": "* Documented left ventricular ejection fraction (LVEF) of ≥40% measured by any modality within the last 12 months.",
+        "rule_comparison": ">=",
+        "rule_limit": 40.0,
+        "rule_measure": "lvef",
+        "rule_unit": "%",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 32
+      },
+      "potassium_4_6": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT04435626",
+        "note": "No unconditional posted rule blocks this value, and registry results do not report how many enrolled participants had a value near it.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.6
+      },
+      "potassium_4_7": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT04435626",
+        "note": "No unconditional posted rule blocks this value, and registry results do not report how many enrolled participants had a value near it.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.7
+      },
+      "sex_female": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "sex",
+        "comparison": {
+          "trial_ci_high": 0.4679596767824421,
+          "trial_ci_low": 0.44259876341604354,
+          "trial_share": 0.45525745709048493
+        },
+        "count": 2732,
+        "detail_label": "no fair comparison here (study has sites outside the US or none listed)",
+        "nct_id": "NCT04435626",
+        "note": null,
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "TOOK PART",
+        "total": 6001,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": "female"
+      }
+    },
+    "NCT06008197": {
+      "age_78": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "age",
+        "comparison": null,
+        "count": null,
+        "detail_label": "study still recruiting, results not yet posted",
+        "nct_id": "NCT06008197",
+        "note": "No posted baseline age results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 78
+      },
+      "kidney_23": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT06008197",
+        "note": "Posted exclusion rule (must_not_have): < 25.0 mL/min/1.73m²",
+        "quote": "* Estimated glomerular filtration rate (eGFR) \\<25 mL/min/1.73m² or potassium \\>5.0 mmol/L at screening",
+        "rule_comparison": "<",
+        "rule_limit": 25.0,
+        "rule_measure": "egfr",
+        "rule_unit": "mL/min/1.73m²",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 23
+      },
+      "kidney_29": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06008197",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 29
+      },
+      "lvef_32": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "lvef",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT06008197",
+        "note": "Posted inclusion rule (must_have): >= 40.0 %",
+        "quote": "* Imaging evidence of mildly reduced or preserved left ventricular ejection fraction (EF) (40% or higher)",
+        "rule_comparison": ">=",
+        "rule_limit": 40.0,
+        "rule_measure": "lvef",
+        "rule_unit": "%",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 32
+      },
+      "potassium_4_6": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06008197",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.6
+      },
+      "potassium_4_7": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06008197",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.7
+      },
+      "sex_female": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "sex",
+        "comparison": null,
+        "count": null,
+        "detail_label": "study still recruiting, results not yet posted",
+        "nct_id": "NCT06008197",
+        "note": null,
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": "female"
+      }
+    },
+    "NCT06024746": {
+      "age_78": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "age",
+        "comparison": null,
+        "count": null,
+        "detail_label": "study still recruiting, results not yet posted",
+        "nct_id": "NCT06024746",
+        "note": "No posted baseline age results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 78
+      },
+      "kidney_23": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT06024746",
+        "note": "Posted exclusion rule (must_not_have): < 30.0 mL/min/1.73m²",
+        "quote": "* Estimated glomerular filtration rate (eGFR) \\<30 mL/min/1.73m² and/or potassium \\>5.0 mmol/L",
+        "rule_comparison": "<",
+        "rule_limit": 30.0,
+        "rule_measure": "egfr",
+        "rule_unit": "mL/min/1.73m²",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 23
+      },
+      "kidney_29": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT06024746",
+        "note": "Posted exclusion rule (must_not_have): < 30.0 mL/min/1.73m²",
+        "quote": "* Estimated glomerular filtration rate (eGFR) \\<30 mL/min/1.73m² and/or potassium \\>5.0 mmol/L",
+        "rule_comparison": "<",
+        "rule_limit": 30.0,
+        "rule_measure": "egfr",
+        "rule_unit": "mL/min/1.73m²",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 29
+      },
+      "lvef_32": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "lvef",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06024746",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 32
+      },
+      "potassium_4_6": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06024746",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.6
+      },
+      "potassium_4_7": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06024746",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.7
+      },
+      "sex_female": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "sex",
+        "comparison": null,
+        "count": null,
+        "detail_label": "study still recruiting, results not yet posted",
+        "nct_id": "NCT06024746",
+        "note": null,
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": "female"
+      }
+    },
+    "NCT06033950": {
+      "age_78": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "age",
+        "comparison": null,
+        "count": null,
+        "detail_label": "study still recruiting, results not yet posted",
+        "nct_id": "NCT06033950",
+        "note": "No posted baseline age results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 78
+      },
+      "kidney_23": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "excluded by posted rule",
+        "nct_id": "NCT06033950",
+        "note": "Posted exclusion rule (must_not_have): < 25.0 mL/min/1.73m²",
+        "quote": "* eGFR \\< 25 mL/min/1.73m² and / or potassium \\> 5.0 mmol/L at screening",
+        "rule_comparison": "<",
+        "rule_limit": 25.0,
+        "rule_measure": "egfr",
+        "rule_unit": "mL/min/1.73m²",
+        "state": "RULE",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 23
+      },
+      "kidney_29": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "kidney",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06033950",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 29
+      },
+      "lvef_32": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "lvef",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06033950",
+        "note": "Study still recruiting or has no posted results yet.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 32
+      },
+      "potassium_4_6": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06033950",
+        "note": "Study still recruiting or has no posted results yet. Conditional or historical rule also present; not triggered by this value.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.6
+      },
+      "potassium_4_7": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "potassium",
+        "comparison": null,
+        "count": null,
+        "detail_label": "allowed, number not reported",
+        "nct_id": "NCT06033950",
+        "note": "Study still recruiting or has no posted results yet. Conditional or historical rule also present; not triggered by this value.",
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": 4.7
+      },
+      "sex_female": {
+        "bracket_label": null,
+        "bracket_width_years": null,
+        "characteristic": "sex",
+        "comparison": null,
+        "count": null,
+        "detail_label": "study still recruiting, results not yet posted",
+        "nct_id": "NCT06033950",
+        "note": null,
+        "quote": null,
+        "rule_comparison": null,
+        "rule_limit": null,
+        "rule_measure": null,
+        "rule_unit": null,
+        "state": "NOT REPORTED",
+        "total": null,
+        "turned_away_gap": {
+          "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+          "posted_results_trials_in_export": 830,
+          "screened_pool_sex_deducible_trials": [
+            "NCT01375673"
+          ],
+          "status": "full_cohort",
+          "trials_describing_turned_away_people": 0,
+          "trials_with_any_pre_assignment_note": 302
+        },
+        "value": "female"
+      }
+    }
+  },
+  "turned_away_gap": {
+    "note": "Public registry records rarely describe who was turned away before enrollment; site screening logs or published papers may contain more detail. In NCT01375673, recruitmentDetails reports 15 of 98 screened patients were female and baseline Sex reports 0 Female and 14 Male enrolled, allowing deduction that all 15 screened women were not enrolled.",
+    "posted_results_trials_in_export": 830,
+    "screened_pool_sex_deducible_trials": [
+      "NCT01375673"
+    ],
+    "status": "full_cohort",
+    "trials_describing_turned_away_people": 0,
+    "trials_with_any_pre_assignment_note": 302
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "api_endpoint": "https://clinicaltrials.gov/api/v2/studies",
+  "email_scrub_events": [
+    {
+      "nct_id": "NCT02660385",
+      "path": "protocolSection.ipdSharingStatementModule.accessCriteria"
+    },
+    {
+      "nct_id": "NCT03254108",
+      "path": "protocolSection.ipdSharingStatementModule.accessCriteria"
+    },
+    {
+      "nct_id": "NCT03255226",
+      "path": "protocolSection.ipdSharingStatementModule.accessCriteria"
+    },
+    {
+      "nct_id": "NCT03688100",
+      "path": "protocolSection.outcomesModule.secondaryOutcomes[].description"
+    },
+    {
+      "nct_id": "NCT03688100",
+      "path": "resultsSection.outcomeMeasuresModule.outcomeMeasures[].description"
+    },
+    {
+      "nct_id": "NCT04249778",
+      "path": "protocolSection.ipdSharingStatementModule.accessCriteria"
+    },
+    {
+      "nct_id": "NCT05411991",
+      "path": "protocolSection.ipdSharingStatementModule.description"
+    }
+  ],
+  "fetch_date": "2026-12-26",
+  "fetched_at_utc": "2026-12-26T22:24:04.561256+00:00",
+  "files": {
+    "raw_studies.jsonl.gz": {
+      "bytes": 6330765,
+      "sha256": "900a8977944c0a5f93981cdc11cfd4a60c61c8c036773bbca1e1f1e41eb2d440"
+    }
+  },
+  "finearts_id": "NCT04435626",
+  "holdout_exclusion": {
+    "excluded_from_universe": 0,
+    "holdouts_in_index": 23,
+    "index_sha256": "20aa8b6ea3bcb8b76b63a01251bbb3367b8f9b1b87962f4ae23f0306abc883d2",
+    "rules_version": "holdout-exclusion-1"
+  },
+  "n_email_scrub_events": 7,
+  "n_posted_results_hf_trials": 830,
+  "n_recruiting_seed_trials": 3,
+  "n_refetched_single": 9,
+  "n_site_total_trials": 81495,
+  "n_text_redaction_events": 95,
+  "n_total_saved": 833,
+  "recruiting_seed_ids": [
+    "NCT06033950",
+    "NCT06008197",
+    "NCT06024746"
+  ],
+  "redacted_fields": [
+    "protocolSection.contactsLocationsModule.centralContacts",
+    "protocolSection.contactsLocationsModule.overallOfficials",
+    "protocolSection.contactsLocationsModule.locations[].contacts",
+    "protocolSection.contactsLocationsModule.locations[].facility",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.investigatorFullName",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.investigatorTitle",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.investigatorAffiliation",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.oldNameTitle",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.oldOrganization",
+    "protocolSection.referencesModule.references[].citation",
+    "resultsSection.moreInfoModule.pointOfContact"
+  ],
+  "schema_version": "like_you_raw_manifest/1.0",
+  "source_engine_commit": "dd512be",
+  "source_site_commit": "e132699",
+  "source_site_extracted_at": [
+    "2026-12-20T11:54:21.075310+00:00"
+  ]
+}
