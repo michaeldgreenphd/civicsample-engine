@@ -133,16 +133,25 @@ SPONSOR_RECODE = [
 _RECODE_COMPILED = [(re.compile(p, re.IGNORECASE), c) for p, c in SPONSOR_RECODE]
 
 _SUFFIX_RE = re.compile(
-    r"[ ,]*(inc|corp|corporation|co|company|ltd|limited|llc|l\.l\.c|lp|l\.p|"
+    r"(?:inc|corp|corporation|co|company|ltd|limited|llc|l\.l\.c|lp|l\.p|"
     r"plc|gmbh|ag|s\.?a|s\.?p\.?a|a/s|n\.?v|ulc|k\.k|s\.r\.o|sas|"
-    r"pharmaceuticals?|pharma)\.?$", re.IGNORECASE)
+    r"pharmaceuticals?|pharma)\.?", re.IGNORECASE)
 
 
-def strip_legal_suffix(name):
+def strip_legal_suffix(name: str) -> str:
+    """Remove separate legal endings while keeping at least one name token."""
     x = " ".join(name.split())
     for _ in range(4):
-        x = _SUFFIX_RE.sub("", x).strip()
-    return " ".join(x.split())
+        # Periods belong to the token. A word boundary alone would match S.A.
+        # inside U.S.A. A full token match also protects ASA and Octapharma.
+        boundary = max(x.rfind(" "), x.rfind(","))
+        if boundary < 0 or not _SUFFIX_RE.fullmatch(x, boundary + 1):
+            break
+        prefix = x[:boundary].rstrip(" ,")
+        if not prefix:
+            break
+        x = prefix
+    return x
 
 
 def canon_sponsor(name):
