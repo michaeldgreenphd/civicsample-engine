@@ -1,6 +1,6 @@
 # State: `like_you/`
 
-Last updated: 2026-12-27 (Label-only reliability update from `e7d4072`; `rules_reader.py` v1.3.0 and `rules.json` unchanged)
+Last updated: 2026-12-27 (Offline name and citation redaction of `raw_studies.jsonl.gz` from `55d9ca0`; `rules_reader.py` v1.3.0 and all exported tables unchanged)
 
 ## Done
 - **Initial build (`827199c`, `97c675f`, Draft PR #147):** Parts 0 through 8 completed on `gemini/like-you-data` (`833` archived studies, `830` posted-results, `700` main-HF).
@@ -23,7 +23,7 @@ Last updated: 2026-12-27 (Label-only reliability update from `e7d4072`; `rules_r
 - **Follow-up Part 4b (`papers_screening_100.json`, `PAPERS_FINDINGS.md`, `seed = 20261230`, `"read by AI, not checked by a person"`):**
   - 100 main-HF trials split cleanly: `25` `pmc_full_text_read`, `30` `paper_found_no_free_pmc_full_text` (`28` no `PMCID`, `2` publisher-restricted `PMCID`), `45` `no_main_results_paper_found`.
   - Among 25 readable free PMC papers: **`0/25`** (`0.0%`, 95% CI `0.0%` to `13.7%`) directly describe age/sex/race of non-enrolled people; **`0/25`** deducible; **`1/25`** (`NCT04737759`) qualitative unquantified remark only. Screened `10/25`, not-enrolled `12/25`, pre-enrollment reasons `11/25`, external supplement flow `2/25`.
-  - Blind A vs B agreed `24/25`–`25/25` (`96%`–`100%`); 3rd blind adjudicator settled 2 items. Full XML texts kept in session scratch only (per-article `pmc_xml_sha256` saved) so no in-text author names or journal articles enter git. Stopped `pmcoa.cgi` on HTTP `429` and used `ncbi_pmc_efetch` only at `1.2s` spacing.
+  - Blind A vs B agreed `24/25` to `25/25` (`96%` to `100%`); 3rd blind adjudicator settled 2 items. Full XML texts kept in session scratch only (per-article `pmc_xml_sha256` saved) so no in-text author names or journal articles enter git. Stopped `pmcoa.cgi` on HTTP `429` and used `ncbi_pmc_efetch` only at `1.2s` spacing.
   - Free PMC sample over-represents smaller, US-only, non-industry studies (median `74` enrolled, `68.0%` US-only, `28.0%` industry) vs paywalled/restricted papers (`339.5` enrolled, `30.0%` US-only, `76.7%` industry).
 
 - **Follow-up Part 5 (`like_you/human_check.csv`, `seed = 20261231`):**
@@ -34,14 +34,16 @@ Last updated: 2026-12-27 (Label-only reliability update from `e7d4072`; `rules_r
   - Rebuilt `like_you/picture.html` (`1,779,276` bytes, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written, incompatible-unit, conditional-CrCl, and limit-first label checks.
   - Inspected real Playwright screenshots at `390px` and `1280px` on `45fb244` (`scrollWidth == innerWidth`, `0` console/page errors, `NCT03334188` displays `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes); layout/CSS unchanged afterward.
 
-- **Follow-up Finish (`d17585a`, `83c236a`, `f11df34`, `e7d4072`, CI green) & Label-Only Update:**
+- **Follow-up Finish (`d17585a`, `83c236a`, `f11df34`, `e7d4072`, `55d9ca0`, CI green) & Archive Redaction:**
   - Resolved Codex findings `5063487089`, `5063487093`, `5063487099`, `5064242805` (unit-compatibility guard), `5064324246` (partial combined table denominators), and `5064371923` (conditional CrCl fallback).
   - Updated `kidney=23`: **`138` `RULE`, `187` `CAN'T TELL`, `505` `NOT REPORTED`** across `830` posted (`700` main-HF: `131` `RULE`, `163` `CAN'T TELL`, `406` `NOT REPORTED`). `potassium=4.6/4.7` (`830` posted): `0` `TOOK PART`, `1` `RULE`, `822` `NOT REPORTED`, `7` `CAN'T TELL`. `ethnicity=hispanic_latino` (`830` posted): **`175` `TOOK PART`, `67` `FEW`, `571` `NOT REPORTED`, `17` `CAN'T TELL`** (`700` main-HF: `146` `TOOK PART`, `49` `FEW`).
+  - Cleaned `like_you/data/raw_studies.jsonl.gz` offline (`6,330,765` bytes, SHA-256 `900a8977944c0a5f93981cdc11cfd4a60c61c8c036773bbca1e1f1e41eb2d440`): removed `locations[].facility` (`25,744`), legacy `responsibleParty` fields (`9` studies), `references[].citation` (`2,648`), and free-text doctor/citation names outside protected fields (`95` field updates). Verified byte-identical rebuild of all 6 exported JSON tables, `SCHEMA.md`, `picture.html`, and `human_check.csv`, and added regression tests in `tests/like_you/test_repo_hygiene.py`.
 
 ## Next
-- Push the label-only reliability commit to `gemini/like-you-data`, leave the 4 open review threads untouched for the owner, update Draft PR #147 body, post `@codex review`, verify CI green, and report the new commit.
+- Push the archive-redaction commit to `gemini/like-you-data`, update Draft PR #147 body noting it should be squash merged so earlier branch commits carrying the prior `raw_studies.jsonl.gz` blob do not enter `main`, leave the 4 open review threads untouched for the owner, post `@codex review`, verify CI green, and report the new commit and unredacted categories.
 
 ## Open Questions / Needs Owner
+- Squash merge PR #147 when ready so earlier branch commits holding the unredacted `raw_studies.jsonl.gz` blob are not merged into `main`.
 - Human review of AI-read rules (`like_you/human_check.csv`, 60 blank rows), participant flow notes, and PMC papers remains pending.
 - Intentional v1 scope boundary (`5064324251`, left open): `took_part.json` covers demographics (`sex`, `race`, `ethnicity`, `age`) only, per Part 3/5 (`"allowed, number not reported"` for kidney and LVEF). Across `830` posted studies, `23` post categorical LVEF rows and `5` post categorical eGFR/CrCl rows (mostly wide dichotomies). Decide whether a future v2 should extract categorical clinical brackets.
 - Frozen `rules_reader.py` v1.3.0 limitations left unpatched so `rule_audit_60_shipped.json` stays valid for the shipped bytes: `sbp` (`9/20` among true-limit studies, including `NCT04435626` missing `>= 180` and `NCT01953874`/`NCT03505788` polarity bugs), `language` (`4/10`), Codex P2 `5064242810` (`_PRIOR_HISTORY_RE` over-matching measurement-recency clauses in `NCT01420393` `lvef > 45%` and `NCT05492500` `lvef < 50%`), Codex P2 `5064324252` (cross-characteristic OR branches in `NCT00004562` and `NCT00126425`), and Codex P2 `5064371919` (historical fallback LVEF thresholds in `NCT01800968` and `NCT03037931`). Decide whether to unfreeze `rules_reader.py` in a future PR with a fresh 60-study blind audit.

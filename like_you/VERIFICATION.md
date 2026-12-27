@@ -6,9 +6,21 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 
 - Site dataset projection: `clinical-trial-populations` commit `e132699` (81,495 trials with posted results, extracted `2026-12-20T11:54:21.075310+00:00`).
 - Engine base commit: `civicsample-engine` commit `dd512be` (branch `gemini/like-you-data`; frozen v1 seed schema commit `827199c`; frozen reader `v1.3.0` commit `480fa4b`).
-- Saved raw archive: `like_you/data/raw_studies.jsonl.gz` (6.62 MiB, SHA-256 `51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6`, fetched 2026-12-26 from ClinicalTrials.gov API v2; contact blocks and email addresses stripped prior to saving).
+- Saved raw archive: `like_you/data/raw_studies.jsonl.gz` (6.04 MiB, `6,330,765` bytes, SHA-256 `900a8977944c0a5f93981cdc11cfd4a60c61c8c036773bbca1e1f1e41eb2d440`, fetched 2026-12-26 from ClinicalTrials.gov API v2; contact blocks, `locations[].facility`, legacy `responsibleParty` name/org fields, `references[].citation`, emails, and non-protected free-text doctor/citation names stripped; original pre-redaction `raw_http_sha256` kept in `_like_you_meta`).
 - Frozen rule reader: `like_you/rules_reader.py` (`like_you_rules_reader/1.3.0`, SHA-256 `e9600805e105812eb524219676d196fefe033b368f29f578d6cbcbf691ff741c`, unchanged since `480fa4b`).
 - Holdout exclusion: `data/outcomes/index.json` at `e132699` (SHA-256 `20aa8b6ea3bcb8b76b63a01251bbb3367b8f9b1b87962f4ae23f0306abc883d2`) has 598 rows and 23 `in_audit: true` holdouts. **0 of 833** fetched heart failure trials are holdouts; `refuse_holdout_mentions` ran actively against restored `outcomes_index.json` on `like_you/export/v1/` and `like_you/data/` with 0 hits.
+
+## Raw Archive Redaction Verification (from `55d9ca0`)
+
+- Cleaned `like_you/data/raw_studies.jsonl.gz` offline with `like_you/fetch_studies.py --clean-existing` (`6,330,765` bytes, SHA-256 `900a8977944c0a5f93981cdc11cfd4a60c61c8c036773bbca1e1f1e41eb2d440`).
+- **Structured fields removed:** `contactsLocationsModule.centralContacts`, `contactsLocationsModule.overallOfficials`, `locations[].contacts`, `locations[].facility` (`25,744` entries removed; `country`, `city`, `state`, `zip`, `geoPoint`, `status`, and location counts kept), `responsibleParty` keys other than `type` (removing `oldNameTitle` and `oldOrganization` in `9` studies), `references[].citation` (`2,648` entries removed; `2,606` numeric `pmid` values and `type` kept), and `resultsSection.moreInfoModule.pointOfContact`.
+- **Free-text redactions:** general structural regexes replaced doctor names (`[name-redacted]`) and inline author citations (`[citation-redacted]`) in `95` non-protected field strings, after email scrubbing (`[email-redacted]`).
+- **Rebuilt exports unchanged:** rebuilding `like_you/export_v1.py` and `like_you/build_picture.py` from the cleaned archive produced byte-for-byte identical `trials.json`, `rules.json` (`a49afcc5...`), `took_part.json`, `turned_away.json`, `rule_reach.json`, `example.json`, `SCHEMA.md`, `picture.html`, and `human_check.csv`, and identical `load_saved_refs` `(pmid, ref_type)` output across all `833` IDs (`2,606` PMIDs, `833` `leadSponsor.name`, `537` `collaborators[].name`). Only `run.json` changed (`generated_at_utc` and `raw_archive_sha256`). `rules_reader.py` (`e9600805...`) was not edited.
+- **What could not be redacted (counts and field names only):**
+  1. `43` studies (`3` `INDIV` + `40` `OTHER`, `31` distinct strings) where `sponsorCollaboratorsModule.leadSponsor.name` is an individual sponsor-investigator (kept to preserve sponsor names and keep `trials.json` unchanged).
+  2. `4` studies with inline `et al.` diagnostic or instrument references (`NCT00939640`, `NCT02543294`, `NCT02636439`, `NCT04564742`) and `2` clinical criteria eponyms (`NCT01059175`, `NCT04905290`) inside `protocolSection.eligibilityModule.eligibilityCriteria` (kept verbatim because `rules.json` stores exact quotes and character offsets; `0` `Dr.`/`Prof.` mentions appear in `eligibilityCriteria`, `preAssignmentDetails`, or `recruitmentDetails`).
+  3. Single-surname method or clinical eponyms in non-reader prose without titles, degrees, `et al.`, or `(Author, YYYY)` syntax (for example `NCT03615469`, `NCT03988621`, `NCT05492500`, and standard clinical eponyms such as Cockcroft-Gault, Framingham, and Kaplan-Meier).
+  4. Earlier commits on branch `gemini/like-you-data` retain the prior `raw_studies.jsonl.gz` blob in branch git history until PR #147 is squash merged.
 
 ## Cohort Counts and Participant Skew
 

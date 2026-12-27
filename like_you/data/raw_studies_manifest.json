@@ -34,8 +34,8 @@
   "fetched_at_utc": "2026-12-26T22:24:04.561256+00:00",
   "files": {
     "raw_studies.jsonl.gz": {
-      "bytes": 6940729,
-      "sha256": "51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6"
+      "bytes": 6330765,
+      "sha256": "900a8977944c0a5f93981cdc11cfd4a60c61c8c036773bbca1e1f1e41eb2d440"
     }
   },
   "finearts_id": "NCT04435626",
@@ -50,6 +50,7 @@
   "n_recruiting_seed_trials": 3,
   "n_refetched_single": 9,
   "n_site_total_trials": 81495,
+  "n_text_redaction_events": 95,
   "n_total_saved": 833,
   "recruiting_seed_ids": [
     "NCT06033950",
@@ -60,9 +61,13 @@
     "protocolSection.contactsLocationsModule.centralContacts",
     "protocolSection.contactsLocationsModule.overallOfficials",
     "protocolSection.contactsLocationsModule.locations[].contacts",
+    "protocolSection.contactsLocationsModule.locations[].facility",
     "protocolSection.sponsorCollaboratorsModule.responsibleParty.investigatorFullName",
     "protocolSection.sponsorCollaboratorsModule.responsibleParty.investigatorTitle",
     "protocolSection.sponsorCollaboratorsModule.responsibleParty.investigatorAffiliation",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.oldNameTitle",
+    "protocolSection.sponsorCollaboratorsModule.responsibleParty.oldOrganization",
+    "protocolSection.referencesModule.references[].citation",
     "resultsSection.moreInfoModule.pointOfContact"
   ],
   "schema_version": "like_you_raw_manifest/1.0",

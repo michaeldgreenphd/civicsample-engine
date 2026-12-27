@@ -38,7 +38,7 @@
       "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-27T14:12:16.002679+00:00",
+  "generated_at_utc": "2026-12-27T14:57:35.493177+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,
@@ -197,7 +197,7 @@
     "sample_n": 100,
     "seed": 20261230
   },
-  "raw_archive_sha256": "51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6",
+  "raw_archive_sha256": "900a8977944c0a5f93981cdc11cfd4a60c61c8c036773bbca1e1f1e41eb2d440",
   "raw_fetch_date": "2026-12-26",
   "reader_version": "like_you_rules_reader/1.3.0",
   "rule_error_rates": {
