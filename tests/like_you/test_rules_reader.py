@@ -213,4 +213,3 @@ def test_diuretic_nonresponsive_and_non_patient_age_fallback_guards() -> None:
     assert e25["is_conditional_or_alternative"] is True
     assert "diuretic" in str(e25["condition_note"]).lower()
     assert e30["is_conditional_or_alternative"] is False
-

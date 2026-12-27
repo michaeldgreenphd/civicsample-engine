@@ -1,0 +1,1400 @@
+{
+  "disjoint_from_120_and_60_audits": true,
+  "errors": {
+    "age": [
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('age', '>=', 18.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('age', '>=', 18.0, True)"
+        ],
+        "nct_id": "NCT00677014",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('age', '>=', 65.0, False)"
+        ],
+        "nct_id": "NCT01252810",
+        "reader_has_limit": false
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "extra_or_wrong_only",
+        "extra": [
+          "('age', '>=', 1.0, False)"
+        ],
+        "gt_has_limit": false,
+        "missing": [],
+        "nct_id": "NCT02151383",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": true,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('age', '>=', 18.0, True)"
+        ],
+        "nct_id": "NCT02624739",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('age', '>=', 18.0, False)"
+        ],
+        "nct_id": "NCT02929329",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('age', '<=', 85.0, False)",
+          "('age', '>=', 18.0, False)"
+        ],
+        "nct_id": "NCT03759392",
+        "reader_has_limit": false
+      },
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('age', '>', 80.0, False)",
+          "('age', '>=', 55.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('age', '>', 80.0, True)",
+          "('age', '>=', 55.0, True)"
+        ],
+        "nct_id": "NCT04281784",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "extra_or_wrong_only",
+        "extra": [
+          "('age', '>', 65.0, False)",
+          "('age', '>=', 65.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [],
+        "nct_id": "NCT04531280",
+        "reader_has_limit": true
+      }
+    ],
+    "creatinine_clearance": [
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('creatinine_clearance', '<=', 60.0, False)",
+          "('creatinine_clearance', '<=', 80.0, False)",
+          "('creatinine_clearance', '>', 20.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('creatinine_clearance', '<=', 60.0, True)",
+          "('creatinine_clearance', '<=', 80.0, True)",
+          "('creatinine_clearance', '>', 20.0, True)"
+        ],
+        "nct_id": "NCT00982423",
+        "reader_has_limit": true
+      }
+    ],
+    "dbp": [
+      {
+        "conditionality_only": false,
+        "error_class": "extra_or_wrong_only",
+        "extra": [
+          "('dbp', '>=', 90.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [],
+        "nct_id": "NCT03416270",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('dbp', '<=', 95.0, False)"
+        ],
+        "nct_id": "NCT03717194",
+        "reader_has_limit": false
+      }
+    ],
+    "egfr": [
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('egfr', '<', 60.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('egfr', '<', 60.0, True)",
+          "('egfr', '>=', 15.0, True)"
+        ],
+        "nct_id": "NCT01252810",
+        "reader_has_limit": true
+      }
+    ],
+    "language": [
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('language', 'must_not_have', 'language barriers', False)"
+        ],
+        "nct_id": "NCT02819973",
+        "reader_has_limit": false
+      },
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('language', 'must_have', 'english or spanish', True)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('language', 'must_have', 'english or spanish', False)"
+        ],
+        "nct_id": "NCT04239911",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('language', 'must_have', 'english', False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('language', 'must_have', 'english', True)"
+        ],
+        "nct_id": "NCT04281784",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('language', 'must_have', 'catalan or spanish, english, portuguese, italian, dutch, german, swedish, hungarian, romanian or french', False)"
+        ],
+        "nct_id": "NCT05708846",
+        "reader_has_limit": false
+      }
+    ],
+    "lvef": [
+      {
+        "conditionality_only": false,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('lvef', '>=', 45.0, True)",
+          "('lvef', '>=', 50.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('lvef', '>=', 0.45, False)",
+          "('lvef', '>=', 0.5, False)"
+        ],
+        "nct_id": "NCT00982033",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('lvef', '<=', 35.0, False)"
+        ],
+        "nct_id": "NCT01648296",
+        "reader_has_limit": false
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('lvef', '<', 28.0, False)",
+          "('lvef', '<', 50.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('lvef', '<', 50.0, True)"
+        ],
+        "nct_id": "NCT02151383",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": true,
+        "error_class": "extra_or_wrong_only",
+        "extra": [
+          "('lvef', '<=', 50.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [],
+        "nct_id": "NCT04089059",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "extra_or_wrong_only",
+        "extra": [
+          "('lvef', '<', 40.0, False)",
+          "('lvef', '<=', 50.0, False)",
+          "('lvef', '>=', 40.0, False)",
+          "('lvef', '>=', 50.0, False)"
+        ],
+        "gt_has_limit": false,
+        "missing": [],
+        "nct_id": "NCT04738279",
+        "reader_has_limit": true
+      }
+    ],
+    "potassium": [],
+    "sbp": [
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '>=', 100.0, False)"
+        ],
+        "nct_id": "NCT00490724",
+        "reader_has_limit": false
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('sbp', '>', 180.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '<=', 180.0, True)"
+        ],
+        "nct_id": "NCT01953874",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '>=', 25.0, True)"
+        ],
+        "nct_id": "NCT02151383",
+        "reader_has_limit": false
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('sbp', '<=', 140.0, False)",
+          "('sbp', '>=', 65.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '>', 140.0, True)"
+        ],
+        "nct_id": "NCT03505788",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('sbp', '<=', 95.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '<=', 180.0, False)"
+        ],
+        "nct_id": "NCT03717194",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '>=', 85.0, False)"
+        ],
+        "nct_id": "NCT03759392",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "missed_only",
+        "extra": [],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '<', 180.0, False)"
+        ],
+        "nct_id": "NCT04435626",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": false,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('sbp', '<', 90.0, True)",
+          "('sbp', '<=', 100.0, False)",
+          "('sbp', '<=', 100.0, True)",
+          "('sbp', '>', 190.0, True)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '<=', 190.0, True)"
+        ],
+        "nct_id": "NCT04531280",
+        "reader_has_limit": true
+      },
+      {
+        "conditionality_only": true,
+        "error_class": "both_missed_and_wrong",
+        "extra": [
+          "('sbp', '>=', 95.0, False)"
+        ],
+        "gt_has_limit": true,
+        "missing": [
+          "('sbp', '>=', 95.0, True)"
+        ],
+        "nct_id": "NCT04649229",
+        "reader_has_limit": true
+      }
+    ]
+  },
+  "inter_rater_agreement_a_vs_b": {
+    "age": {
+      "agree": 57,
+      "n": 60,
+      "rate": 0.95
+    },
+    "creatinine_clearance": {
+      "agree": 60,
+      "n": 60,
+      "rate": 1.0
+    },
+    "dbp": {
+      "agree": 60,
+      "n": 60,
+      "rate": 1.0
+    },
+    "egfr": {
+      "agree": 60,
+      "n": 60,
+      "rate": 1.0
+    },
+    "language": {
+      "agree": 58,
+      "n": 60,
+      "rate": 0.9667
+    },
+    "lvef": {
+      "agree": 59,
+      "n": 60,
+      "rate": 0.9833
+    },
+    "potassium": {
+      "agree": 60,
+      "n": 60,
+      "rate": 1.0
+    },
+    "sbp": {
+      "agree": 59,
+      "n": 60,
+      "rate": 0.9833
+    }
+  },
+  "n_disagreements_adjudicated": 7,
+  "n_trials": 60,
+  "prior_audit_120_seed": 20261226,
+  "prior_validation_60_seed": 20261227,
+  "reader_file_sha256": "e9600805e105812eb524219676d196fefe033b368f29f578d6cbcbf691ff741c",
+  "reader_version_scored": "like_you_rules_reader/1.3.0",
+  "reading_label": "read by AI, not checked by a person",
+  "sampled_nct_ids": [
+    "NCT01759368",
+    "NCT02693691",
+    "NCT01441245",
+    "NCT03505788",
+    "NCT01457053",
+    "NCT04649229",
+    "NCT00982423",
+    "NCT00291551",
+    "NCT04111536",
+    "NCT03717194",
+    "NCT01381172",
+    "NCT04738279",
+    "NCT00490724",
+    "NCT00679549",
+    "NCT05708846",
+    "NCT02769351",
+    "NCT03416270",
+    "NCT01393314",
+    "NCT02819973",
+    "NCT03136198",
+    "NCT02151383",
+    "NCT04281784",
+    "NCT04703855",
+    "NCT00791843",
+    "NCT00677014",
+    "NCT02627196",
+    "NCT05528588",
+    "NCT03334188",
+    "NCT02929329",
+    "NCT04089059",
+    "NCT03296280",
+    "NCT00624442",
+    "NCT04531280",
+    "NCT03307005",
+    "NCT01534663",
+    "NCT05246397",
+    "NCT02111564",
+    "NCT00916929",
+    "NCT04239911",
+    "NCT02884206",
+    "NCT02624739",
+    "NCT04938661",
+    "NCT03759392",
+    "NCT04435626",
+    "NCT05174312",
+    "NCT02226120",
+    "NCT01135381",
+    "NCT02808585",
+    "NCT02997865",
+    "NCT01648296",
+    "NCT02032004",
+    "NCT00812487",
+    "NCT01953874",
+    "NCT01097785",
+    "NCT01644331",
+    "NCT05093621",
+    "NCT00982033",
+    "NCT00060840",
+    "NCT01252810",
+    "NCT03891329"
+  ],
+  "schema_version": "like_you_rule_audit_60_shipped/1.0",
+  "scoring_notes": [
+    "Strict scoring matches (effective_allowed_op, numeric_value, is_conditional) for numeric measures and (side, canonical_language_token, is_conditional) for language.",
+    "is_alternative_pathway is not treated as is_conditional_or_alternative during strict scoring; NCT02151383 (lvef) and NCT04281784 (age) therefore count as errors where reader set is_alternative_pathway=true instead of is_conditional_or_alternative=true.",
+    "NCT00982033 (lvef) wrote decimal EF 0.50 and <0.45 without '%'; rules_reader.py converted to 50.0 and 45.0 while blind readers kept 0.5 and 0.45, and rules_reader.py also set conditional=true on <0.45.",
+    "NCT01252810 (egfr) wrote 'eGFR <60 but 15 mL/min/1.73 m2' with an apparent stripped '>=' symbol; rules_reader.py caught the unconditional exclusion '<15' accurately, missed the stripped-symbol '>=15' comorbidity clause, and marked '<60' unconditional instead of conditional.",
+    "Notable SBP/DBP findings on the frozen v1.3.0 reader: NCT04435626 (FINEARTS-HF) missed SBP >= 180 mmHg (captured conditional >= 160 mmHg), NCT01953874 inverted 'without SBP >180 mmHg', NCT03505788 misclassified MAP < 65 as SBP < 65 and inverted nitrate allowance SBP > 140, NCT03717194 misread DBP > 95 as SBP > 95 and missed SBP > 180, and NCT04531280 pulled composite risk-score sub-components.",
+    "time_window was excluded from this audit and is marked 'not reliable, don't use' based on 21/60 errors (35.0%, 95% CI 23.1% to 48.4%) in rule_audit_60_validation.json."
+  ],
+  "seed": 20261229,
+  "summary": {
+    "age": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.1392,
+          "ci_low": 0.0104,
+          "k": 3,
+          "n": 60,
+          "rate": 0.05
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "missed_any": {
+          "ci_high": 0.2051,
+          "ci_low": 0.0376,
+          "k": 6,
+          "n": 60,
+          "rate": 0.1
+        },
+        "missed_only": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        },
+        "trial_error": {
+          "ci_high": 0.2459,
+          "ci_low": 0.0594,
+          "k": 8,
+          "n": 60,
+          "rate": 0.1333
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.1839,
+          "ci_low": 0.0276,
+          "k": 5,
+          "n": 60,
+          "rate": 0.0833
+        },
+        "wrong_any": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.2984,
+          "ci_low": 0.0571,
+          "k": 6,
+          "n": 40,
+          "rate": 0.15
+        },
+        "trial_error": {
+          "ci_high": 0.3278,
+          "ci_low": 0.0734,
+          "k": 7,
+          "n": 40,
+          "rate": 0.175
+        },
+        "wrong_any": {
+          "ci_high": 0.2039,
+          "ci_low": 0.0157,
+          "k": 3,
+          "n": 40,
+          "rate": 0.075
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.2917,
+          "ci_low": 0.0557,
+          "k": 6,
+          "n": 41,
+          "rate": 0.1463
+        },
+        "trial_error": {
+          "ci_high": 0.3487,
+          "ci_low": 0.0882,
+          "k": 8,
+          "n": 41,
+          "rate": 0.1951
+        },
+        "wrong_any": {
+          "ci_high": 0.2313,
+          "ci_low": 0.0272,
+          "k": 4,
+          "n": 41,
+          "rate": 0.0976
+        }
+      },
+      "gt_positive_trials": 40,
+      "reader_positive_trials": 39,
+      "true_or_reader_positive_trials": 41
+    },
+    "creatinine_clearance": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "missed_any": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "wrong_any": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 1.0,
+          "ci_low": 0.025,
+          "k": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "trial_error": {
+          "ci_high": 1.0,
+          "ci_low": 0.025,
+          "k": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "wrong_any": {
+          "ci_high": 1.0,
+          "ci_low": 0.025,
+          "k": 1,
+          "n": 1,
+          "rate": 1.0
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 1.0,
+          "ci_low": 0.025,
+          "k": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "trial_error": {
+          "ci_high": 1.0,
+          "ci_low": 0.025,
+          "k": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "wrong_any": {
+          "ci_high": 1.0,
+          "ci_low": 0.025,
+          "k": 1,
+          "n": 1,
+          "rate": 1.0
+        }
+      },
+      "gt_positive_trials": 1,
+      "reader_positive_trials": 1,
+      "true_or_reader_positive_trials": 1
+    },
+    "dbp": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "missed_any": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "missed_only": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "trial_error": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "wrong_any": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.6412,
+          "ci_low": 0.0042,
+          "k": 1,
+          "n": 6,
+          "rate": 0.1667
+        },
+        "trial_error": {
+          "ci_high": 0.7772,
+          "ci_low": 0.0433,
+          "k": 2,
+          "n": 6,
+          "rate": 0.3333
+        },
+        "wrong_any": {
+          "ci_high": 0.6412,
+          "ci_low": 0.0042,
+          "k": 1,
+          "n": 6,
+          "rate": 0.1667
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.6412,
+          "ci_low": 0.0042,
+          "k": 1,
+          "n": 6,
+          "rate": 0.1667
+        },
+        "trial_error": {
+          "ci_high": 0.7772,
+          "ci_low": 0.0433,
+          "k": 2,
+          "n": 6,
+          "rate": 0.3333
+        },
+        "wrong_any": {
+          "ci_high": 0.6412,
+          "ci_low": 0.0042,
+          "k": 1,
+          "n": 6,
+          "rate": 0.1667
+        }
+      },
+      "gt_positive_trials": 6,
+      "reader_positive_trials": 5,
+      "true_or_reader_positive_trials": 6
+    },
+    "egfr": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "missed_any": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "wrong_any": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.2869,
+          "ci_low": 0.0015,
+          "k": 1,
+          "n": 17,
+          "rate": 0.0588
+        },
+        "trial_error": {
+          "ci_high": 0.2869,
+          "ci_low": 0.0015,
+          "k": 1,
+          "n": 17,
+          "rate": 0.0588
+        },
+        "wrong_any": {
+          "ci_high": 0.2869,
+          "ci_low": 0.0015,
+          "k": 1,
+          "n": 17,
+          "rate": 0.0588
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.2869,
+          "ci_low": 0.0015,
+          "k": 1,
+          "n": 17,
+          "rate": 0.0588
+        },
+        "trial_error": {
+          "ci_high": 0.2869,
+          "ci_low": 0.0015,
+          "k": 1,
+          "n": 17,
+          "rate": 0.0588
+        },
+        "wrong_any": {
+          "ci_high": 0.2869,
+          "ci_low": 0.0015,
+          "k": 1,
+          "n": 17,
+          "rate": 0.0588
+        }
+      },
+      "gt_positive_trials": 17,
+      "reader_positive_trials": 17,
+      "true_or_reader_positive_trials": 17
+    },
+    "language": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "missed_any": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        },
+        "missed_only": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "trial_error": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "wrong_any": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.7376,
+          "ci_low": 0.1216,
+          "k": 4,
+          "n": 10,
+          "rate": 0.4
+        },
+        "trial_error": {
+          "ci_high": 0.7376,
+          "ci_low": 0.1216,
+          "k": 4,
+          "n": 10,
+          "rate": 0.4
+        },
+        "wrong_any": {
+          "ci_high": 0.5561,
+          "ci_low": 0.0252,
+          "k": 2,
+          "n": 10,
+          "rate": 0.2
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.7376,
+          "ci_low": 0.1216,
+          "k": 4,
+          "n": 10,
+          "rate": 0.4
+        },
+        "trial_error": {
+          "ci_high": 0.7376,
+          "ci_low": 0.1216,
+          "k": 4,
+          "n": 10,
+          "rate": 0.4
+        },
+        "wrong_any": {
+          "ci_high": 0.5561,
+          "ci_low": 0.0252,
+          "k": 2,
+          "n": 10,
+          "rate": 0.2
+        }
+      },
+      "gt_positive_trials": 10,
+      "reader_positive_trials": 8,
+      "true_or_reader_positive_trials": 10
+    },
+    "lvef": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.1153,
+          "ci_low": 0.0041,
+          "k": 2,
+          "n": 60,
+          "rate": 0.0333
+        },
+        "missed_any": {
+          "ci_high": 0.1392,
+          "ci_low": 0.0104,
+          "k": 3,
+          "n": 60,
+          "rate": 0.05
+        },
+        "missed_only": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "trial_error": {
+          "ci_high": 0.1839,
+          "ci_low": 0.0276,
+          "k": 5,
+          "n": 60,
+          "rate": 0.0833
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        },
+        "wrong_any": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.3236,
+          "ci_low": 0.0266,
+          "k": 3,
+          "n": 24,
+          "rate": 0.125
+        },
+        "trial_error": {
+          "ci_high": 0.3738,
+          "ci_low": 0.0474,
+          "k": 4,
+          "n": 24,
+          "rate": 0.1667
+        },
+        "wrong_any": {
+          "ci_high": 0.3236,
+          "ci_low": 0.0266,
+          "k": 3,
+          "n": 24,
+          "rate": 0.125
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.3122,
+          "ci_low": 0.0255,
+          "k": 3,
+          "n": 25,
+          "rate": 0.12
+        },
+        "trial_error": {
+          "ci_high": 0.407,
+          "ci_low": 0.0683,
+          "k": 5,
+          "n": 25,
+          "rate": 0.2
+        },
+        "wrong_any": {
+          "ci_high": 0.3608,
+          "ci_low": 0.0454,
+          "k": 4,
+          "n": 25,
+          "rate": 0.16
+        }
+      },
+      "gt_positive_trials": 24,
+      "reader_positive_trials": 24,
+      "true_or_reader_positive_trials": 25
+    },
+    "potassium": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "missed_any": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "missed_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "wrong_any": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.4096,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 7,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.4096,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 7,
+          "rate": 0.0
+        },
+        "wrong_any": {
+          "ci_high": 0.4096,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 7,
+          "rate": 0.0
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.4096,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 7,
+          "rate": 0.0
+        },
+        "trial_error": {
+          "ci_high": 0.4096,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 7,
+          "rate": 0.0
+        },
+        "wrong_any": {
+          "ci_high": 0.4096,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 7,
+          "rate": 0.0
+        }
+      },
+      "gt_positive_trials": 7,
+      "reader_positive_trials": 7,
+      "true_or_reader_positive_trials": 7
+    },
+    "sbp": {
+      "all_60_trials": {
+        "both_missed_and_wrong": {
+          "ci_high": 0.1839,
+          "ci_low": 0.0276,
+          "k": 5,
+          "n": 60,
+          "rate": 0.0833
+        },
+        "conditionality_only_error": {
+          "ci_high": 0.0894,
+          "ci_low": 0.0004,
+          "k": 1,
+          "n": 60,
+          "rate": 0.0167
+        },
+        "extra_or_wrong_only": {
+          "ci_high": 0.0596,
+          "ci_low": 0.0,
+          "k": 0,
+          "n": 60,
+          "rate": 0.0
+        },
+        "missed_any": {
+          "ci_high": 0.2657,
+          "ci_low": 0.071,
+          "k": 9,
+          "n": 60,
+          "rate": 0.15
+        },
+        "missed_only": {
+          "ci_high": 0.162,
+          "ci_low": 0.0185,
+          "k": 4,
+          "n": 60,
+          "rate": 0.0667
+        },
+        "trial_error": {
+          "ci_high": 0.2657,
+          "ci_low": 0.071,
+          "k": 9,
+          "n": 60,
+          "rate": 0.15
+        },
+        "value_or_presence_error": {
+          "ci_high": 0.2459,
+          "ci_low": 0.0594,
+          "k": 8,
+          "n": 60,
+          "rate": 0.1333
+        },
+        "wrong_any": {
+          "ci_high": 0.1839,
+          "ci_low": 0.0276,
+          "k": 5,
+          "n": 60,
+          "rate": 0.0833
+        }
+      },
+      "among_true_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.6847,
+          "ci_low": 0.2306,
+          "k": 9,
+          "n": 20,
+          "rate": 0.45
+        },
+        "trial_error": {
+          "ci_high": 0.6847,
+          "ci_low": 0.2306,
+          "k": 9,
+          "n": 20,
+          "rate": 0.45
+        },
+        "wrong_any": {
+          "ci_high": 0.491,
+          "ci_low": 0.0866,
+          "k": 5,
+          "n": 20,
+          "rate": 0.25
+        }
+      },
+      "among_true_or_reader_limit_studies": {
+        "missed_any": {
+          "ci_high": 0.6847,
+          "ci_low": 0.2306,
+          "k": 9,
+          "n": 20,
+          "rate": 0.45
+        },
+        "trial_error": {
+          "ci_high": 0.6847,
+          "ci_low": 0.2306,
+          "k": 9,
+          "n": 20,
+          "rate": 0.45
+        },
+        "wrong_any": {
+          "ci_high": 0.491,
+          "ci_low": 0.0866,
+          "k": 5,
+          "n": 20,
+          "rate": 0.25
+        }
+      },
+      "gt_positive_trials": 20,
+      "reader_positive_trials": 18,
+      "true_or_reader_positive_trials": 20
+    }
+  },
+  "time_window": {
+    "prior_validation_60_error": {
+      "ci_high": 0.484,
+      "ci_low": 0.2313,
+      "k": 21,
+      "n": 60,
+      "rate": 0.35
+    },
+    "status": "not reliable, don't use"
+  }
+}

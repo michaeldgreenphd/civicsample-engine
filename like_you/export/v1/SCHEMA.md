@@ -51,7 +51,7 @@ A value of `0` means the source explicitly posted zero.
    - `side`: `"must_have"` or `"must_not_have"`.
    - `is_conditional_or_alternative`: boolean (true when conditional on medication, prior history, or subgroup).
    - `condition_note`: short text describing the condition if true, else `null`.
-   - `time_window`: attached time-window phrase if present, else `null`.
+   - `time_window`: attached time-window phrase if present, else `null`. **Note on `measure == "time_window"` rows:** not reliable, don't use (`21/60` errors, `35.0%`, 95% CI `23.1%` to `48.4%`, in the prior 60-trial validation; excluded from `place_trial` and the shipped `v1.3.0` audit).
    - `reader`: software reader version string.
    - `date_read`: ISO date read.
    - `"checked by a person"`: always `false` in this export.

@@ -10,8 +10,8 @@
   "export_mode": "full_833",
   "files": {
     "SCHEMA.md": {
-      "bytes": 8879,
-      "sha256": "28f8b1f643476717e2db275434e2f3a65937c78696aead671cc10a9fc29ec016"
+      "bytes": 9096,
+      "sha256": "eccebb73dea1ab14fba8acaa0116b7540000dcd44e7c1c06b374100a00f77039"
     },
     "example.json": {
       "bytes": 37975,
@@ -38,7 +38,7 @@
       "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-27T02:19:36.833538+00:00",
+  "generated_at_utc": "2026-12-27T02:30:55.304682+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,
@@ -70,6 +70,9 @@
       "n_unconditional_egfr_rule": 178,
       "n_us_only": 390
     }
+  },
+  "measure_reliability": {
+    "time_window": "not reliable, don't use"
   },
   "raw_archive_sha256": "51c6eb6ba2c17c7e4ecc8f4af764ef440363eef65c9ab04665416cc34d5fd9b6",
   "raw_fetch_date": "2026-12-26",
@@ -354,6 +357,880 @@
           "n": 120,
           "rate": 0.5
         }
+      }
+    },
+    "shipped_validation_60": {
+      "age": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.1392,
+            "ci_low": 0.0104,
+            "k": 3,
+            "n": 60,
+            "rate": 0.05
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "missed_any": {
+            "ci_high": 0.2051,
+            "ci_low": 0.0376,
+            "k": 6,
+            "n": 60,
+            "rate": 0.1
+          },
+          "missed_only": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          },
+          "trial_error": {
+            "ci_high": 0.2459,
+            "ci_low": 0.0594,
+            "k": 8,
+            "n": 60,
+            "rate": 0.1333
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.1839,
+            "ci_low": 0.0276,
+            "k": 5,
+            "n": 60,
+            "rate": 0.0833
+          },
+          "wrong_any": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.2984,
+            "ci_low": 0.0571,
+            "k": 6,
+            "n": 40,
+            "rate": 0.15
+          },
+          "trial_error": {
+            "ci_high": 0.3278,
+            "ci_low": 0.0734,
+            "k": 7,
+            "n": 40,
+            "rate": 0.175
+          },
+          "wrong_any": {
+            "ci_high": 0.2039,
+            "ci_low": 0.0157,
+            "k": 3,
+            "n": 40,
+            "rate": 0.075
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.2917,
+            "ci_low": 0.0557,
+            "k": 6,
+            "n": 41,
+            "rate": 0.1463
+          },
+          "trial_error": {
+            "ci_high": 0.3487,
+            "ci_low": 0.0882,
+            "k": 8,
+            "n": 41,
+            "rate": 0.1951
+          },
+          "wrong_any": {
+            "ci_high": 0.2313,
+            "ci_low": 0.0272,
+            "k": 4,
+            "n": 41,
+            "rate": 0.0976
+          }
+        },
+        "gt_positive_trials": 40,
+        "reader_positive_trials": 39,
+        "true_or_reader_positive_trials": 41
+      },
+      "creatinine_clearance": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "missed_any": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "missed_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "trial_error": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "wrong_any": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 1.0,
+            "ci_low": 0.025,
+            "k": 1,
+            "n": 1,
+            "rate": 1.0
+          },
+          "trial_error": {
+            "ci_high": 1.0,
+            "ci_low": 0.025,
+            "k": 1,
+            "n": 1,
+            "rate": 1.0
+          },
+          "wrong_any": {
+            "ci_high": 1.0,
+            "ci_low": 0.025,
+            "k": 1,
+            "n": 1,
+            "rate": 1.0
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 1.0,
+            "ci_low": 0.025,
+            "k": 1,
+            "n": 1,
+            "rate": 1.0
+          },
+          "trial_error": {
+            "ci_high": 1.0,
+            "ci_low": 0.025,
+            "k": 1,
+            "n": 1,
+            "rate": 1.0
+          },
+          "wrong_any": {
+            "ci_high": 1.0,
+            "ci_low": 0.025,
+            "k": 1,
+            "n": 1,
+            "rate": 1.0
+          }
+        },
+        "gt_positive_trials": 1,
+        "reader_positive_trials": 1,
+        "true_or_reader_positive_trials": 1
+      },
+      "dbp": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "missed_any": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "missed_only": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "trial_error": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "wrong_any": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.6412,
+            "ci_low": 0.0042,
+            "k": 1,
+            "n": 6,
+            "rate": 0.1667
+          },
+          "trial_error": {
+            "ci_high": 0.7772,
+            "ci_low": 0.0433,
+            "k": 2,
+            "n": 6,
+            "rate": 0.3333
+          },
+          "wrong_any": {
+            "ci_high": 0.6412,
+            "ci_low": 0.0042,
+            "k": 1,
+            "n": 6,
+            "rate": 0.1667
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.6412,
+            "ci_low": 0.0042,
+            "k": 1,
+            "n": 6,
+            "rate": 0.1667
+          },
+          "trial_error": {
+            "ci_high": 0.7772,
+            "ci_low": 0.0433,
+            "k": 2,
+            "n": 6,
+            "rate": 0.3333
+          },
+          "wrong_any": {
+            "ci_high": 0.6412,
+            "ci_low": 0.0042,
+            "k": 1,
+            "n": 6,
+            "rate": 0.1667
+          }
+        },
+        "gt_positive_trials": 6,
+        "reader_positive_trials": 5,
+        "true_or_reader_positive_trials": 6
+      },
+      "egfr": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "missed_any": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "missed_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "trial_error": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "wrong_any": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.2869,
+            "ci_low": 0.0015,
+            "k": 1,
+            "n": 17,
+            "rate": 0.0588
+          },
+          "trial_error": {
+            "ci_high": 0.2869,
+            "ci_low": 0.0015,
+            "k": 1,
+            "n": 17,
+            "rate": 0.0588
+          },
+          "wrong_any": {
+            "ci_high": 0.2869,
+            "ci_low": 0.0015,
+            "k": 1,
+            "n": 17,
+            "rate": 0.0588
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.2869,
+            "ci_low": 0.0015,
+            "k": 1,
+            "n": 17,
+            "rate": 0.0588
+          },
+          "trial_error": {
+            "ci_high": 0.2869,
+            "ci_low": 0.0015,
+            "k": 1,
+            "n": 17,
+            "rate": 0.0588
+          },
+          "wrong_any": {
+            "ci_high": 0.2869,
+            "ci_low": 0.0015,
+            "k": 1,
+            "n": 17,
+            "rate": 0.0588
+          }
+        },
+        "gt_positive_trials": 17,
+        "reader_positive_trials": 17,
+        "true_or_reader_positive_trials": 17
+      },
+      "language": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "missed_any": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          },
+          "missed_only": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "trial_error": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "wrong_any": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.7376,
+            "ci_low": 0.1216,
+            "k": 4,
+            "n": 10,
+            "rate": 0.4
+          },
+          "trial_error": {
+            "ci_high": 0.7376,
+            "ci_low": 0.1216,
+            "k": 4,
+            "n": 10,
+            "rate": 0.4
+          },
+          "wrong_any": {
+            "ci_high": 0.5561,
+            "ci_low": 0.0252,
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.7376,
+            "ci_low": 0.1216,
+            "k": 4,
+            "n": 10,
+            "rate": 0.4
+          },
+          "trial_error": {
+            "ci_high": 0.7376,
+            "ci_low": 0.1216,
+            "k": 4,
+            "n": 10,
+            "rate": 0.4
+          },
+          "wrong_any": {
+            "ci_high": 0.5561,
+            "ci_low": 0.0252,
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          }
+        },
+        "gt_positive_trials": 10,
+        "reader_positive_trials": 8,
+        "true_or_reader_positive_trials": 10
+      },
+      "lvef": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.1153,
+            "ci_low": 0.0041,
+            "k": 2,
+            "n": 60,
+            "rate": 0.0333
+          },
+          "missed_any": {
+            "ci_high": 0.1392,
+            "ci_low": 0.0104,
+            "k": 3,
+            "n": 60,
+            "rate": 0.05
+          },
+          "missed_only": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "trial_error": {
+            "ci_high": 0.1839,
+            "ci_low": 0.0276,
+            "k": 5,
+            "n": 60,
+            "rate": 0.0833
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          },
+          "wrong_any": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.3236,
+            "ci_low": 0.0266,
+            "k": 3,
+            "n": 24,
+            "rate": 0.125
+          },
+          "trial_error": {
+            "ci_high": 0.3738,
+            "ci_low": 0.0474,
+            "k": 4,
+            "n": 24,
+            "rate": 0.1667
+          },
+          "wrong_any": {
+            "ci_high": 0.3236,
+            "ci_low": 0.0266,
+            "k": 3,
+            "n": 24,
+            "rate": 0.125
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.3122,
+            "ci_low": 0.0255,
+            "k": 3,
+            "n": 25,
+            "rate": 0.12
+          },
+          "trial_error": {
+            "ci_high": 0.407,
+            "ci_low": 0.0683,
+            "k": 5,
+            "n": 25,
+            "rate": 0.2
+          },
+          "wrong_any": {
+            "ci_high": 0.3608,
+            "ci_low": 0.0454,
+            "k": 4,
+            "n": 25,
+            "rate": 0.16
+          }
+        },
+        "gt_positive_trials": 24,
+        "reader_positive_trials": 24,
+        "true_or_reader_positive_trials": 25
+      },
+      "potassium": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "missed_any": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "missed_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "trial_error": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "wrong_any": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.4096,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 7,
+            "rate": 0.0
+          },
+          "trial_error": {
+            "ci_high": 0.4096,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 7,
+            "rate": 0.0
+          },
+          "wrong_any": {
+            "ci_high": 0.4096,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 7,
+            "rate": 0.0
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.4096,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 7,
+            "rate": 0.0
+          },
+          "trial_error": {
+            "ci_high": 0.4096,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 7,
+            "rate": 0.0
+          },
+          "wrong_any": {
+            "ci_high": 0.4096,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 7,
+            "rate": 0.0
+          }
+        },
+        "gt_positive_trials": 7,
+        "reader_positive_trials": 7,
+        "true_or_reader_positive_trials": 7
+      },
+      "sbp": {
+        "all_60_trials": {
+          "both_missed_and_wrong": {
+            "ci_high": 0.1839,
+            "ci_low": 0.0276,
+            "k": 5,
+            "n": 60,
+            "rate": 0.0833
+          },
+          "conditionality_only_error": {
+            "ci_high": 0.0894,
+            "ci_low": 0.0004,
+            "k": 1,
+            "n": 60,
+            "rate": 0.0167
+          },
+          "extra_or_wrong_only": {
+            "ci_high": 0.0596,
+            "ci_low": 0.0,
+            "k": 0,
+            "n": 60,
+            "rate": 0.0
+          },
+          "missed_any": {
+            "ci_high": 0.2657,
+            "ci_low": 0.071,
+            "k": 9,
+            "n": 60,
+            "rate": 0.15
+          },
+          "missed_only": {
+            "ci_high": 0.162,
+            "ci_low": 0.0185,
+            "k": 4,
+            "n": 60,
+            "rate": 0.0667
+          },
+          "trial_error": {
+            "ci_high": 0.2657,
+            "ci_low": 0.071,
+            "k": 9,
+            "n": 60,
+            "rate": 0.15
+          },
+          "value_or_presence_error": {
+            "ci_high": 0.2459,
+            "ci_low": 0.0594,
+            "k": 8,
+            "n": 60,
+            "rate": 0.1333
+          },
+          "wrong_any": {
+            "ci_high": 0.1839,
+            "ci_low": 0.0276,
+            "k": 5,
+            "n": 60,
+            "rate": 0.0833
+          }
+        },
+        "among_true_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.6847,
+            "ci_low": 0.2306,
+            "k": 9,
+            "n": 20,
+            "rate": 0.45
+          },
+          "trial_error": {
+            "ci_high": 0.6847,
+            "ci_low": 0.2306,
+            "k": 9,
+            "n": 20,
+            "rate": 0.45
+          },
+          "wrong_any": {
+            "ci_high": 0.491,
+            "ci_low": 0.0866,
+            "k": 5,
+            "n": 20,
+            "rate": 0.25
+          }
+        },
+        "among_true_or_reader_limit_studies": {
+          "missed_any": {
+            "ci_high": 0.6847,
+            "ci_low": 0.2306,
+            "k": 9,
+            "n": 20,
+            "rate": 0.45
+          },
+          "trial_error": {
+            "ci_high": 0.6847,
+            "ci_low": 0.2306,
+            "k": 9,
+            "n": 20,
+            "rate": 0.45
+          },
+          "wrong_any": {
+            "ci_high": 0.491,
+            "ci_low": 0.0866,
+            "k": 5,
+            "n": 20,
+            "rate": 0.25
+          }
+        },
+        "gt_positive_trials": 20,
+        "reader_positive_trials": 18,
+        "true_or_reader_positive_trials": 20
       }
     },
     "validation_60": {

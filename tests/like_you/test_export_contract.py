@@ -206,3 +206,37 @@ def test_no_holdout_ids_in_like_you_outputs() -> None:
     h_index = HX.load_holdout_index(idx_path)
     HX.refuse_holdout_mentions(EXPORT_DIR, h_index)
     HX.refuse_holdout_mentions(DATA_DIR, h_index)
+
+
+def test_shipped_audit_matches_frozen_reader_and_is_disjoint() -> None:
+    import random
+
+    audit_path = DATA_DIR / "rule_audit_60_shipped.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    reader_sha = hashlib.sha256((REPO_ROOT / "like_you" / "rules_reader.py").read_bytes()).hexdigest()
+    assert audit["reader_file_sha256"] == reader_sha
+    assert audit["reader_version_scored"] == "like_you_rules_reader/1.3.0"
+    assert audit["reading_label"] == "read by AI, not checked by a person"
+    assert audit["n_trials"] == 60
+    assert audit["time_window"]["status"] == "not reliable, don't use"
+
+    trials = json.loads((EXPORT_DIR / "trials.json").read_text(encoding="utf-8"))
+    posted = sorted(t["nct_id"] for t in trials if t["in_posted_results_cohort"])
+    assert len(posted) == 830
+    used_120 = set(random.Random(20261226).sample(posted, 120))
+    rem_710 = [n for n in posted if n not in used_120]
+    used_60 = set(random.Random(20261227).sample(rem_710, 60))
+    shipped_60 = set(audit["sampled_nct_ids"])
+    assert len(shipped_60) == 60
+    assert not (used_120 & used_60)
+    assert not (used_120 & shipped_60)
+    assert not (used_60 & shipped_60)
+    assert len(used_120 | used_60 | shipped_60) == 240
+    assert shipped_60 <= set(posted)
+
+    schema_text = (EXPORT_DIR / "SCHEMA.md").read_text(encoding="utf-8")
+    assert "not reliable, don't use" in schema_text
+    run = json.loads((EXPORT_DIR / "run.json").read_text(encoding="utf-8"))
+    assert run["measure_reliability"]["time_window"] == "not reliable, don't use"
+    assert "shipped_validation_60" in run["rule_error_rates"]
+    assert run["rule_error_rates"]["shipped_validation_60"]["egfr"]["all_60_trials"]["trial_error"]["k"] == 1

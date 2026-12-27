@@ -82,7 +82,7 @@ A value of `0` means the source explicitly posted zero.
    - `side`: `"must_have"` or `"must_not_have"`.
    - `is_conditional_or_alternative`: boolean (true when conditional on medication, prior history, or subgroup).
    - `condition_note`: short text describing the condition if true, else `null`.
-   - `time_window`: attached time-window phrase if present, else `null`.
+   - `time_window`: attached time-window phrase if present, else `null`. **Note on `measure == "time_window"` rows:** not reliable, don't use (`21/60` errors, `35.0%`, 95% CI `23.1%` to `48.4%`, in the prior 60-trial validation; excluded from `place_trial` and the shipped `v1.3.0` audit).
    - `reader`: software reader version string.
    - `date_read`: ISO date read.
    - `"checked by a person"`: always `false` in this export.
@@ -139,10 +139,13 @@ def _load_rule_error_rates() -> dict[str, Any]:
     rates: dict[str, Any] = {}
     p120 = DATA_DIR / "rule_audit_120_results.json"
     p60 = DATA_DIR / "rule_audit_60_validation.json"
+    pshipped = DATA_DIR / "rule_audit_60_shipped.json"
     if p120.is_file():
         rates["audit_120"] = json.loads(p120.read_text(encoding="utf-8")).get("summary")
     if p60.is_file():
         rates["validation_60"] = json.loads(p60.read_text(encoding="utf-8")).get("summary")
+    if pshipped.is_file():
+        rates["shipped_validation_60"] = json.loads(pshipped.read_text(encoding="utf-8")).get("summary")
     return rates
 
 
@@ -319,6 +322,7 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         "reader_version": READER_VERSION,
         "holdout_exclusion": raw_manifest["holdout_exclusion"],
         "rule_error_rates": {} if seed_4_only else _load_rule_error_rates(),
+        "measure_reliability": {"time_window": "not reliable, don't use"},
         "turned_away_audit_100": ta_audit_summary,
         "main_condition_summary": None if seed_4_only else {
             "all_posted_hf": _subset_counts(posted_trials),
