@@ -522,11 +522,19 @@ def main(argv: list[str] | None = None) -> None:
                 and s.get("is_fda_regulated_device") is not True
                 and s.get("is_unapproved_device") is not True)
 
-    def _reporting_pct(subset, field):
+    # Sex by the manuscript parser's flag, as the Overview, the Studies table
+    # and the Sex tab count it, wherever every record carries the parser's row.
+    # The older record misses trials whose table is titled "Gender" and lists
+    # women and men. A pull without the parser's rows keeps the older record.
+    def _reports(s: dict[str, Any], field: str) -> bool:
+        if field == "sex" and sg_every:
+            return fv.parser_reports(s, "sex")
+        return bool((s.get(field) or {}).get("reported"))
+
+    def _reporting_pct(subset: list[dict[str, Any]], field: str) -> float:
         if not subset:
             return 0.0
-        rep = sum(1 for s in subset if (s.get(field) or {}).get("reported"))
-        return round(rep / len(subset) * 100, 1)
+        return round(sum(_reports(s, field) for s in subset) / len(subset) * 100, 1)
 
     drug = [s for s in all_studies if _is_drug(s)]
     device = [s for s in all_studies if _is_device(s)]

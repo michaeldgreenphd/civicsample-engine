@@ -1334,6 +1334,57 @@ def test_the_summary_has_no_parser_counts_when_a_record_lacks_the_row(tmp_path: 
     assert not any(k.startswith(("sg_", "all_four")) for y in s["byYear"].values() for k in y)
 
 
+# (drug, device) as the sponsor answered, by the FDA block's five groups.
+FDA_ANSWERS = {"drug": (True, False), "device": (False, True), "both": (True, True),
+               "none": (False, False), "unreported": (None, None)}
+
+
+def _fda_records(n: int = 100) -> tuple[list[dict[str, Any]], list[str]]:
+    """Studies in every FDA group. The older sex record and the parser's flag
+    disagree in both directions, as they do in the published records."""
+    records, groups = [], []
+    for i, r in enumerate(_sg_records(n)):
+        # 5 groups and 7 patterns of the parser's flags: each group meets each.
+        group = list(FDA_ANSWERS)[i % len(FDA_ANSWERS)]
+        drug, device = FDA_ANSWERS[group]
+        records.append(dict(r, sex={"reported": i % 3 != 0, "totals": {}}, is_fda_regulated_drug=drug,
+                            is_fda_regulated_device=device, is_unapproved_device=None))
+        groups.append(group)
+    return records, groups
+
+
+def test_the_fda_block_counts_sex_by_the_parsers_flag(tmp_path: pathlib.Path) -> None:
+    """The FDA tab on a phone and in an archive reads this block; its share of
+    studies reporting sex follows the rule of the Overview's own row."""
+    records, groups = _fda_records()
+
+    def share(names: tuple[str, ...], reports: Callable[[dict[str, Any]], bool]) -> float:
+        mine = [r for r, g in zip(records, groups) if g in names]
+        return round(sum(reports(r) for r in mine) / len(mine) * 100, 1)
+
+    def older(r: dict[str, Any], dim: str = "sex") -> bool:
+        return bool((r.get(dim) or {}).get("reported"))
+
+    def parser(r: dict[str, Any]) -> bool:
+        return fv.parser_reports(r, "sex")
+
+    fda = json.loads(_case(tmp_path / "parser", records)[1].read_text())["fda"]
+    each = [(g,) for g in FDA_ANSWERS]
+    assert fda["classes"]["order"] == list(FDA_ANSWERS)
+    assert fda["classes"]["reporting"]["sex"] == [share(g, parser) for g in each]
+    assert fda["classes"]["reporting"]["sex"] != [share(g, older) for g in each], "the two rules agree here; the test proves nothing"
+    # The four older groups: drug and device each hold the studies of both, none here is not yet approved.
+    legacy = [("drug", "both"), ("device", "both"), None, ("none", "unreported")]
+    assert fda["reporting"]["sex"] == [share(g, parser) if g else 0.0 for g in legacy]
+    for dim in ("race", "ethnicity"):
+        assert fda["classes"]["reporting"][dim] == [share(g, lambda r, dim=dim: older(r, dim)) for g in each]
+
+    # One record without the parser's row: no count follows the parser, here as in the cards.
+    records[-1] = {k: v for k, v in records[-1].items() if k != "sex_gender"}
+    fda = json.loads(_case(tmp_path / "older", records)[1].read_text())["fda"]
+    assert fda["classes"]["reporting"]["sex"] == [share(g, older) for g in each]
+
+
 # ── the parity on the site's sex/gender rows ────────────────────────────────
 
 # Site main (the vendored excerpt) paints the rows (renderOverviewSexGender,
