@@ -236,8 +236,41 @@ def test_shipped_audit_matches_frozen_reader_and_is_disjoint() -> None:
 
     schema_text = (EXPORT_DIR / "SCHEMA.md").read_text(encoding="utf-8")
     assert "not reliable, don't use" in schema_text
+    assert "check the quote first" in schema_text
+    for lim_tok, all_tok in (
+        ("9/20", "9/60"),
+        ("2/6", "2/60"),
+        ("4/10", "4/60"),
+        ("4/24", "5/60"),
+        ("7/40", "8/60"),
+    ):
+        assert schema_text.index(lim_tok) < schema_text.index(all_tok), (lim_tok, all_tok)
     run = json.loads((EXPORT_DIR / "run.json").read_text(encoding="utf-8"))
-    assert run["measure_reliability"]["time_window"] == "not reliable, don't use"
+    assert run["measure_reliability"] == {
+        "age": "check the quote first",
+        "dbp": "not reliable, don't use",
+        "language": "not reliable, don't use",
+        "lvef": "check the quote first",
+        "sbp": "not reliable, don't use",
+        "time_window": "not reliable, don't use",
+    }
+    notes = run["measure_reliability_notes"]
+    expected_pairs = {
+        "sbp": ("9/20", "9/60"),
+        "dbp": ("2/6", "2/60"),
+        "language": ("4/10", "4/60"),
+        "lvef": ("4/24", "5/60"),
+        "age": ("7/40", "8/60"),
+    }
+    for m_key, (lim_tok, all_tok) in expected_pairs.items():
+        entry = notes[m_key]
+        assert entry["errors_with_limit"] == lim_tok
+        assert entry["errors_all_studies"] == all_tok
+        assert entry["status"] == run["measure_reliability"][m_key]
+        assert entry["summary"].index(lim_tok) < entry["summary"].index(all_tok)
+    assert notes["time_window"]["status"] == "not reliable, don't use"
+    assert notes["time_window"]["errors_with_limit"] is None
+    assert notes["time_window"]["errors_all_studies"] == "21/60"
     assert "shipped_validation_60" in run["rule_error_rates"]
     assert run["rule_error_rates"]["shipped_validation_60"]["egfr"]["all_60_trials"]["trial_error"]["k"] == 1
 

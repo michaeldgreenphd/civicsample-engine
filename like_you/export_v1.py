@@ -74,7 +74,10 @@ A value of `0` means the source explicitly posted zero.
    - `start_char`, `end_char`: character offsets satisfying `raw_text[start_char:end_char] == quote`.
    - `section`: `"inclusion"`, `"exclusion"`, or `"unheaded"`.
    - `cohort_label`: cohort header if multi-cohort, else `null`.
-   - `measure`: `"egfr"`, `"creatinine_clearance"`, `"potassium"`, `"lvef"`, `"age"`, `"sbp"`, `"dbp"`, `"language"`, or `"time_window"`.
+   - `measure`: `"egfr"`, `"creatinine_clearance"`, `"potassium"`, `"lvef"`, `"age"`, `"sbp"`, `"dbp"`, `"language"`, or `"time_window"`. Shipped `v1.3.0` 60-study blind audit reliability labels (rate among studies with a limit first, then all 60 studies):
+     - **not reliable, don't use:** `sbp` (`9/20` with a limit; `9/60` studies), `dbp` (`2/6` with a limit; `2/60` studies), `language` (`4/10` with a limit; `4/60` studies), `time_window` (`21/60` studies in prior validation; excluded from `place_trial` and the shipped `v1.3.0` audit).
+     - **check the quote first:** `lvef` (`4/24` with a limit; `5/60` studies), `age` (`7/40` with a limit; `8/60` studies).
+     - **Other audited measures:** `potassium` (`0/7` with a limit; `0/60` studies), `egfr` (`1/17` with a limit, conditionality only; `1/60` studies), `creatinine_clearance` (`1/1` with a limit, conditionality only; `1/60` studies).
    - `comparison`: `"<"`, `"<="`, `">"`, `">="`, `"="`, `"between"`, `"within"`, `"at_least"`, or `"text_rule"`.
    - `limit`: lower or single numeric bound, or `null`.
    - `limit_high`: upper bound for `"between"` ranges, or `null`.
@@ -83,7 +86,7 @@ A value of `0` means the source explicitly posted zero.
    - `side`: `"must_have"` or `"must_not_have"`.
    - `is_conditional_or_alternative`: boolean (true when conditional on medication, prior history, or subgroup).
    - `condition_note`: short text describing the condition if true, else `null`.
-   - `time_window`: attached time-window phrase if present, else `null`. **Note on `measure == "time_window"` rows:** not reliable, don't use (`21/60` errors, `35.0%`, 95% CI `23.1%` to `48.4%`, in the prior 60-trial validation; excluded from `place_trial` and the shipped `v1.3.0` audit).
+   - `time_window`: attached time-window phrase if present, else `null`. **Note on `measure == "time_window"` rows:** not reliable, don't use (`21/60` studies, `35.0%`, 95% CI `23.1%` to `48.4%`, in the prior 60-trial validation; excluded from `place_trial` and the shipped `v1.3.0` audit).
    - `reader`: software reader version string.
    - `date_read`: ISO date read.
    - `"checked by a person"`: always `false` in this export.
@@ -270,7 +273,8 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         "- `rules.json[].unit_in_quote`: exact unit substring written inside `quote` (preserving source spellings such as `mL/min` without `1.73`, or `mEq/dL`), or `null` when no unit appears in `quote`. Consumers should display `unit_in_quote` rather than assuming `mL/min/1.73m2`.\n"
         "- `rules.json[].quote_plain`: plain display copy of `quote` built by `like_you/quote_plain.py` by removing only leading list markers (bullets, numbered/lettered/roman markers, footnote markers) and backslash escapes (`\\`), changing nothing else (`prefix + body == quote` and `body.replace('\\\\', '') == quote_plain`).\n"
         "- `rules.json[].is_alternative_pathway`: boolean indicating an `OR` alternative inclusion branch (distinct from `is_conditional_or_alternative`).\n"
-        "- `run.json.measure_reliability`: reliability status map flagging `time_window` as `\"not reliable, don't use\"`.\n"
+        "- `run.json.measure_reliability`: reliability status map flagging `sbp` (`9/20` with a limit; `9/60` studies), `dbp` (`2/6` with a limit; `2/60` studies), `language` (`4/10` with a limit; `4/60` studies), and `time_window` (`21/60` studies in prior validation) as `\"not reliable, don't use\"`, and flagging `lvef` (`4/24` with a limit; `5/60` studies) and `age` (`7/40` with a limit; `8/60` studies) as `\"check the quote first\"`.\n"
+        "- `run.json.measure_reliability_notes`: per-measure status and error rates showing the rate among studies with a limit first and all 60 studies second.\n"
         "- `run.json.papers_screening_100`: summary of the 100-study PubMed and free PMC full-text check (`seed = 20261230`, 3 mutually exclusive outcome groups, readable findings).\n"
         "- `run.json.human_check_csv`: seed, row count, byte size, and SHA-256 of `like_you/human_check.csv` (human review columns strictly blank).\n"
         "- `trials.json[].has_qualitative_renal_exclusion`: boolean indicating qualitative kidney/renal exclusion text without a numeric eGFR limit (used by `place_trial` to return `CAN'T TELL`).\n"
@@ -356,7 +360,52 @@ def build_export(*, seed_4_only: bool) -> dict[str, Any]:
         "reader_version": READER_VERSION,
         "holdout_exclusion": raw_manifest["holdout_exclusion"],
         "rule_error_rates": {} if seed_4_only else _load_rule_error_rates(),
-        "measure_reliability": {"time_window": "not reliable, don't use"},
+        "measure_reliability": {
+            "age": "check the quote first",
+            "dbp": "not reliable, don't use",
+            "language": "not reliable, don't use",
+            "lvef": "check the quote first",
+            "sbp": "not reliable, don't use",
+            "time_window": "not reliable, don't use",
+        },
+        "measure_reliability_notes": {
+            "age": {
+                "status": "check the quote first",
+                "errors_with_limit": "7/40",
+                "errors_all_studies": "8/60",
+                "summary": "check the quote first (7/40 with a limit; 8/60 studies)",
+            },
+            "dbp": {
+                "status": "not reliable, don't use",
+                "errors_with_limit": "2/6",
+                "errors_all_studies": "2/60",
+                "summary": "not reliable, don't use (2/6 with a limit; 2/60 studies)",
+            },
+            "language": {
+                "status": "not reliable, don't use",
+                "errors_with_limit": "4/10",
+                "errors_all_studies": "4/60",
+                "summary": "not reliable, don't use (4/10 with a limit; 4/60 studies)",
+            },
+            "lvef": {
+                "status": "check the quote first",
+                "errors_with_limit": "4/24",
+                "errors_all_studies": "5/60",
+                "summary": "check the quote first (4/24 with a limit; 5/60 studies)",
+            },
+            "sbp": {
+                "status": "not reliable, don't use",
+                "errors_with_limit": "9/20",
+                "errors_all_studies": "9/60",
+                "summary": "not reliable, don't use (9/20 with a limit; 9/60 studies)",
+            },
+            "time_window": {
+                "status": "not reliable, don't use",
+                "errors_with_limit": None,
+                "errors_all_studies": "21/60",
+                "summary": "not reliable, don't use (21/60 studies in prior validation; not re-scored in shipped v1.3.0 audit)",
+            },
+        },
         "turned_away_audit_100": ta_audit_summary,
         "papers_screening_100": papers_summary,
         "human_check_csv": hc_meta,

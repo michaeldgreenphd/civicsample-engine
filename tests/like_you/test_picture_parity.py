@@ -135,4 +135,14 @@ def test_picture_detail_shows_unit_as_written_without_backslashes() -> None:
     # Also ensure picture gap line references Part 4 PMC paper check and footer cites shipped v1.3.0 audit.
     assert "25 readable free PubMed Central papers" in html
     assert "shipped v1.3.0" in html
-    assert "time windows not reliable" in html
+    assert "time windows not reliable, don't use" in html
+    assert "check the quote first" in html
+    assert "not reliable, don't use" in html
+    for expected in (
+        "4/24 with a limit (5/60 studies)",
+        "7/40 with a limit (8/60 studies)",
+        "9/20 with a limit (9/60 studies)",
+        "2/6 with a limit (2/60 studies)",
+        "4/10 with a limit (4/60 studies)",
+    ):
+        assert expected in html, expected

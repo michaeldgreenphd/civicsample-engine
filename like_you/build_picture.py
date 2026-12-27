@@ -1104,13 +1104,13 @@ const DATA = __PAYLOAD_JSON__;
     } else if (state.char === "age") {
       const ab = Number(state.value) >= 75 ? lookupBench("age", "75_plus") : (Number(state.value) >= 65 ? lookupBench("age", "65_to_74") : lookupBench("age", "20_to_64"));
       const abTxt = ab ? (" US HF benchmark for this age band: " + pct(ab.estimate) + " (95% CI " + pct(ab.ci_low) + " to " + pct(ab.ci_high) + ").") : "";
-      qn.textContent = "Average age does not show how many people were that age. Only posted age brackets are counted; wide catch-all brackets appear under Can't tell." + abTxt;
+      qn.textContent = "Average age does not show how many people were that age. Only posted age brackets are counted; wide catch-all brackets appear under Can't tell." + abTxt + " Rule reliability: check the quote first (7/40 with a limit; 8/60 studies).";
     } else if (state.char === "sex") {
       const sb = lookupBench("sex", state.value);
       const sbTxt = sb ? (" US HF benchmark: " + pct(sb.estimate) + " (95% CI " + pct(sb.ci_low) + " to " + pct(sb.ci_high) + ").") : "";
       qn.textContent = "Few took part applies only to US-only studies compared with the NHANES US adult heart failure benchmark (with 95% confidence intervals)." + sbTxt;
     } else if (state.char === "lvef") {
-      qn.textContent = "Studies post heart function limits rather than how many enrolled people had each value, so allowed studies appear under Not reported (allowed, count not posted).";
+      qn.textContent = "Studies post heart function limits rather than how many enrolled people had each value, so allowed studies appear under Not reported (allowed, count not posted). Rule reliability: check the quote first (4/24 with a limit; 5/60 studies).";
     } else {
       const rMap = { white: "non_hispanic_white", black_african_american: "non_hispanic_black", asian: "non_hispanic_asian" };
       const rb = state.char === "ethnicity"
@@ -1455,13 +1455,14 @@ def build_picture() -> Path:
             blk = ship60.get(m, {})
             all60 = blk.get("all_60_trials", {}).get("trial_error", {})
             tlim = blk.get("among_true_limit_studies", {}).get("trial_error", {})
-            return f"{all60.get('k', '?')}/{all60.get('n', '?')} ({tlim.get('k', '?')}/{tlim.get('n', '?')} with limit)"
+            return f"{tlim.get('k', '?')}/{tlim.get('n', '?')} with a limit ({all60.get('k', '?')}/{all60.get('n', '?')} studies)"
 
         err_bits = (
-            "60-trial blind audit of shipped v1.3.0 (all 60; among studies with a limit): "
-            f"eGFR {_e60('egfr')}, CrCl {_e60('creatinine_clearance')}, potassium {_e60('potassium')}, "
-            f"LVEF {_e60('lvef')}, age {_e60('age')}, SBP {_e60('sbp')}, DBP {_e60('dbp')}, "
-            f"language {_e60('language')}; time windows not reliable, don't use (21/60 prior check). "
+            "60-study blind audit of shipped v1.3.0 (among studies with a limit; all 60 studies): "
+            f"eGFR {_e60('egfr')}, CrCl {_e60('creatinine_clearance')}, potassium {_e60('potassium')}; "
+            f"check the quote first: LVEF {_e60('lvef')}, age {_e60('age')}; "
+            f"not reliable, don't use: SBP {_e60('sbp')}, DBP {_e60('dbp')}, "
+            f"language {_e60('language')}, time windows not reliable, don't use (21/60 studies in prior check). "
         )
     else:
         err_bits = ""

@@ -6,11 +6,11 @@ Per project rules, `eligibility/` was NOT edited on this branch. Every defect be
 
 ## Summary Error Rates of Standalone `eligibility/` on the 120-Trial Blind Audit
 
-- `egfr`: **27 / 120 trials wrong (22.5%)**: missed all 27 trials with numeric eGFR limits.
-- `creatinine_clearance`: **5 / 120 trials wrong (4.2%)**: missed all 5 trials with numeric CrCl limits.
-- `lvef`: **48 / 120 trials wrong (40.0%)**: 46 missed, 1 wrong/extra, 1 both.
-- `age` (free text): **46 / 120 trials wrong (38.3%)**: 44 missed, 2 both.
-- `language`: **8 / 120 trials wrong (6.7%)**: 8 missed out of 18 trials with language or literacy rules.
+- `egfr`: **27 / 27 trials with a limit (100.0%)**; 27 / 120 trials (22.5%): missed all 27 trials with numeric eGFR limits.
+- `creatinine_clearance`: **5 / 5 trials with a limit (100.0%)**; 5 / 120 trials (4.2%): missed all 5 trials with numeric CrCl limits.
+- `lvef`: **47 / 51 trials with a limit (92.2%)**; 48 / 120 trials (40.0%): 46 missed, 1 wrong/extra, 1 both.
+- `age` (free text): **46 / 82 trials with a limit (56.1%)**; 46 / 120 trials (38.3%): 44 missed, 2 both.
+- `language`: **8 / 18 trials with a limit (44.4%)**; 8 / 120 trials (6.7%): 8 missed out of 18 trials with language or literacy rules.
 
 ## Specific Defects
 

@@ -1,6 +1,6 @@
 # State: `like_you/`
 
-Last updated: 2026-12-27 (Conditional CrCl fallback fix applied in `classifier.py` and `build_picture.py`; `rules_reader.py` v1.3.0 stays frozen)
+Last updated: 2026-12-27 (Label-only reliability update from `e7d4072`; `rules_reader.py` v1.3.0 and `rules.json` unchanged)
 
 ## Done
 - **Initial build (`827199c`, `97c675f`, Draft PR #147):** Parts 0 through 8 completed on `gemini/like-you-data` (`833` archived studies, `830` posted-results, `700` main-HF).
@@ -12,8 +12,8 @@ Last updated: 2026-12-27 (Conditional CrCl fallback fix applied in `classifier.p
   - Documented before-and-after diff (`149` changed/added/removed kidney & potassium rows) in `like_you/KIDNEY_FIXES.md`.
 - **Follow-up Part 2 (shipped `v1.3.0` 60-study disjoint blind audit, `like_you/data/rule_audit_60_shipped.json`, `seed = 20261229`, `"read by AI, not checked by a person"`):**
   - Pairwise disjoint from earlier 120-trial (`20261226`) and 60-trial (`20261227`) audits (`240` unique trials). Blind reader A vs B agreed on `473/480` (`98.5%`) cells; 3rd blind adjudicator settled 7 disagreements.
-  - `rules_reader.py` v1.3.0 kept frozen unchanged. Strict error rates (all 60 | among true-limit studies): `potassium` `0/60` (`0/7`), `egfr` `1/60` (`1/17`, `0/60` val/pres), `creatinine_clearance` `1/60` (`1/1`, cond-only), `dbp` `2/60` (`2/6`), `language` `4/60` (`4/10`), `lvef` `5/60` (`4/24`), `age` `8/60` (`7/40`), `sbp` `9/60` (`9/20`).
-  - Marked `time_window` `"not reliable, don't use"` (`21/60` prior validation) in `SCHEMA.md` and `run.json`.
+  - `rules_reader.py` v1.3.0 kept frozen unchanged. Strict error rates (among studies with a limit | all 60 studies): `potassium` `0/7` (`0/60`), `egfr` `1/17` (`1/60`, `0/17` val/pres), `creatinine_clearance` `1/1` (`1/60`, cond-only), `lvef` `4/24` (`5/60`, `"check the quote first"`), `age` `7/40` (`8/60`, `"check the quote first"`), `dbp` `2/6` (`2/60`, `"not reliable, don't use"`), `language` `4/10` (`4/60`, `"not reliable, don't use"`), `sbp` `9/20` (`9/60`, `"not reliable, don't use"`).
+  - Marked `sbp`, `dbp`, `language`, and `time_window` (`21/60` studies in prior validation) `"not reliable, don't use"`, and `lvef` and `age` `"check the quote first"`, in `SCHEMA.md` and `run.json.measure_reliability` (with `measure_reliability_notes`).
 
 - **Follow-up Part 3 (`quote_plain`, `unit_in_quote`, `is_alternative_pathway` docs):**
   - Added `like_you/quote_plain.py` stripping only leading list markers and backslash escapes (never modifying frozen `rules_reader.py`), attached `quote_plain` to all `4,622` exported rows in `rules.json`, documented all 3 additive fields in `SCHEMA.md`, and verified exact prefix/body rebuild across all `4,622` rows plus edge cases.
@@ -30,16 +30,16 @@ Last updated: 2026-12-27 (Conditional CrCl fallback fix applied in `classifier.p
   - Built 60-row review sheet (`25` kidney, `15` LVEF, `10` potassium, `10` blood pressure) via `like_you/build_human_check.py`, using `unit_in_quote` as written (or `"with no unit written in the quote"`, never assuming `1.73`) and leaving all 4 human columns strictly blank.
 
 - **Follow-up Part 6 (`picture.html` rebuilt, parity & screenshots verified):**
-  - Updated `like_you/build_picture.py` (`uRaw` backslash strip simplified, gap line cites Part 4 `0 of 25` readable free PMC papers, footer cites shipped `v1.3.0` 60-study blind audit rates and `time windows not reliable, don't use`).
-  - Rebuilt `like_you/picture.html` (`1,778,974` bytes, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written, incompatible-unit, and conditional-CrCl checks.
+  - Updated `like_you/build_picture.py` (`uRaw` backslash strip simplified, gap line cites Part 4 `0 of 25` readable free PMC papers, query notes for `age` and `lvef` say `"check the quote first"`, footer shows limit-study error rates first and marks `sbp`, `dbp`, `language`, and `time windows` `"not reliable, don't use"`).
+  - Rebuilt `like_you/picture.html` (`1,779,276` bytes, `830` trials); expanded `tests/like_you/test_picture_parity.py` to `26` queries x `830` trials (`21,580` placements, 100% Node/Python parity) plus unit-as-written, incompatible-unit, conditional-CrCl, and limit-first label checks.
   - Inspected real Playwright screenshots at `390px` and `1280px` on `45fb244` (`scrollWidth == innerWidth`, `0` console/page errors, `NCT03334188` displays `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes); layout/CSS unchanged afterward.
 
-- **Follow-up Finish (`d17585a`, `83c236a`, `f11df34`, CI green) & Post-Review Fixes:**
+- **Follow-up Finish (`d17585a`, `83c236a`, `f11df34`, `e7d4072`, CI green) & Label-Only Update:**
   - Resolved Codex findings `5063487089`, `5063487093`, `5063487099`, `5064242805` (unit-compatibility guard), `5064324246` (partial combined table denominators), and `5064371923` (conditional CrCl fallback).
   - Updated `kidney=23`: **`138` `RULE`, `187` `CAN'T TELL`, `505` `NOT REPORTED`** across `830` posted (`700` main-HF: `131` `RULE`, `163` `CAN'T TELL`, `406` `NOT REPORTED`). `potassium=4.6/4.7` (`830` posted): `0` `TOOK PART`, `1` `RULE`, `822` `NOT REPORTED`, `7` `CAN'T TELL`. `ethnicity=hispanic_latino` (`830` posted): **`175` `TOOK PART`, `67` `FEW`, `571` `NOT REPORTED`, `17` `CAN'T TELL`** (`700` main-HF: `146` `TOOK PART`, `49` `FEW`).
 
 ## Next
-- Push the conditional CrCl fallback fix to `gemini/like-you-data`, reply/resolve Codex thread `PRRT_kwDOUGGDaM7JPNky` (`5064371923`), reply leaving `PRRT_kwDOUGGDaM7JPNku` (`5064371919`) open for the owner, update Draft PR #147 body, post `@codex review`, recount & verify CI green, and deliver the `<250`-word final report.
+- Push the label-only reliability commit to `gemini/like-you-data`, leave the 4 open review threads untouched for the owner, update Draft PR #147 body, post `@codex review`, verify CI green, and report the new commit.
 
 ## Open Questions / Needs Owner
 - Human review of AI-read rules (`like_you/human_check.csv`, 60 blank rows), participant flow notes, and PMC papers remains pending.

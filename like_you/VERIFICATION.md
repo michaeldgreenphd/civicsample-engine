@@ -29,24 +29,24 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 ## Part 2: Entry Rules (`rules.json`) and Shipped `v1.3.0` Blind Audit
 
 - Final export (`like_you/export/v1/rules.json`, `like_you_rules_reader/1.3.0` + `eligibility/1.0.1` fallback): **4,622 rule rows** (`4,535` from `v1.3.0`, `87` from `eligibility/1.0.1`).
-  - Rows by measure: `time_window` 2,637 (**not reliable, don't use**; excluded from `place_trial` and the shipped `v1.3.0` audit), `age` 642, `lvef` 481, `sbp` 303, `egfr` 230, `language` 113, `potassium` 99, `dbp` 82, `creatinine_clearance` 35.
+  - Rows by measure: `time_window` 2,637 (**not reliable, don't use**; excluded from `place_trial` and the shipped `v1.3.0` audit), `age` 642 (**check the quote first**), `lvef` 481 (**check the quote first**), `sbp` 303 (**not reliable, don't use**), `egfr` 230, `language` 113 (**not reliable, don't use**), `potassium` 99, `dbp` 82 (**not reliable, don't use**), `creatinine_clearance` 35.
   - Quote integrity: **4,622 / 4,622** rows satisfy `raw_text[start_char:end_char] == quote`, rebuild `quote_plain` deterministically (`prefix + body == quote` and `body.replace("\\", "") == quote_plain`, `0` backslashes in `quote_plain`), and carry `"checked by a person": false` and `"checked_by_a_person": false`.
 - Trial-level unconditional renal limits (unique **trials**, posted `830` | main-HF `700`): `egfr` **189 | 178**, `creatinine_clearance`-only **26 | 20**, both **2 | 2**.
   - Unconditional `egfr` limit buckets (`830 | 700`): `15`: `16 | 14`; `20`: `30 | 29`; `25`: `21 | 21`; **`30`: `99 | 92`** (most common); `35`: `2 | 2`; `40`: `2 | 2`; `45`: `14 | 14`; `50`: `2 | 2`; `60`: `9 | 7`; `75`: `3 | 3`; `90`: `2 | 2`.
-- **Shipped `v1.3.0` 60-study disjoint blind audit** (`seed = 20261229`, `"read by AI, not checked by a person"`, `like_you/data/rule_audit_60_shipped.json`, pairwise disjoint from earlier 120-trial `20261226` and 60-trial `20261227` audits -> `240` unique trials). Blind Reader A vs B agreed on **`473/480` (`98.5%`)** cells (`60/60` on `egfr`, `creatinine_clearance`, `potassium`, `dbp`; `59/60` `lvef`, `sbp`; `58/60` `language`; `57/60` `age`); 3rd blind adjudicator settled 7 disagreements. Exact Clopper-Pearson 95% CIs computed via binomial tail sums:
+- **Shipped `v1.3.0` 60-study disjoint blind audit** (`seed = 20261229`, `"read by AI, not checked by a person"`, `like_you/data/rule_audit_60_shipped.json`, pairwise disjoint from earlier 120-trial `20261226` and 60-trial `20261227` audits -> `240` unique trials). Blind Reader A vs B agreed on **`473/480` (`98.5%`)** cells (`60/60` on `egfr`, `creatinine_clearance`, `potassium`, `dbp`; `59/60` `lvef`, `sbp`; `58/60` `language`; `57/60` `age`); 3rd blind adjudicator settled 7 disagreements. Exact Clopper-Pearson 95% CIs computed via binomial tail sums (rate among studies with a limit shown first):
 
-| Measure | Errors / 60 trials (95% CI) | Miss-only / Wrong-only / Both (`miss_any`, `wrong_any`) | Value/presence only / 60 | Among true-limit studies (95% CI) | Among true-or-reader studies |
-| --- | --- | --- | ---: | --- | --- |
-| `potassium` | 0/60 (0.0%, 0.0% to 6.0%) | 0 / 0 / 0 (`0`, `0`) | 0/60 | 0/7 (0.0%, 0.0% to 41.0%) | 0/7 (0.0%) |
-| `egfr` | 1/60 (1.7%, 0.0% to 8.9%) | 0 / 0 / 1 (`1`, `1`) | 0/60 | 1/17 (5.9%, 0.1% to 28.7%) | 1/17 (5.9%) |
-| `creatinine_clearance` | 1/60 (1.7%, 0.0% to 8.9%) | 0 / 0 / 1 (`1`, `1`) | 0/60 | 1/1 (100.0%, 2.5% to 100.0%) | 1/1 (100.0%) |
-| `dbp` | 2/60 (3.3%, 0.4% to 11.5%) | 1 / 1 / 0 (`1`, `1`) | 2/60 | 2/6 (33.3%, 4.3% to 77.7%) | 2/6 (33.3%) |
-| `language` | 4/60 (6.7%, 1.8% to 16.2%) | 2 / 0 / 2 (`4`, `2`) | 2/60 | 4/10 (40.0%, 12.2% to 73.8%) | 4/10 (40.0%) |
-| `lvef` | 5/60 (8.3%, 2.8% to 18.4%) | 1 / 2 / 2 (`3`, `4`) | 4/60 | 4/24 (16.7%, 4.7% to 37.4%) | 5/25 (20.0%) |
-| `age` | 8/60 (13.3%, 5.9% to 24.6%) | 4 / 2 / 2 (`6`, `4`) | 5/60 | 7/40 (17.5%, 7.3% to 32.8%) | 8/41 (19.5%) |
-| `sbp` | 9/60 (15.0%, 7.1% to 26.6%) | 4 / 0 / 5 (`9`, `5`) | 8/60 | 9/20 (45.0%, 23.1% to 68.5%) | 9/20 (45.0%) |
+| Measure | Reliability label | Among studies with a limit (95% CI) | Among true-or-reader studies | All 60 studies (95% CI) | Miss-only / Wrong-only / Both (`miss_any`, `wrong_any`) | Value/presence only / 60 |
+| --- | --- | --- | --- | --- | --- | ---: |
+| `potassium` | audited | 0/7 (0.0%, 0.0% to 41.0%) | 0/7 (0.0%) | 0/60 (0.0%, 0.0% to 6.0%) | 0 / 0 / 0 (`0`, `0`) | 0/60 |
+| `egfr` | audited | 1/17 (5.9%, 0.1% to 28.7%) | 1/17 (5.9%) | 1/60 (1.7%, 0.0% to 8.9%) | 0 / 0 / 1 (`1`, `1`) | 0/60 |
+| `creatinine_clearance` | audited (cond-only) | 1/1 (100.0%, 2.5% to 100.0%) | 1/1 (100.0%) | 1/60 (1.7%, 0.0% to 8.9%) | 0 / 0 / 1 (`1`, `1`) | 0/60 |
+| `lvef` | check the quote first | 4/24 (16.7%, 4.7% to 37.4%) | 5/25 (20.0%) | 5/60 (8.3%, 2.8% to 18.4%) | 1 / 2 / 2 (`3`, `4`) | 4/60 |
+| `age` | check the quote first | 7/40 (17.5%, 7.3% to 32.8%) | 8/41 (19.5%) | 8/60 (13.3%, 5.9% to 24.6%) | 4 / 2 / 2 (`6`, `4`) | 5/60 |
+| `dbp` | not reliable, don't use | 2/6 (33.3%, 4.3% to 77.7%) | 2/6 (33.3%) | 2/60 (3.3%, 0.4% to 11.5%) | 1 / 1 / 0 (`1`, `1`) | 2/60 |
+| `language` | not reliable, don't use | 4/10 (40.0%, 12.2% to 73.8%) | 4/10 (40.0%) | 4/60 (6.7%, 1.8% to 16.2%) | 2 / 0 / 2 (`4`, `2`) | 2/60 |
+| `sbp` | not reliable, don't use | 9/20 (45.0%, 23.1% to 68.5%) | 9/20 (45.0%) | 9/60 (15.0%, 7.1% to 26.6%) | 4 / 0 / 5 (`9`, `5`) | 8/60 |
 
-- Prior validation (`rule_audit_60_validation.json`, `v1.1.0`, `seed = 20261227`) flagged `time_window` at **`21/60` (`35.0%`, 95% CI `23.1%` to `48.4%`)**; marked `"not reliable, don't use"` in `SCHEMA.md` and `run.json`.
+- Prior validation (`rule_audit_60_validation.json`, `v1.1.0`, `seed = 20261227`) flagged `time_window` at **`21/60` (`35.0%`, 95% CI `23.1%` to `48.4%`)**. `SCHEMA.md` and `run.json.measure_reliability` (with `measure_reliability_notes`) now flag `sbp`, `dbp`, `language`, and `time_window` as `"not reliable, don't use"` and `lvef` and `age` as `"check the quote first"`.
 - `rules_reader.py` v1.3.0 was kept frozen after scoring, so `rule_audit_60_shipped.json` covers the exact shipped code. Known weaknesses documented rather than patched post-test: `sbp` (`NCT04435626` missed `>= 180` mmHg; `NCT01953874`/`NCT03505788` polarity bugs; `NCT03717194` DBP misread as SBP; `NCT04531280` risk-score components), `language` (`NCT05708846` 11-language double negation; `NCT02819973` generic language barriers), `_PRIOR_HISTORY_RE` over-matching measurement-recency clauses (`NCT01420393` `lvef > 45%` alternative branch marked conditional with note `"previous 12 months or preserved LV function ("`, and `NCT05492500` `lvef < 50%` marked conditional with note `"prior 12 months is not required in situations where"`; neither trial is in `rule_audit_60_shipped.json`), cross-characteristic OR criteria treated as unconditional (`NCT00004562` `EF <50% or site of occlusion is proximal`; `NCT00126425` reduced LVEF or healthy volunteers), and historical fallback LVEF thresholds exported without alternative/conditional marking (`NCT01800968` `<=40%` or `<=30%`; `NCT03037931` OR-joined screening and historical thresholds).
 
 ## Part 3 & Part 4: Participation, Registry Flow, and 100 Main-HF Papers
@@ -92,7 +92,7 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 ## Part 6 & Part 7: NHANES and `picture.html`
 
 - NHANES 2011 to 2023 (race-free 2021 CKD-EPI, self-reported `MCQ160B == 1`, excludes nursing homes, age top-coded at 80; valid eGFR `n = 1,028`): `<20`: `1.9%` (`1.0%` to `3.3%`), `<25`: `3.2%` (`2.1%` to `4.7%`), `<30`: `5.2%` (`3.9%` to `6.7%`), `<45`: `16.0%` (`13.7%` to `18.6%`), `<60`: `32.7%` (`29.7%` to `35.8%`). Validated against Walther et al. (2022) (`n = 39,156`).
-- `like_you/picture.html` (`1,778,974` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes; `NCT02769351` and `NCT02173548` return `CAN'T TELL`); Playwright screenshots were inspected on `45fb244` (layout and CSS are unchanged).
+- `like_you/picture.html` (`1,779,276` bytes, `830` trials, offline single file): 100% Node/Python parity across `26 x 830 = 21,580` placements; unit-as-written detail check verified (`NCT03334188` renders `egfr < 15 (mL/min)` with zero `1.73` and zero backslashes; `NCT02769351` and `NCT02173548` return `CAN'T TELL`); footer and query notes show limit-study error rates first and reliability labels; Playwright screenshots were inspected on `45fb244` (layout and CSS are unchanged).
 
 ## What Was Not Checked
 
@@ -100,4 +100,4 @@ Date: 2026-12-26 (updated after follow-up Parts 1 to 6). All checks ran against 
 - Thirty paywalled/publisher-restricted primary papers and embedded CONSORT figure images / external supplementary PDFs in PMC were not read.
 - Local `.venv` ran Python `3.12.16` (CI targets Python `3.11`) and Node `v22.23.5`.
 - No connected `clinical-trial-populations` site build rehearsal was run because this branch changes only `like_you/` and `tests/like_you/`.
-- Playwright screenshots were not re-captured after `45fb244` (JavaScript classification logic and embedded denominator values only; Node parity tests re-verified every placement).
+- Playwright screenshots were not re-captured after `45fb244` (JavaScript classification logic, embedded denominator values, and label text only; Node parity tests re-verified every placement).

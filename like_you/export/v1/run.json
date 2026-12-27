@@ -10,8 +10,8 @@
   "export_mode": "full_833",
   "files": {
     "SCHEMA.md": {
-      "bytes": 10257,
-      "sha256": "1b8d6fdbd4678ca3e693221abe0cc816eb1c818c790928944a00a820aff1180f"
+      "bytes": 11493,
+      "sha256": "b6e72199c44e5ca7e5f29423501ccaf544f8d015c134fa92c81f15d5184af4ad"
     },
     "example.json": {
       "bytes": 37975,
@@ -38,7 +38,7 @@
       "sha256": "dd21a74a06ca919aec4be381fb721d4fe99e7f1d3cdcfd44fb4b585db11f68f5"
     }
   },
-  "generated_at_utc": "2026-12-27T04:02:27.187545+00:00",
+  "generated_at_utc": "2026-12-27T14:12:16.002679+00:00",
   "holdout_exclusion": {
     "excluded_from_universe": 0,
     "holdouts_in_index": 23,
@@ -80,7 +80,50 @@
     }
   },
   "measure_reliability": {
+    "age": "check the quote first",
+    "dbp": "not reliable, don't use",
+    "language": "not reliable, don't use",
+    "lvef": "check the quote first",
+    "sbp": "not reliable, don't use",
     "time_window": "not reliable, don't use"
+  },
+  "measure_reliability_notes": {
+    "age": {
+      "errors_all_studies": "8/60",
+      "errors_with_limit": "7/40",
+      "status": "check the quote first",
+      "summary": "check the quote first (7/40 with a limit; 8/60 studies)"
+    },
+    "dbp": {
+      "errors_all_studies": "2/60",
+      "errors_with_limit": "2/6",
+      "status": "not reliable, don't use",
+      "summary": "not reliable, don't use (2/6 with a limit; 2/60 studies)"
+    },
+    "language": {
+      "errors_all_studies": "4/60",
+      "errors_with_limit": "4/10",
+      "status": "not reliable, don't use",
+      "summary": "not reliable, don't use (4/10 with a limit; 4/60 studies)"
+    },
+    "lvef": {
+      "errors_all_studies": "5/60",
+      "errors_with_limit": "4/24",
+      "status": "check the quote first",
+      "summary": "check the quote first (4/24 with a limit; 5/60 studies)"
+    },
+    "sbp": {
+      "errors_all_studies": "9/60",
+      "errors_with_limit": "9/20",
+      "status": "not reliable, don't use",
+      "summary": "not reliable, don't use (9/20 with a limit; 9/60 studies)"
+    },
+    "time_window": {
+      "errors_all_studies": "21/60",
+      "errors_with_limit": null,
+      "status": "not reliable, don't use",
+      "summary": "not reliable, don't use (21/60 studies in prior validation; not re-scored in shipped v1.3.0 audit)"
+    }
   },
   "papers_screening_100": {
     "findings_among_pmc_readable": {
