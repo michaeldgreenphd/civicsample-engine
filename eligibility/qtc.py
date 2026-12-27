@@ -32,11 +32,15 @@ _WORD = re.compile(r"\b(?:women|men|females?|males?)\b", re.IGNORECASE)
 _PERSON = r"(?:participants?|subjects?|patients?|adults?|volunteers?|individuals?)\b"
 _TERM = rf"{_WORD.pattern}(?:{_SPACE}+{_PERSON})?"
 _GROUP = rf"(?:(?:for|in){_SPACE}+{_TERM}|\({_SPACE}*{_TERM}{_SPACE}*\))"
-# Require the millisecond unit on both numbers. Keep the three-digit form of the engine's qtc_ms rule.
-_READING = re.compile(
+_COMPARISON = re.compile(
     rf"(?:(?P<name>{_NAME.pattern}){_SPACE}*)?"
     rf"(?:(?P<before>{_GROUP}){_SPACE}*)?"
-    rf"(?P<op>\\?[<>]=?|[≤≥]){_SPACE}*(?P<value>[0-9]{{3}}(?:\.[0-9]+)?)"
+    rf"(?P<op>\\?[<>]=?|[≤≥])",
+    re.IGNORECASE,
+)
+# Require the millisecond unit on both numbers. Keep the three-digit form of the engine's qtc_ms rule.
+_READING = re.compile(
+    rf"{_COMPARISON.pattern}{_SPACE}*(?P<value>[0-9]{{3}}(?:\.[0-9]+)?)"
     rf"{_SPACE}*(?:milliseconds?|msecs?|ms)\b"
     rf"(?:{_SPACE}*(?P<after>{_GROUP}))?",
     re.IGNORECASE,
@@ -82,6 +86,10 @@ def extract_qtc_pairs(sectioned: SectionedText) -> tuple[tuple[QTcReading, QTcRe
                     break
                 pos = join.end()
             if len(parts) != 2:
+                continue
+            # A joined comparison still extends the list when its number or
+            # unit fails the stricter reading grammar. Do not quote a prefix.
+            if join is not None and _COMPARISON.match(raw, join.end(), end):
                 continue
             first, second = map(_reading, parts)
             if not first or not second:

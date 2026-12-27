@@ -65,6 +65,25 @@ def test_do_not_complete_a_missing_or_ambiguous_pair(text: str | None) -> None:
     assert extract_qtc_pairs(parse_eligibility_sections(text)) == ()
 
 
+@pytest.mark.parametrize("continuation", [
+    " or > 440 for women",
+    " or > 1440 ms for women",
+    " and QTc ≥ 44 ms for women",
+    ", or QTc (women) < 440 seconds",
+    r" / for women \> 440",
+    "; QTcF > 440",
+])
+def test_do_not_truncate_a_list_at_an_incomplete_third_comparison(continuation: str) -> None:
+    prefix = "QTc > 423 ms for women or > 410 ms for men"
+    assert extract_qtc_pairs(parse_eligibility_sections(prefix + continuation)) == ()
+
+
+def test_a_different_measure_after_the_pair_is_not_a_third_qtc_comparison() -> None:
+    pair = "QTc > 423 ms for women or > 410 ms for men"
+    ((left, right),) = extract_qtc_pairs(parse_eligibility_sections(pair + " and heart rate > 100"))
+    assert (left.value_ms, right.value_ms) == (423, 410)
+
+
 def test_separate_pairs_keep_their_order_without_reusing_a_name() -> None:
     text = ("QTcF < 413 ms for women and QTcF < 476 ms for men. "
             "At a later visit QTcB > 488 ms in males or > 451 ms in females.")
